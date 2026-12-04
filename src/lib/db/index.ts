@@ -22,30 +22,38 @@ let instance: Database | undefined;
 let pool: Pool | undefined;
 
 /**
- * En local (sin DATABASE_URL) se usa PGlite persistente en `.data/pglite`.
- * En producción se usa Neon/Postgres con `DATABASE_URL`.
+ * Local (`development` y `test`) SIEMPRE usa PGlite en `.data/pglite`.
+ * `DATABASE_URL` solo se usa en producción: así es imposible tocar Neon por
+ * accidente desde la máquina de un desarrollador.
  */
 export function getDb(): Database {
   if (instance) return instance;
 
-  if (env.DATABASE_URL) {
-    pool = new Pool({
-      connectionString: env.DATABASE_URL,
-      max: 1,
-      // Neon y la mayoría de poolers no aceptan prepared statements.
-      application_name: "builder-passport",
-    });
-    instance = drizzleNode(pool, { schema }) as unknown as Database;
+  if (env.NODE_ENV !== "production") {
+    if (env.DATABASE_URL) {
+      console.warn(
+        "[db] DATABASE_URL está definida pero se ignora en local. " +
+          "Se usa PGlite en .data/pglite. Para Neon usá los scripts con --remote.",
+      );
+    }
+
+    mkdirSync(dirname(localDataDir), { recursive: true });
+    const client = new PGlite(localDataDir);
+    instance = drizzlePglite(client, { schema }) as unknown as Database;
     return instance;
   }
 
-  if (env.NODE_ENV === "production") {
+  if (!env.DATABASE_URL) {
     throw new Error("DATABASE_URL es obligatoria en producción");
   }
 
-  mkdirSync(dirname(localDataDir), { recursive: true });
-  const client = new PGlite(localDataDir);
-  instance = drizzlePglite(client, { schema }) as unknown as Database;
+  pool = new Pool({
+    connectionString: env.DATABASE_URL,
+    max: 1,
+    // Neon y la mayoría de poolers no aceptan prepared statements.
+    application_name: "builder-passport",
+  });
+  instance = drizzleNode(pool, { schema }) as unknown as Database;
   return instance;
 }
 

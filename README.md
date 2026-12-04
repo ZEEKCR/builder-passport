@@ -38,14 +38,19 @@ pnpm dev
 `pnpm dev` aplica las migraciones pendientes en `.data/pglite` antes de
 arrancar. La app queda en <http://localhost:3000>.
 
-Sin `DATABASE_URL` se usa **PGlite** (Postgres embebido) en `.data/pglite`. Para
-empezar de cero, borrá la carpeta `.data/`.
+**En local siempre se usa PGlite** (Postgres embebido) en `.data/pglite`.
+`DATABASE_URL` se ignora fuera de producción: aunque la tengas definida, la app
+no se conecta a Neon. Para empezar de cero, borrá la carpeta `.data/`.
 
 ### Variables de entorno
 
 Todas están en [`.env.example`](.env.example). Nunca se suben valores reales.
 En local alcanza con `APP_URL` y, si querés probar el correo, `RESEND_API_KEY`.
 Si falta `BLOB_READ_WRITE_TOKEN`, el perfil funciona sin foto.
+
+**No pongas `DATABASE_URL` en `.env.local`.** Esa variable es solo para
+producción (Vercel) y para los comandos remotos explícitos. Si la definís en
+local, la app la ignora y muestra un aviso en consola.
 
 ## Scripts
 
@@ -60,8 +65,10 @@ Si falta `BLOB_READ_WRITE_TOKEN`, el perfil funciona sin foto.
 | `pnpm db:generate`            | Genera una migración desde `src/lib/db/schema.ts`. |
 | `pnpm db:migrate:local`       | Aplica migraciones en PGlite.                      |
 | `pnpm db:migrate`             | Aplica migraciones en `DATABASE_URL` (Neon).       |
-| `pnpm db:seed`                | Crea el evento del challenge (idempotente).        |
-| `pnpm seed:admin`             | Crea el primer admin con `SEED_ADMIN_EMAIL`.       |
+| `pnpm db:seed`                | Crea el evento en PGlite local (idempotente).      |
+| `pnpm db:seed:remote`         | Crea el evento en Neon (`DATABASE_URL`).           |
+| `pnpm seed:admin`             | Crea el primer admin local con `SEED_ADMIN_EMAIL`. |
+| `pnpm seed:admin:remote`      | Crea el primer admin en Neon (`DATABASE_URL`).     |
 | `pnpm db:studio`              | Drizzle Studio.                                    |
 
 ### Migraciones
@@ -71,8 +78,17 @@ Si falta `BLOB_READ_WRITE_TOKEN`, el perfil funciona sin foto.
 3. `pnpm db:migrate:local`.
 4. Commiteá el `.sql` y `drizzle/meta/` en el mismo PR.
 
-Las migraciones de producción se aplican con `pnpm db:migrate` apuntando
-`DATABASE_URL` a Neon, antes de desplegar el código que las necesita.
+Las migraciones de producción se aplican a mano, apuntando `DATABASE_URL` a
+Neon, antes de desplegar el código que las necesita:
+
+```bash
+DATABASE_URL="…" pnpm db:migrate
+DATABASE_URL="…" pnpm db:seed:remote
+DATABASE_URL="…" pnpm seed:admin:remote
+```
+
+Los scripts `:remote` son los únicos que tocan Neon desde una máquina local.
+Sin `--remote` (o sin el script `:remote`) usan PGlite.
 
 ## Rutas y roles
 

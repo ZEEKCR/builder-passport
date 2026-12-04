@@ -7,14 +7,19 @@ import { eq } from "drizzle-orm";
 import { drizzle as drizzleNode } from "drizzle-orm/node-postgres";
 import { drizzle, type PgliteDatabase } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
+import { mkdirSync } from "node:fs";
 import { Pool } from "pg";
 
 import { migrationsFolder } from "../src/lib/db/constants";
 import * as schema from "../src/lib/db/schema";
+import { describeTarget, isRemote, requireRemoteUrl } from "./target";
 
 /**
  * Crea el primer admin (docs/PLAN.md: `pnpm seed:admin` con SEED_ADMIN_EMAIL).
  * Si el usuario ya existe, solo le asigna el rol `admin`.
+ *
+ * - `pnpm seed:admin` → PGlite local.
+ * - `pnpm seed:admin:remote` → Neon/Postgres con `DATABASE_URL`.
  *
  * La contraseña se genera al azar y se imprime una sola vez: guardala y
  * cambiala desde el perfil después de entrar.
@@ -37,16 +42,19 @@ async function main() {
     throw new Error("Definí SEED_ADMIN_EMAIL en .env.local o en el entorno.");
   }
 
-  const useNeon = Boolean(process.env.DATABASE_URL);
-  const client = useNeon ? null : new PGlite(".data/pglite");
-  const pool = useNeon
-    ? new Pool({ connectionString: process.env.DATABASE_URL, max: 1 })
+  console.log(`Creando admin en: ${describeTarget()}`);
+
+  if (!isRemote) mkdirSync(".data", { recursive: true });
+
+  const client = isRemote ? null : new PGlite(".data/pglite");
+  const pool = isRemote
+    ? new Pool({ connectionString: requireRemoteUrl(), max: 1 })
     : null;
-  const database = useNeon
+  const database = isRemote
     ? drizzleNode(pool!, { schema })
     : drizzle(client!, { schema });
 
-  if (!useNeon) {
+  if (!isRemote) {
     await migrate(database as PgliteDatabase<typeof schema>, {
       migrationsFolder,
     });

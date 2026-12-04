@@ -13,18 +13,20 @@ dominio no esté conectado.
 
    ```bash
    DATABASE_URL="postgres://…-pooler…/neondb?sslmode=require" pnpm db:migrate
-   DATABASE_URL="postgres://…-pooler…/neondb?sslmode=require" pnpm db:seed
+   DATABASE_URL="postgres://…-pooler…/neondb?sslmode=require" pnpm db:seed:remote
    ```
 
 4. Crear el primer admin:
 
    ```bash
-   DATABASE_URL="…" SEED_ADMIN_EMAIL="admin@zeek.cr" pnpm seed:admin
+   DATABASE_URL="…" SEED_ADMIN_EMAIL="admin@zeek.cr" pnpm seed:admin:remote
    ```
 
    El script imprime una contraseña temporal. Guardarla y cambiarla al entrar.
 
 > En PowerShell: `$env:DATABASE_URL="…"; pnpm db:migrate`.
+> En local no definas `DATABASE_URL`: la app usa PGlite y los scripts sin
+> `:remote` también.
 
 ## 2. Proyecto en Vercel
 

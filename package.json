@@ -22,8 +22,10 @@
     "db:migrate": "drizzle-kit migrate",
     "db:migrate:local": "tsx scripts/migrate-local.ts",
     "db:seed": "tsx scripts/seed.ts",
+    "db:seed:remote": "tsx scripts/seed.ts --remote",
     "db:studio": "drizzle-kit studio",
     "seed:admin": "tsx scripts/seed-admin.ts",
+    "seed:admin:remote": "tsx scripts/seed-admin.ts --remote",
     "prepare": "husky"
   },
   "lint-staged": {

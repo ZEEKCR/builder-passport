@@ -1,11 +1,12 @@
 import { config } from "dotenv";
 config({ path: [".env.local", ".env"] });
 
+import { PGlite } from "@electric-sql/pglite";
 import { count, eq } from "drizzle-orm";
 import { drizzle as drizzleNode } from "drizzle-orm/node-postgres";
 import { drizzle, type PgliteDatabase } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
-import { PGlite } from "@electric-sql/pglite";
+import { mkdirSync } from "node:fs";
 import { Pool } from "pg";
 
 import {
@@ -15,23 +16,30 @@ import {
   migrationsFolder,
 } from "../src/lib/db/constants";
 import * as schema from "../src/lib/db/schema";
+import { describeTarget, isRemote, requireRemoteUrl } from "./target";
 
 /**
  * Crea el evento del challenge. Es idempotente: si ya existe el slug, no
- * duplica nada. Funciona con PGlite (local) y con `DATABASE_URL` (Neon).
+ * duplica nada.
+ *
+ * - `pnpm db:seed` → PGlite local.
+ * - `pnpm db:seed:remote` → Neon/Postgres con `DATABASE_URL`.
  */
 async function main() {
-  const useNeon = Boolean(process.env.DATABASE_URL);
-  const client = useNeon ? null : new PGlite(".data/pglite");
-  const pool = useNeon
-    ? new Pool({ connectionString: process.env.DATABASE_URL, max: 1 })
+  console.log(`Sembrando evento en: ${describeTarget()}`);
+
+  if (!isRemote) mkdirSync(".data", { recursive: true });
+
+  const client = isRemote ? null : new PGlite(".data/pglite");
+  const pool = isRemote
+    ? new Pool({ connectionString: requireRemoteUrl(), max: 1 })
     : null;
 
-  const database = useNeon
+  const database = isRemote
     ? drizzleNode(pool!, { schema })
     : drizzle(client!, { schema });
 
-  if (!useNeon) {
+  if (!isRemote) {
     await migrate(database as PgliteDatabase<typeof schema>, {
       migrationsFolder,
     });

@@ -15,7 +15,7 @@ Marcar todo antes de dar por lanzada la plataforma (meta 15 de diciembre de
 ## Base de datos
 
 - [x] Migraciones aplicadas con `pnpm db:migrate` en Neon.
-- [x] Seed del evento con `pnpm db:seed`
+- [x] Seed del evento con `pnpm db:seed:remote`
       (`Builder Challenge IID 2026`, cierre `2026-12-12T05:59:59Z`).
 - [ ] `submissions_close_at` confirmado con ZEEK.
 - [x] Respaldo hecho antes del challenge y restauración probada
@@ -23,7 +23,7 @@ Marcar todo antes de dar por lanzada la plataforma (meta 15 de diciembre de
 
 ## Accesos
 
-- [x] Primer admin creado con `pnpm seed:admin`
+- [x] Primer admin creado con `pnpm seed:admin:remote`
       (`ddiaz140207@gmail.com`).
 - [ ] Ángeles/admin de respaldo con cuenta propia (nunca contraseñas
       compartidas).
