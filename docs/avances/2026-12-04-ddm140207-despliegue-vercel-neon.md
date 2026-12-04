@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-04
 - **Autor:** Diego Díaz (`ddm140207`)
-- **Issue:** #8 · **PR:** por abrir
+- **Issue:** #8 · **PR:** #48
 
 ## Qué se hizo
 
@@ -17,17 +17,14 @@
 - `src/instrumentation.ts`
 - `.env.example`
 
-## Decisiones tomadas
+## Estado
 
-- No se suben source maps a Sentry: alcanza con reportes de errores.
-- `APP_URL` se actualiza después del primer deploy con la URL de Vercel.
-- Las migraciones se corren a mano contra Neon antes de desplegar.
-
-## Pendiente o problemas conocidos
-
-- **Bloqueado por credenciales:** falta el token de Vercel y la API key/URL de
-  Neon para crear el proyecto, cargar variables y desplegar.
-- `BLOB_READ_WRITE_TOKEN` y `SENTRY_DSN` dependen de esas cuentas.
+- Neon quedó configurado: migraciones aplicadas, evento sembrado y admin creado.
+- El proyecto de Vercel ya existe y el PR genera preview, pero el build falla
+  porque faltan variables de entorno en el proyecto.
+- Falta un token de Vercel para cargar `DATABASE_URL`, `BETTER_AUTH_SECRET`,
+  `APP_URL` y `SENTRY_DSN`, y redeployar.
+- `BLOB_READ_WRITE_TOKEN` sigue pendiente (sin token el perfil funciona igual).
 
 ## Qué necesitan saber los demás
 

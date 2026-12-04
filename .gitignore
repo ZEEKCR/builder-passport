@@ -16,6 +16,9 @@
 # base local de PGlite
 /.data/
 
+# respaldos locales (nunca se commitean)
+/backups/
+
 # next.js
 /.next/
 /out/

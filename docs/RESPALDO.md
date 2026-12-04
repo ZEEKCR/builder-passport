@@ -13,23 +13,34 @@ nunca con datos en Git.
 
 ## Respaldo con `pg_dump`
 
-Requiere `PostgreSQL 17` instalado localmente (`pg_dump --version`).
+Requiere `PostgreSQL 18` (el servidor de Neon es 18.7) o Docker. Si no tenés
+`pg_dump` instalado, usá la imagen oficial:
 
 ```bash
 mkdir -p backups
-pg_dump "postgres://…-pooler…/neondb?sslmode=require" \
+docker run --rm -v "$PWD/backups:/backup" postgres:18-alpine \
+  pg_dump "postgres://…-pooler…/neondb?sslmode=require" \
   --format=custom --no-owner --no-acl \
-  --file="backups/builder-passport-$(date +%Y-%m-%d-%H%M).dump"
+  --file="/backup/builder-passport-2026-12-04.dump"
 ```
 
-Verificar que no esté vacío y que tenga las tablas esperadas:
+Verificar el contenido:
 
 ```bash
-pg_restore --list backups/builder-passport-2026-12-04-1200.dump | head
+docker run --rm -v "$PWD/backups:/backup" postgres:18-alpine \
+  pg_restore --list /backup/builder-passport-2026-12-04.dump | head
 ```
 
 Guardar el archivo en el Drive de ZEEK o en un almacenamiento cifrado. Anotar en
 `docs/avances/` solo la **fecha y ubicación**, nunca credenciales.
+
+### Respaldo del 4 de diciembre de 2026
+
+- Archivo: `backups/builder-passport-2026-12-04.dump` (23 KB).
+- Servidor: Neon Postgres 18.7, base `neondb`.
+- Restauración probada en un Postgres 18 temporal: 1 usuario (admin), 1 perfil,
+  1 evento y 0 equipos.
+- El archivo no se commitea: `backups/` está en `.gitignore`.
 
 ## Respaldo desde Neon
 

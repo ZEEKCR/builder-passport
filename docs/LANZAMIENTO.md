@@ -14,21 +14,21 @@ Marcar todo antes de dar por lanzada la plataforma (meta 15 de diciembre de
 
 ## Base de datos
 
-- [ ] Migraciones aplicadas con `pnpm db:migrate`.
-- [ ] Seed del evento con `pnpm db:seed`
+- [x] Migraciones aplicadas con `pnpm db:migrate` en Neon.
+- [x] Seed del evento con `pnpm db:seed`
       (`Builder Challenge IID 2026`, cierre `2026-12-12T05:59:59Z`).
 - [ ] `submissions_close_at` confirmado con ZEEK.
-- [ ] Respaldo hecho antes del challenge y antes del cierre
-      (ver [RESPALDO.md](RESPALDO.md)).
-- [ ] Restauración probada en una rama de Neon.
+- [x] Respaldo hecho antes del challenge y restauración probada
+      (ver [RESPALDO.md](RESPALDO.md)). Falta el respaldo antes del cierre.
 
 ## Accesos
 
-- [ ] Primer admin creado con `pnpm seed:admin`.
+- [x] Primer admin creado con `pnpm seed:admin`
+      (`ddiaz140207@gmail.com`).
 - [ ] Ángeles/admin de respaldo con cuenta propia (nunca contraseñas
       compartidas).
 - [ ] Jueces invitados con sus propios correos (cuando aplica el issue #32).
-- [ ] `/admin` y `/jueces` devuelven 404 para participantes.
+- [x] `/admin` y `/jueces` devuelven 404 para participantes.
 
 ## Producto
 
