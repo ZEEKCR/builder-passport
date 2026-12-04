@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+build
+coverage
+.data
+pnpm-lock.yaml
+drizzle/meta
+next-env.d.ts
+.vercel
+
+# Documentos del equipo: no se reformatean para no ensuciar el diff.
+AGENTS.md
+docs/PLAN.md
+docs/avances/README.md
