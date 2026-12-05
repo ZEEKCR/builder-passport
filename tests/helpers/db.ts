@@ -59,7 +59,7 @@ export async function createUser(
 
 export async function createEvent(
   overrides: {
-    closeAt?: Date;
+    closeAt?: Date | null;
     status?: "upcoming" | "open" | "closed";
   } = {},
 ) {
@@ -70,7 +70,9 @@ export async function createEvent(
       slug: `evento-${crypto.randomUUID().slice(0, 8)}`,
       startsAt: null,
       submissionsCloseAt:
-        overrides.closeAt ?? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        overrides.closeAt === undefined
+          ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+          : overrides.closeAt,
       status: overrides.status ?? "open",
     })
     .returning();

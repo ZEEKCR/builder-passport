@@ -176,7 +176,7 @@ export const events = pgTable(
     name: text("name").notNull(),
     slug: text("slug").notNull(),
     startsAt: timestamptz("starts_at"),
-    submissionsCloseAt: timestamptz("submissions_close_at").notNull(),
+    submissionsCloseAt: timestamptz("submissions_close_at"),
     status: eventStatusEnum("status").notNull().default("upcoming"),
     liveUrl: text("live_url"),
   },

@@ -27,11 +27,13 @@ export default async function AdminPage() {
             </span>
             <span>
               Cierre:{" "}
-              {event.submissionsCloseAt.toLocaleString("es-CR", {
-                dateStyle: "long",
-                timeStyle: "short",
-                timeZone: "America/Costa_Rica",
-              })}
+              {event.submissionsCloseAt
+                ? event.submissionsCloseAt.toLocaleString("es-CR", {
+                    dateStyle: "long",
+                    timeStyle: "short",
+                    timeZone: "America/Costa_Rica",
+                  })
+                : "Fecha por confirmar"}
             </span>
             <span>{isPastClose(event) ? "Ya cerró" : "Abierto"}</span>
           </div>
