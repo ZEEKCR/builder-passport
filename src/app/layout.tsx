@@ -1,10 +1,9 @@
-import type { Metadata } from "next";
+import Script from "next/script";
 
 import { SiteHeader } from "@/components/site-header";
-import { geistSans, plexMono } from "./fonts";
 import "./globals.css";
 
-export const metadata: Metadata = {
+export const metadata = {
   title: {
     default: "Builder Passport — Builder Challenge IID 2026",
     template: "%s · Builder Passport",
@@ -20,19 +19,42 @@ export const metadata: Metadata = {
  */
 export const instant = false;
 
+const themeScript = `
+(function () {
+  try {
+    var t = localStorage.getItem("zeek-theme");
+    if (t !== "light" && t !== "dark") {
+      t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="es-CR"
-      className={`${geistSans.variable} ${plexMono.variable} h-full antialiased`}
-    >
-      <body className="flex min-h-full flex-col">
+    <html lang="es-CR" suppressHydrationWarning>
+      <head>
+        <Script
+          id="theme-init"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{ __html: themeScript }}
+        />
+        <style>{`html{background:#F7F7F7}html[data-theme="dark"]{background:#161616}`}</style>
+      </head>
+      <body>
+        <a className="skip" href="#contenido">
+          Saltar al contenido
+        </a>
         <SiteHeader />
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
+        <main id="contenido" className="page">
           {children}
         </main>
-        <footer className="border-border text-muted border-t px-4 py-6 text-center font-mono text-xs">
-          ZEEK · Builder Passport
+        <footer className="site-footer">
+          <div className="wrap">
+            <p>Builder Passport · ZEEK</p>
+            <p>Builder Challenge IID 2026</p>
+          </div>
         </footer>
       </body>
     </html>

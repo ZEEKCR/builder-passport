@@ -9,43 +9,35 @@ export default async function AdminPage() {
   const event = await getCurrentEvent();
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <header>
-        <p className="text-muted font-mono text-xs tracking-[0.2em] uppercase">
-          Administración
-        </p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-          Panel de admin
-        </h1>
-      </header>
+    <div className="wrap">
+      <p className="kicker">Administración</p>
+      <h1 className="page-title">Panel de admin</h1>
+      <p className="lead">
+        Desde acá se van a gestionar participantes, equipos, proyectos, jueces y
+        exportaciones.
+      </p>
 
       {event ? (
-        <section className="border-border bg-surface rounded-xl border p-5">
-          <h2 className="text-lg font-semibold">{event.name}</h2>
-          <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-            <div>
-              <dt className="text-muted">Estado</dt>
-              <dd>{event.status}</dd>
-            </div>
-            <div>
-              <dt className="text-muted">Cierre de entregas</dt>
-              <dd>
-                {event.submissionsCloseAt.toLocaleString("es-CR", {
-                  dateStyle: "long",
-                  timeStyle: "short",
-                  timeZone: "America/Costa_Rica",
-                })}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-muted">¿Ya cerró?</dt>
-              <dd>{isPastClose(event) ? "Sí" : "No"}</dd>
-            </div>
-          </dl>
-        </section>
+        <div className="card">
+          <p className="list-title">{event.name}</p>
+          <div className="meta-row">
+            <span>
+              Estado: <span className="badge badge-open">{event.status}</span>
+            </span>
+            <span>
+              Cierre:{" "}
+              {event.submissionsCloseAt.toLocaleString("es-CR", {
+                dateStyle: "long",
+                timeStyle: "short",
+                timeZone: "America/Costa_Rica",
+              })}
+            </span>
+            <span>{isPastClose(event) ? "Ya cerró" : "Abierto"}</span>
+          </div>
+        </div>
       ) : null}
 
-      <p className="text-muted text-sm">
+      <p className="hint">
         Las pantallas de participantes, equipos, proyectos, jueces y
         exportaciones se agregan en las tareas #30 a #34.
       </p>

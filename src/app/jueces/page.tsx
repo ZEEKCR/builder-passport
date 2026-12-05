@@ -7,14 +7,21 @@ export default async function JudgePage() {
   await requireRole("judge");
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4">
-      <h1 className="text-3xl font-semibold tracking-tight">
-        Proyectos para calificar
-      </h1>
-      <p className="text-muted text-sm">
+    <div className="wrap">
+      <p className="kicker">Jueces</p>
+      <h1 className="page-title">Proyectos para calificar</h1>
+      <p className="lead">
         Cuando empiecen las entregas vas a ver acá los proyectos enviados del
         evento que tengas asignado.
       </p>
+
+      <div className="card">
+        <p className="list-title">Todavía no hay proyectos para calificar</p>
+        <p className="list-sub">
+          Esta vista se completa con la lógica de jueces y calificación (#27 y
+          #28).
+        </p>
+      </div>
     </div>
   );
 }

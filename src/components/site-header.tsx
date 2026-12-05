@@ -1,80 +1,56 @@
+import Image from "next/image";
 import Link from "next/link";
 
-import { logoutAction } from "@/app/actions/auth";
 import { getSession } from "@/lib/auth/guards";
+import { HeaderNav, type NavLink } from "./header-nav";
 
 export async function SiteHeader() {
   const session = await getSession();
   const role = session?.user.role;
 
+  const links: NavLink[] = [{ href: "/", label: "Inicio" }];
+
+  if (!session) {
+    links.push({ href: "/login", label: "Iniciar sesión" });
+  } else {
+    if (role === "participant") {
+      links.push({ href: "/equipo", label: "Mi equipo" });
+      links.push({ href: "/buscar-equipo", label: "Buscar equipo" });
+    }
+    if (role === "judge") links.push({ href: "/jueces", label: "Jueces" });
+    if (role === "admin") {
+      links.push({ href: "/admin", label: "Admin" });
+      links.push({ href: "/buscar-equipo", label: "Buscar equipo" });
+    }
+    links.push({ href: "/perfil", label: "Perfil" });
+  }
+
   return (
-    <header className="border-border bg-surface border-b">
-      <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+    <header className="site-header">
+      <div className="header-inner">
         <Link
+          className="logo-link"
           href="/"
-          className="font-mono text-sm font-semibold tracking-tight"
+          aria-label="Builder Passport, inicio"
         >
-          builder<span className="text-zeek-violet">·</span>passport
+          <Image
+            className="logo-light"
+            src="/brand/logo-horizontal-ink.svg"
+            alt="ZEEK"
+            width={148}
+            height={56}
+            unoptimized
+          />
+          <Image
+            className="logo-dark"
+            src="/brand/logo-horizontal-verde.svg"
+            alt=""
+            width={148}
+            height={56}
+            unoptimized
+          />
         </Link>
-
-        <nav className="flex flex-wrap items-center gap-4 text-sm">
-          {!session ? (
-            <>
-              <Link href="/login" className="hover:text-zeek-violet">
-                Ingresar
-              </Link>
-              <Link
-                href="/registro"
-                className="rounded-lg bg-violet-600 px-3 py-1.5 font-semibold text-white hover:bg-violet-700"
-              >
-                Crear cuenta
-              </Link>
-            </>
-          ) : (
-            <>
-              {role === "participant" ? (
-                <>
-                  <Link href="/perfil" className="hover:text-zeek-violet">
-                    Mi perfil
-                  </Link>
-                  <Link href="/equipo" className="hover:text-zeek-violet">
-                    Mi equipo
-                  </Link>
-                  <Link
-                    href="/buscar-equipo"
-                    className="hover:text-zeek-violet"
-                  >
-                    Buscar equipo
-                  </Link>
-                </>
-              ) : null}
-
-              {role === "judge" ? (
-                <Link href="/jueces" className="hover:text-zeek-violet">
-                  Jueces
-                </Link>
-              ) : null}
-
-              {role === "admin" ? (
-                <Link href="/admin" className="hover:text-zeek-violet">
-                  Admin
-                </Link>
-              ) : null}
-
-              <span className="text-muted hidden sm:inline">
-                {session.user.name}
-              </span>
-              <form action={logoutAction}>
-                <button
-                  type="submit"
-                  className="text-muted hover:text-zeek-violet"
-                >
-                  Salir
-                </button>
-              </form>
-            </>
-          )}
-        </nav>
+        <HeaderNav links={links} sessionName={session?.user.name} />
       </div>
     </header>
   );

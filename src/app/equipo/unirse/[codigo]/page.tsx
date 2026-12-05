@@ -20,36 +20,45 @@ export default async function JoinTeamPage({
   const found = await getTeamByInviteCode(codigo);
   if (!found) notFound();
 
-  const { team, event } = found;
+  const { team, event, leadName } = found;
   const open = eventIsOpen(event) && !team.archivedAt;
 
   return (
-    <div className="mx-auto max-w-lg">
-      <p className="text-muted font-mono text-xs tracking-[0.2em] uppercase">
-        Invitación
+    <div className="page-narrow">
+      <p className="kicker">/equipo/unirse/{team.inviteCode}</p>
+      <h1 className="page-title">Unite a este equipo</h1>
+      <p className="lead">
+        Si el equipo tiene cupo (menos de 6 personas) y todavía no cerraron las
+        entregas, podés unirte. Una persona solo puede estar en un equipo por
+        evento.
       </p>
-      <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-        {team.name}
-      </h1>
-      {team.description ? (
-        <p className="text-muted mt-2 text-sm">{team.description}</p>
-      ) : null}
-      <p className="text-muted mt-2 text-sm">{event.name}</p>
+
+      <div className="card">
+        <p className="list-title">{team.name}</p>
+        {team.description ? (
+          <p className="list-sub">{team.description}</p>
+        ) : (
+          <p className="list-sub placeholder-text">
+            La descripción del equipo aparece acá.
+          </p>
+        )}
+        <p className="kicker">{leadName ? `Lead: ${leadName}` : event.name}</p>
+      </div>
 
       {open ? (
         <JoinFromLinkForm code={team.inviteCode} />
       ) : (
-        <p className="mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          Este equipo ya no está recibiendo miembros.
-        </p>
+        <div className="alert alert-info" style={{ marginTop: "1.25rem" }}>
+          <strong>Este equipo ya no está recibiendo miembros.</strong>
+          Las entregas cerraron o el equipo fue archivado.
+        </div>
       )}
 
-      <Link
-        href="/equipo"
-        className="text-zeek-violet mt-6 inline-block text-sm font-semibold underline"
-      >
-        Volver a mi equipo
-      </Link>
+      <p style={{ marginTop: "1rem" }}>
+        <Link className="btn btn-ghost" href="/equipo">
+          Cancelar
+        </Link>
+      </p>
     </div>
   );
 }

@@ -11,14 +11,12 @@ export function ResetForm({ token }: { token: string }) {
   const [state, action] = useActionState(resetPasswordAction, idleState);
 
   return (
-    <form action={action} className="mt-6 flex flex-col gap-4">
+    <form action={action}>
       {state.status === "error" && state.message ? (
-        <p
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
-        >
+        <div className="alert alert-error" role="alert">
+          <strong>No pudimos cambiar la contraseña</strong>
           {state.message}
-        </p>
+        </div>
       ) : null}
 
       <input type="hidden" name="token" value={token} />
@@ -40,7 +38,9 @@ export function ResetForm({ token }: { token: string }) {
         required
       />
 
-      <SubmitButton pendingText="Guardando…">Guardar contraseña</SubmitButton>
+      <div className="btn-row">
+        <SubmitButton pendingText="Guardando…">Guardar contraseña</SubmitButton>
+      </div>
     </form>
   );
 }

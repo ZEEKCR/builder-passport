@@ -11,18 +11,14 @@ export function RecoveryForm() {
   const [state, action] = useActionState(requestPasswordResetAction, idleState);
 
   return (
-    <form action={action} className="mt-6 flex flex-col gap-4">
+    <form action={action}>
       {state.message ? (
-        <p
+        <div
           role="status"
-          className={`rounded-lg border px-4 py-3 text-sm ${
-            state.status === "success"
-              ? "border-green-200 bg-green-50 text-green-900"
-              : "border-red-200 bg-red-50 text-red-800"
-          }`}
+          className={`alert ${state.status === "success" ? "alert-ok" : "alert-error"}`}
         >
           {state.message}
-        </p>
+        </div>
       ) : null}
 
       <Field
@@ -33,7 +29,9 @@ export function RecoveryForm() {
         required
       />
 
-      <SubmitButton pendingText="Enviando…">Enviar link</SubmitButton>
+      <div className="btn-row">
+        <SubmitButton pendingText="Enviando…">Enviar link</SubmitButton>
+      </div>
     </form>
   );
 }

@@ -9,11 +9,10 @@ export default async function ResetPage({
   const { token } = await params;
 
   return (
-    <div className="mx-auto max-w-lg">
-      <h1 className="text-3xl font-semibold tracking-tight">
-        Creá una contraseña nueva
-      </h1>
-      <p className="text-muted mt-2 text-sm">
+    <div className="page-narrow">
+      <p className="kicker">Builder Passport</p>
+      <h1 className="page-title">Creá una contraseña nueva</h1>
+      <p className="lead">
         El link se puede usar una sola vez. La contraseña debe tener al menos 8
         caracteres.
       </p>

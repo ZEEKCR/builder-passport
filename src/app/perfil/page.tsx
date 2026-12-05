@@ -19,20 +19,14 @@ export default async function ProfilePage() {
   if (!profile) notFound();
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <p className="text-muted font-mono text-xs tracking-[0.2em] uppercase">
-          Mi perfil
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight">{user.name}</h1>
-        <p className="text-muted text-sm">{user.email}</p>
-        <Link
-          href={`/u/${profile.username}`}
-          className="text-zeek-violet text-sm font-semibold underline"
-        >
-          Ver mi perfil público
-        </Link>
-      </header>
+    <div className="wrap">
+      <p className="kicker">Tu cuenta</p>
+      <h1 className="page-title">Mi perfil</h1>
+      <p className="lead">
+        Esto se ve en{" "}
+        <Link href={`/u/${profile.username}`}>/u/{profile.username}</Link>,
+        excepto el correo. El consentimiento se puede cambiar cuando quieras.
+      </p>
 
       <ProfileForms
         profile={{

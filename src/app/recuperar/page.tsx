@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { RecoveryForm } from "./recovery-form";
 
 export const metadata = { title: "Recuperar contraseña" };
@@ -5,16 +7,19 @@ export const instant = false;
 
 export default function RecoverPage() {
   return (
-    <div className="mx-auto max-w-lg">
-      <h1 className="text-3xl font-semibold tracking-tight">
-        Recuperá tu contraseña
-      </h1>
-      <p className="text-muted mt-2 text-sm">
+    <div className="page-narrow">
+      <p className="kicker">Builder Passport</p>
+      <h1 className="page-title">Recuperá tu contraseña</h1>
+      <p className="lead">
         Escribí el correo de tu cuenta y te mandamos un link para crear una
         contraseña nueva.
       </p>
 
       <RecoveryForm />
+
+      <p className="hint" style={{ marginTop: "1.25rem" }}>
+        <Link href="/login">Volver a iniciar sesión</Link>
+      </p>
     </div>
   );
 }

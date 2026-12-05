@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { getSession } from "@/lib/auth/guards";
 import { RegisterForm } from "./register-form";
@@ -12,23 +12,18 @@ export default async function RegisterPage() {
   if (session) redirect("/perfil");
 
   return (
-    <div className="mx-auto max-w-lg">
-      <h1 className="text-3xl font-semibold tracking-tight">Creá tu cuenta</h1>
-      <p className="text-muted mt-2 text-sm">
-        Con tu cuenta podés armar tu perfil, unirte a un equipo y entregar tu
-        proyecto.
+    <div className="page-narrow">
+      <p className="kicker">Builder Passport</p>
+      <h1 className="page-title">Creá tu perfil</h1>
+      <p className="lead">
+        Con una cuenta podés unirte a un equipo y entregar un proyecto en el
+        Builder Challenge IID 2026.
       </p>
 
       <RegisterForm />
 
-      <p className="text-muted mt-6 text-sm">
-        ¿Ya tenés cuenta?{" "}
-        <Link
-          href="/login"
-          className="text-zeek-violet font-semibold underline"
-        >
-          Ingresá
-        </Link>
+      <p className="hint" style={{ marginTop: "1.25rem" }}>
+        ¿Ya tenés cuenta? <Link href="/login">Iniciá sesión</Link>.
       </p>
     </div>
   );

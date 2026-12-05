@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState } from "react";
 
 import { SubmitButton } from "@/components/submit-button";
@@ -17,45 +16,39 @@ export function CreateTeamForm() {
   const [state, action] = useActionState(createTeamAction, idleState);
 
   return (
-    <form action={action} className="flex flex-col gap-4">
-      <h2 className="text-lg font-semibold">Creá un equipo</h2>
-      <p className="text-muted text-sm">
-        Quedás como lead y se genera un código de invitación de 8 caracteres.
-      </p>
+    <form action={action} className="card">
+      <h2>Creá un equipo</h2>
 
       {state.message ? (
-        <p
+        <div
           role="status"
-          className={`rounded-lg border px-4 py-3 text-sm ${
-            state.status === "error"
-              ? "border-red-200 bg-red-50 text-red-800"
-              : "border-green-200 bg-green-50 text-green-900"
-          }`}
+          className={`alert ${state.status === "error" ? "alert-error" : "alert-ok"}`}
         >
           {state.message}
-        </p>
+        </div>
       ) : null}
 
-      <label className="flex flex-col gap-1.5 text-sm">
-        <span className="font-medium">Nombre del equipo</span>
+      <div className="field">
+        <label htmlFor="team-name">Nombre del equipo</label>
         <input
+          id="team-name"
           name="name"
           required
           minLength={3}
           maxLength={60}
-          className="border-border bg-surface focus:border-zeek-violet rounded-lg border px-3 py-2.5 outline-none focus:ring-2 focus:ring-violet-100"
+          placeholder="Nombre del equipo"
         />
-      </label>
+      </div>
 
-      <label className="flex flex-col gap-1.5 text-sm">
-        <span className="font-medium">Descripción (opcional)</span>
+      <div className="field">
+        <label htmlFor="team-description">Descripción</label>
         <textarea
+          id="team-description"
           name="description"
-          rows={3}
           maxLength={280}
-          className="border-border bg-surface focus:border-zeek-violet rounded-lg border px-3 py-2.5 outline-none focus:ring-2 focus:ring-violet-100"
+          placeholder="Descripción del equipo"
         />
-      </label>
+      </div>
 
       <SubmitButton pendingText="Creando…">Crear equipo</SubmitButton>
     </form>
@@ -66,31 +59,37 @@ export function JoinTeamForm() {
   const [state, action] = useActionState(joinTeamAction, idleState);
 
   return (
-    <form action={action} className="flex flex-col gap-4">
-      <h2 className="text-lg font-semibold">Unite con un código</h2>
+    <form action={action} className="card">
+      <h2>Unite con un código</h2>
 
       {state.message ? (
-        <p
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
-        >
+        <div className="alert alert-error" role="alert">
           {state.message}
-        </p>
+        </div>
       ) : null}
 
-      <label className="flex flex-col gap-1.5 text-sm">
-        <span className="font-medium">Código de invitación</span>
+      <div className="field">
+        <label htmlFor="team-code">Código de invitación</label>
         <input
+          id="team-code"
           name="code"
           required
           minLength={8}
           maxLength={8}
           autoCapitalize="characters"
-          className="border-border bg-surface focus:border-zeek-violet rounded-lg border px-3 py-2.5 font-mono tracking-[0.3em] uppercase outline-none focus:ring-2 focus:ring-violet-100"
+          autoComplete="off"
+          placeholder="8 caracteres"
+          style={{ fontFamily: "var(--font-mono)", letterSpacing: "0.15em" }}
         />
-      </label>
+      </div>
 
-      <SubmitButton pendingText="Uniéndome…">Unirme</SubmitButton>
+      <SubmitButton pendingText="Uniéndome…" variant="secondary">
+        Unirme
+      </SubmitButton>
+
+      <p className="hint">
+        También podés entrar con un link como /equipo/unirse/[código].
+      </p>
     </form>
   );
 }
@@ -98,11 +97,8 @@ export function JoinTeamForm() {
 export function LeaveTeamButton() {
   return (
     <form action={leaveTeamAction}>
-      <button
-        type="submit"
-        className="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
-      >
-        Salir del equipo
+      <button type="submit" className="btn btn-danger">
+        Salí del equipo
       </button>
     </form>
   );
@@ -111,10 +107,7 @@ export function LeaveTeamButton() {
 export function RegenerateCodeButton() {
   return (
     <form action={regenerateCodeAction}>
-      <button
-        type="submit"
-        className="border-border hover:border-zeek-violet rounded-lg border px-3 py-2 text-sm font-semibold"
-      >
+      <button type="submit" className="btn btn-ghost btn-sm">
         Regenerar código
       </button>
     </form>
@@ -125,20 +118,9 @@ export function RemoveMemberButton({ userId }: { userId: string }) {
   return (
     <form action={removeMemberAction}>
       <input type="hidden" name="targetUserId" value={userId} />
-      <button
-        type="submit"
-        className="text-xs font-semibold text-red-700 underline"
-      >
+      <button type="submit" className="btn btn-danger btn-sm">
         Sacar del equipo
       </button>
     </form>
-  );
-}
-
-export function TeamLink({ code }: { code: string }) {
-  return (
-    <Link href={`/equipo/unirse/${code}`} className="underline">
-      /equipo/unirse/{code}
-    </Link>
   );
 }

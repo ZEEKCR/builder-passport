@@ -10,18 +10,19 @@ export function JoinFromLinkForm({ code }: { code: string }) {
   const [state, action] = useActionState(joinTeamFromLinkAction, idleState);
 
   return (
-    <form action={action} className="mt-6 flex flex-col gap-4">
+    <form action={action} style={{ marginTop: "1.25rem" }}>
       {state.status === "error" && state.message ? (
-        <p
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
-        >
+        <div className="alert alert-error" role="alert">
           {state.message}
-        </p>
+        </div>
       ) : null}
 
       <input type="hidden" name="code" value={code} />
-      <SubmitButton pendingText="Uniéndome…">Unirme a este equipo</SubmitButton>
+      <div className="btn-row">
+        <SubmitButton pendingText="Uniéndome…">
+          Unirme a este equipo
+        </SubmitButton>
+      </div>
     </form>
   );
 }

@@ -468,7 +468,7 @@ export async function getTeamOverview(
 
 export async function getTeamByInviteCode(
   code: string,
-): Promise<{ team: Team; event: Event } | null> {
+): Promise<{ team: Team; event: Event; leadName: string | null } | null> {
   const rows = await db
     .select()
     .from(teams)
@@ -478,7 +478,16 @@ export async function getTeamByInviteCode(
   if (!team) return null;
 
   const event = await getEvent(team.eventId);
-  return event ? { team, event } : null;
+  if (!event) return null;
+
+  const leadRows = await db
+    .select({ name: users.name })
+    .from(teamMembers)
+    .innerJoin(users, eq(users.id, teamMembers.userId))
+    .where(and(eq(teamMembers.teamId, team.id), eq(teamMembers.role, "lead")))
+    .limit(1);
+
+  return { team, event, leadName: leadRows[0]?.name ?? null };
 }
 
 export type LookingForTeamPerson = {

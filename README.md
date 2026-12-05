@@ -18,6 +18,14 @@ PRs desde `dev`.
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Drizzle ORM ·
 PGlite en local · Postgres en Neon · Better Auth · Vercel · Sentry · Vitest.
 
+## Diseño
+
+El sistema visual vive en `src/app/globals.css` (tokens del plan y del brandbook)
+y sigue el prototipo de `design/prototipo-ui/`. Ese prototipo es solo referencia:
+no se importa desde la app. Incluye modo oscuro con la preferencia en
+`localStorage` (`zeek-theme`), fuentes locales en `public/fonts/` y logos en
+`public/brand/`.
+
 ## Requisitos
 
 - Node **22** (el CI usa 22; el proyecto acepta 22, 23 y 24).

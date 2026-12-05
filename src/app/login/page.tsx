@@ -16,28 +16,27 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const reset = params.restablecida === "1";
 
   return (
-    <div className="mx-auto max-w-lg">
-      <h1 className="text-3xl font-semibold tracking-tight">Ingresá</h1>
-      <p className="text-muted mt-2 text-sm">
+    <div className="page-narrow">
+      <p className="kicker">Builder Passport</p>
+      <h1 className="page-title">Iniciá sesión</h1>
+      <p className="lead">
         Entrá con el correo y la contraseña de tu Builder Passport.
       </p>
 
       {reset ? (
-        <p className="mt-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900">
-          Tu contraseña se cambió. Ya podés ingresar.
-        </p>
+        <div className="alert alert-ok" role="status">
+          <strong>Contraseña actualizada</strong>
+          Ya podés ingresar con tu contraseña nueva.
+        </div>
       ) : null}
 
       <LoginForm next={next} />
 
-      <div className="text-muted mt-6 flex flex-col gap-2 text-sm">
-        <Link href="/recuperar" className="underline">
-          Olvidé mi contraseña
-        </Link>
-        <Link href="/registro" className="underline">
-          Todavía no tengo cuenta
-        </Link>
-      </div>
+      <p className="hint" style={{ marginTop: "1.25rem" }}>
+        <Link href="/recuperar">Olvidé mi contraseña</Link>
+        <br />
+        ¿Todavía no tenés cuenta? <Link href="/registro">Creá tu perfil</Link>.
+      </p>
     </div>
   );
 }

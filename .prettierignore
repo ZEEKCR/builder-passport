@@ -13,3 +13,6 @@ next-env.d.ts
 AGENTS.md
 docs/PLAN.md
 docs/avances/README.md
+
+# Prototipo de diseño estático (se conserva tal cual).
+design/

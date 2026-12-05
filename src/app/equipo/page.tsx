@@ -1,10 +1,11 @@
 import Link from "next/link";
 
+import { Avatar } from "@/components/avatar";
 import { requireRole } from "@/lib/auth/guards";
 import {
+  getTeamOverview,
   TEAM_MAX_MEMBERS,
   TEAM_MIN_TO_SUBMIT,
-  getTeamOverview,
 } from "@/lib/teams/service";
 import { InviteCode } from "./invite-code";
 import {
@@ -13,7 +14,6 @@ import {
   LeaveTeamButton,
   RegenerateCodeButton,
   RemoveMemberButton,
-  TeamLink,
 } from "./team-forms";
 
 export const metadata = { title: "Mi equipo" };
@@ -25,142 +25,125 @@ export default async function TeamPage() {
 
   if (!overview) {
     return (
-      <div className="mx-auto flex max-w-4xl flex-col gap-8">
-        <header>
-          <p className="text-muted font-mono text-xs tracking-[0.2em] uppercase">
-            Mi equipo
-          </p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-            Todavía no estás en un equipo
-          </h1>
-          <p className="text-muted mt-2 text-sm">
-            Podés crear uno o unirte con el código que te compartan. También
-            podés activar “busco equipo” en tu perfil.
-          </p>
-        </header>
+      <div className="wrap">
+        <p className="kicker">Builder Challenge IID 2026</p>
+        <h1 className="page-title">Todavía no estás en un equipo</h1>
+        <p className="lead">
+          Para entregar un proyecto tenés que estar en un equipo de 3 a 6
+          personas. Podés crear uno (quedás como lead) o unirte con un código de
+          8 caracteres. Una persona solo puede estar en un equipo por evento.
+        </p>
 
-        <div className="grid gap-6 md:grid-cols-2">
-          <section className="border-border bg-surface rounded-xl border p-5">
-            <CreateTeamForm />
-          </section>
-          <section className="border-border bg-surface rounded-xl border p-5">
-            <JoinTeamForm />
-          </section>
+        <div className="split split-2">
+          <CreateTeamForm />
+          <JoinTeamForm />
         </div>
 
-        <Link
-          href="/buscar-equipo"
-          className="text-zeek-violet text-sm font-semibold underline"
-        >
-          Ver personas que buscan equipo
-        </Link>
+        <p style={{ marginTop: "1.5rem" }}>
+          <Link href="/buscar-equipo">Ver personas que buscan equipo</Link>
+        </p>
       </div>
     );
   }
 
-  const { team, event, members, isLead, isOpen } = overview;
+  const { team, members, isLead, isOpen } = overview;
+  const missing = Math.max(0, TEAM_MIN_TO_SUBMIT - members.length);
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <header>
-        <p className="text-muted font-mono text-xs tracking-[0.2em] uppercase">
-          Mi equipo · {event.name}
+    <div className="wrap">
+      <p className="kicker">Mi equipo</p>
+      <h1 className="page-title">{team.name}</h1>
+      {team.description ? (
+        <p className="lead">{team.description}</p>
+      ) : (
+        <p className="lead placeholder-text">
+          La descripción del equipo aparece acá.
         </p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-          {team.name}
-        </h1>
-        {team.description ? (
-          <p className="text-muted mt-2 text-sm">{team.description}</p>
-        ) : null}
-      </header>
+      )}
 
       {!isOpen ? (
-        <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          Las entregas ya cerraron: el equipo queda como está.
-        </p>
+        <div className="alert alert-info">
+          <strong>Las entregas ya cerraron.</strong>
+          El equipo queda como está: nadie puede entrar ni salir.
+        </div>
+      ) : missing > 0 ? (
+        <div className="alert alert-info">
+          <strong>
+            {missing === 1
+              ? "Falta 1 persona para poder entregar."
+              : `Faltan ${missing} personas para poder entregar.`}
+          </strong>
+          Hoy son {members.length} de {TEAM_MAX_MEMBERS}. Un equipo de 1 o 2
+          puede existir mientras se arma; para enviar el proyecto hacen falta
+          entre 3 y 6 integrantes.
+        </div>
+      ) : (
+        <div className="alert alert-ok">
+          <strong>El equipo ya puede entregar.</strong>
+          Son {members.length} de {TEAM_MAX_MEMBERS} integrantes.
+        </div>
+      )}
+
+      <p className="meter">
+        Integrantes: {members.length} de {TEAM_MAX_MEMBERS}
+      </p>
+      <div className="slots" aria-hidden="true">
+        {Array.from({ length: TEAM_MAX_MEMBERS }, (_, index) => {
+          const filled = index < members.length;
+          const needed = !filled && index < TEAM_MIN_TO_SUBMIT;
+          return (
+            <span
+              key={index}
+              className={`slot${filled ? "is-filled" : needed ? "is-needed" : ""}`}
+            />
+          );
+        })}
+      </div>
+
+      <InviteCode code={team.inviteCode} />
+      {isLead && isOpen ? (
+        <div className="btn-row" style={{ marginBottom: "1.5rem" }}>
+          <RegenerateCodeButton />
+        </div>
       ) : null}
 
-      <section className="border-border bg-surface rounded-xl border p-5">
-        <h2 className="text-lg font-semibold">Código de invitación</h2>
-        <p className="text-muted mt-1 text-sm">
-          Compartilo con quien quiera sumarse. También puede entrar con el link.
-        </p>
-        <div className="mt-4 flex flex-col gap-3">
-          <InviteCode code={team.inviteCode} />
-          <p className="text-sm">
-            <TeamLink code={team.inviteCode} />
-          </p>
-          {isLead && isOpen ? (
-            <div>
-              <RegenerateCodeButton />
-            </div>
-          ) : null}
-        </div>
-      </section>
-
-      <section className="border-border bg-surface rounded-xl border p-5">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-lg font-semibold">Integrantes</h2>
-          <span className="text-muted font-mono text-xs">
-            {members.length}/{TEAM_MAX_MEMBERS}
-          </span>
-        </div>
-
-        <ul className="divide-border mt-4 divide-y">
-          {members.map((member) => (
-            <li
-              key={member.userId}
-              className="flex flex-wrap items-center justify-between gap-2 py-3"
-            >
-              <div>
-                <p className="font-medium">
-                  {member.name}
-                  {member.userId === user.id ? " (vos)" : ""}
-                </p>
+      <div className="list">
+        {members.map((member) => (
+          <div key={member.userId} className="member">
+            <Avatar src={member.photoUrl} name={member.name} />
+            <div className="who">
+              <strong>
                 {member.username ? (
-                  <Link
-                    href={`/u/${member.username}`}
-                    className="text-muted font-mono text-xs underline"
-                  >
-                    @{member.username}
-                  </Link>
-                ) : null}
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="border-border text-muted rounded-full border px-2 py-0.5 font-mono text-[10px] tracking-wider uppercase">
-                  {member.role}
+                  <Link href={`/u/${member.username}`}>{member.name}</Link>
+                ) : (
+                  member.name
+                )}
+                {member.userId === user.id ? " (vos)" : ""}
+              </strong>
+              <span>
+                {member.username ? `@${member.username} · ` : ""}
+                {member.role === "lead" ? "Lead" : "Integrante"}
+              </span>
+            </div>
+            <div className="actions">
+              {isLead && isOpen && member.userId !== user.id ? (
+                <RemoveMemberButton userId={member.userId} />
+              ) : (
+                <span className="badge">
+                  {member.role === "lead" ? "Lead" : "Integrante"}
                 </span>
-                {isLead && isOpen && member.userId !== user.id ? (
-                  <RemoveMemberButton userId={member.userId} />
-                ) : null}
-              </div>
-            </li>
-          ))}
-        </ul>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
 
-        {members.length < TEAM_MIN_TO_SUBMIT ? (
-          <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            Para entregar el proyecto necesitan al menos {TEAM_MIN_TO_SUBMIT}{" "}
-            personas. Inviten a más builders.
-          </p>
-        ) : null}
-      </section>
-
-      {isOpen ? (
-        <section className="border-border bg-surface flex flex-wrap items-center justify-between gap-3 rounded-xl border p-5">
-          <p className="text-muted text-sm">
-            ¿Querés salir? Si sos lead, el rol pasa al miembro más antiguo.
-          </p>
-          <LeaveTeamButton />
-        </section>
-      ) : null}
-
-      <Link
-        href="/buscar-equipo"
-        className="text-zeek-violet text-sm font-semibold underline"
-      >
-        Buscar personas para el equipo
-      </Link>
+      <div className="btn-row" style={{ marginTop: "1.5rem" }}>
+        <Link className="btn btn-secondary" href="/buscar-equipo">
+          Buscar personas
+        </Link>
+        {isOpen ? <LeaveTeamButton /> : null}
+      </div>
     </div>
   );
 }

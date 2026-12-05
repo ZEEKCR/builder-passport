@@ -6,12 +6,14 @@ export function SubmitButton({
   children,
   pendingText,
   className = "",
+  variant = "primary",
   name,
   value,
 }: {
   children: React.ReactNode;
   pendingText?: string;
   className?: string;
+  variant?: "primary" | "secondary" | "success";
   name?: string;
   value?: string;
 }) {
@@ -23,7 +25,7 @@ export function SubmitButton({
       name={name}
       value={value}
       disabled={pending}
-      className={`inline-flex items-center justify-center rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      className={`btn btn-${variant} ${className}`}
     >
       {pending ? (pendingText ?? "Guardando…") : children}
     </button>
