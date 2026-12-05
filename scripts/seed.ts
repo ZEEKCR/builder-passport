@@ -10,12 +10,12 @@ import { mkdirSync } from "node:fs";
 import { Pool } from "pg";
 
 import {
-  eventSeedCloseAt,
   eventSeedName,
   eventSeedSlug,
   migrationsFolder,
 } from "../src/lib/db/constants";
 import * as schema from "../src/lib/db/schema";
+import { describeCloseAt, parseCloseAt } from "./close-date";
 import { describeTarget, isRemote, requireRemoteUrl } from "./target";
 
 /**
@@ -24,8 +24,14 @@ import { describeTarget, isRemote, requireRemoteUrl } from "./target";
  *
  * - `pnpm db:seed` → PGlite local.
  * - `pnpm db:seed:remote` → Neon/Postgres con `DATABASE_URL`.
+ *
+ * El cierre de entregas no va fijo en el código. Sin `EVENT_CLOSE_AT` el evento
+ * queda sin fecha de cierre (por confirmar con ZEEK). Se puede definir después
+ * con `pnpm event:close-date`.
  */
 async function main() {
+  const closeAt = parseCloseAt(process.env.EVENT_CLOSE_AT);
+
   console.log(`Sembrando evento en: ${describeTarget()}`);
 
   if (!isRemote) mkdirSync(".data", { recursive: true });
@@ -58,7 +64,7 @@ async function main() {
       name: eventSeedName,
       slug: eventSeedSlug,
       startsAt: null,
-      submissionsCloseAt: eventSeedCloseAt,
+      submissionsCloseAt: closeAt,
       status: "open",
     });
     console.log(`Evento "${eventSeedName}" creado.`);
@@ -66,7 +72,7 @@ async function main() {
 
   const [total] = await database.select({ value: count() }).from(schema.events);
   console.log(
-    `Eventos en la base: ${total.value}. Cierre: ${eventSeedCloseAt.toISOString()}`,
+    `Eventos en la base: ${total.value}. Cierre de la siembra: ${describeCloseAt(closeAt)}`,
   );
 
   if (client) await client.close();

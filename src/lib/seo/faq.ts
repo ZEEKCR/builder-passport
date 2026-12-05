@@ -7,7 +7,7 @@ export type FaqItem = {
  * Preguntas frecuentes para la landing. Se muestran en pantalla y también
  * alimentan el JSON-LD de FAQPage (GEO).
  */
-export function buildFaq(closeLabel: string): FaqItem[] {
+export function buildFaq(closeLabel: string | null): FaqItem[] {
   return [
     {
       question: "¿Qué es Builder Passport?",
@@ -21,7 +21,9 @@ export function buildFaq(closeLabel: string): FaqItem[] {
     },
     {
       question: "¿Cuándo cierra la entrega de proyectos?",
-      answer: `El cierre publicado es ${closeLabel}. Después de esa fecha no se puede crear, editar ni enviar un proyecto, ni entrar o salir de un equipo.`,
+      answer: closeLabel
+        ? `El cierre publicado es ${closeLabel}. Después de esa fecha no se puede crear, editar ni enviar un proyecto, ni entrar o salir de un equipo.`
+        : "La fecha de cierre está por confirmar con ZEEK. Cuando se publique, después de esa fecha no se podrá crear, editar ni enviar un proyecto, ni entrar o salir de un equipo.",
     },
     {
       question: "¿Cómo participo en el Builder Challenge?",

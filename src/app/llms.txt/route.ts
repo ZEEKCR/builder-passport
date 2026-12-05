@@ -19,9 +19,10 @@ export async function GET() {
   await connection();
 
   const event = await getCurrentEvent();
-  const closeLabel = event
-    ? `${formatClose(event.submissionsCloseAt)} (hora de Costa Rica)`
-    : "la fecha publicada en la plataforma";
+  const closeAt = event?.submissionsCloseAt ?? null;
+  const closeLabel = closeAt
+    ? `${formatClose(closeAt)} (hora de Costa Rica)`
+    : null;
 
   const faq = buildFaq(closeLabel);
 
@@ -45,7 +46,7 @@ Descripción de ZEEK: ${zeek.description}
 
 ## Hechos clave
 - Evento: ${event?.name ?? "Builder Challenge IID 2026"}.
-- Cierre de entregas: ${closeLabel}.
+- Cierre de entregas: ${closeLabel ?? "fecha por confirmar con ZEEK"}.
 - Equipos: de 3 a 6 personas para entregar; máximo 6; una persona, un equipo por evento.
 - Un proyecto por equipo; el proyecto nace en borrador y se envía antes del cierre.
 - La entrega pide nombre, problema, solución y URL del repositorio; demo, video y

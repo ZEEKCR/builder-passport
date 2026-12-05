@@ -90,7 +90,7 @@ function eventSchema(event: Event) {
       "Builder Challenge del Innovation & Impact Day: perfiles, equipos de 3 a 6 personas y entrega de proyectos para builders de Costa Rica.",
     url: absoluteUrl("/"),
     startDate: event.startsAt?.toISOString(),
-    endDate: event.submissionsCloseAt.toISOString(),
+    endDate: event.submissionsCloseAt?.toISOString(),
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     location: {

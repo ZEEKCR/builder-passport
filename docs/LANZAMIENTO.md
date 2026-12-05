@@ -16,8 +16,12 @@ Marcar todo antes de dar por lanzada la plataforma (meta 15 de diciembre de
 
 - [x] Migraciones aplicadas con `pnpm db:migrate` en Neon.
 - [x] Seed del evento con `pnpm db:seed:remote`
-      (`Builder Challenge IID 2026`, cierre `2026-12-12T05:59:59Z`).
-- [ ] `submissions_close_at` confirmado con ZEEK.
+      (`Builder Challenge IID 2026`).
+- [ ] `submissions_close_at` confirmado con ZEEK. Mientras esté vacío, las
+      entregas no tienen cierre. Para ponerlo o quitarlo:
+      `DATABASE_URL="…" pnpm event:close-date:remote 2026-12-20` (o `ninguna`).
+      La base remota ya tiene la fecha vieja del primer seed: hay que correr
+      ese comando para quitarla o cambiarla.
 - [x] Respaldo hecho antes del challenge y restauración probada
       (ver [RESPALDO.md](RESPALDO.md)). Falta el respaldo antes del cierre.
 

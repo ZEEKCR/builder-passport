@@ -66,9 +66,10 @@ export default async function HomePage() {
 
   const event = await getCurrentEvent();
   const open = event ? eventIsOpen(event) : false;
-  const closeLabel = event
-    ? `${formatDate(event.submissionsCloseAt)} a las ${formatTime(event.submissionsCloseAt)} (hora de Costa Rica)`
-    : "la fecha publicada en la plataforma";
+  const closeAt = event?.submissionsCloseAt ?? null;
+  const closeLabel = closeAt
+    ? `${formatDate(closeAt)} a las ${formatTime(closeAt)} (hora de Costa Rica)`
+    : null;
 
   const faq = buildFaq(closeLabel);
 
@@ -113,13 +114,15 @@ export default async function HomePage() {
             <div>
               <p className="label">Cierre de entregas</p>
               <strong>
-                {event
-                  ? `${formatDate(event.submissionsCloseAt)}, ${formatTime(event.submissionsCloseAt)}`
-                  : "Por confirmar"}
+                {closeAt
+                  ? `${formatDate(closeAt)}, ${formatTime(closeAt)}`
+                  : "Fecha por confirmar"}
               </strong>
-              <p className="hint" style={{ margin: "0.25rem 0 0" }}>
-                Hora de Costa Rica
-              </p>
+              {closeAt ? (
+                <p className="hint" style={{ margin: "0.25rem 0 0" }}>
+                  Hora de Costa Rica
+                </p>
+              ) : null}
             </div>
             <div>
               <p className="label">Demo Day</p>
