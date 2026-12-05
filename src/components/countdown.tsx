@@ -11,7 +11,13 @@ const empty: Countdown = {
   ended: false,
 };
 
-export function Countdown({ closeAt }: { closeAt?: string }) {
+export function Countdown({
+  closeAt,
+  status,
+}: {
+  closeAt?: string;
+  status?: string;
+}) {
   const [value, setValue] = useState<Countdown | null>(null);
 
   useEffect(() => {
@@ -50,7 +56,7 @@ export function Countdown({ closeAt }: { closeAt?: string }) {
       <p className="kicker">
         {shown.ended
           ? "Las entregas ya cerraron."
-          : "Cuenta regresiva hasta el cierre de entregas."}
+          : (status ?? "Cuenta regresiva hasta el cierre de entregas.")}
       </p>
     </>
   );

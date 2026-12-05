@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 
+import { Avatar } from "@/components/ui";
 import { requireUser } from "@/lib/auth/guards";
 import { getPublicProfile } from "@/lib/profiles/service";
+import { getTeamOverviewByUsername } from "@/lib/teams/service";
 import { safeDecodeSegment } from "@/lib/validation";
 
 export const metadata = { title: "Perfil público" };
@@ -18,6 +20,7 @@ export default async function Page({
   await requireUser();
   const profile = await getPublicProfile(decoded);
   if (!profile) notFound();
+  const team = await getTeamOverviewByUsername(profile.username);
 
   const meta = [
     profile.username ? `@${profile.username}` : "",
@@ -39,19 +42,7 @@ export default async function Page({
         <div className="split split-main">
           <div>
             <div className="person-meta" style={{ marginBottom: "1rem" }}>
-              {profile.photoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  className="avatar avatar-lg"
-                  src={profile.photoUrl}
-                  alt=""
-                />
-              ) : (
-                <span
-                  className="avatar avatar-lg avatar-empty"
-                  aria-hidden="true"
-                />
-              )}
+              <Avatar large photo={profile.photoUrl} />
               <div>
                 <h1 className="page-title" style={{ margin: 0 }}>
                   {profile.name}
@@ -61,7 +52,7 @@ export default async function Page({
                 </p>
               </div>
             </div>
-            <p className={`lead${profile.bio ? "" : "placeholder-text"}`}>
+            <p className={`lead${profile.bio ? "" : " placeholder-text"}`}>
               {profile.bio ||
                 "La bio del participante aparece aquí (máximo 280 caracteres)."}
             </p>
@@ -89,15 +80,21 @@ export default async function Page({
             </p>
           </div>
           <aside className="card">
-            <p className="kicker">Busca equipo</p>
-            <p className="list-sub">
-              {profile.lookingForTeam
-                ? "Esta persona activó «busco equipo»."
-                : "Esta persona no está buscando equipo."}
-            </p>
-            <p className="hint">
-              El correo no se muestra en el perfil público.
-            </p>
+            <p className="kicker">Equipo en este evento</p>
+            {team ? (
+              <>
+                <p className="list-title">{team.team.name}</p>
+                <p className="list-sub">
+                  Integrantes del equipo · el lead se indica en la vista del
+                  equipo.
+                </p>
+              </>
+            ) : (
+              <p className="list-sub">
+                Esta persona todavía no está en un equipo.
+              </p>
+            )}
+            <p className="hint">El correo no se muestra en el perfil público.</p>
           </aside>
         </div>
       </div>

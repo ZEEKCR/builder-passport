@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { Avatar } from "@/components/ui";
+
 type Person = {
   userId: string;
   name: string;
@@ -47,7 +49,7 @@ export function PeopleFilter({ people }: { people: Person[] }) {
         ) : (
           visible.map((person) => (
             <article className="list-row" key={person.userId}>
-              <span className="avatar avatar-empty" aria-hidden="true" />
+              <Avatar />
               <div>
                 <h2 className="list-title">
                   <Link href={`/u/${person.username}`}>{person.name}</Link>

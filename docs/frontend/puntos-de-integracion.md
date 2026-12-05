@@ -6,12 +6,12 @@ Después de fusionar `dev`, la interfaz de participante usa el backend de Diego 
 
 | Pantalla       | Ruta                      | De dónde sale                                                                                                                                          |
 | -------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Inicio         | `/`                       | `getCurrentEvent()` y `getSession()`. Fechas, estado, link del live y cuenta regresiva salen de `events`. Si no hay fecha, se muestra «Por confirmar». |
-| Registro       | `/registro`               | `registerAction` (Better Auth + `createProfileForUser`). Pide nombre, correo, contraseña, experiencia y consentimiento.                                |
-| Login          | `/login`                  | `loginAction`. El destino `next` pasa por `safeNextPath`.                                                                                              |
+| Inicio         | `/`                       | `getCurrentEvent()` y `getSession()`. Si el evento no tiene fecha, se muestran las del prototipo (2, 11 y 12 de diciembre de 2026). Incluye requisitos, criterios y FAQ. |
+| Registro       | `/registro`               | Wizard de 5 pasos: `registerAction`, `googleOnboardingAction` y `completeOnboardingAction`.                                                            |
+| Login          | `/login`                  | `loginAction` y `googleSignInAction` (el botón queda deshabilitado si no hay credenciales). El `next` pasa por `safeNextPath`.                         |
 | Recuperar      | `/recuperar`              | `requestPasswordResetAction` (Resend cuando hay `RESEND_API_KEY`).                                                                                     |
 | Restablecer    | `/restablecer/[token]`    | `resetPasswordAction`. Un token que no se puede decodificar responde 404.                                                                              |
-| Mi perfil      | `/perfil`                 | `getProfile`, `updateProfileAction`, `uploadPhotoAction`, `updateConsentAction`.                                                                       |
+| Mi perfil      | `/perfil`                 | `getProfile`, `updateProfileAction`, `uploadPhotoAction`, `updateConsentAction` y `PassportCard`.                                                       |
 | Perfil público | `/u/[username]`           | `getPublicProfile`. Sin correo. Hace falta sesión (`requireUser`).                                                                                     |
 | Mi equipo      | `/equipo`                 | `getTeamOverview`, `createTeamAction`, `joinTeamAction`, `leaveTeamAction`, `removeMemberAction`, `regenerateCodeAction`.                              |
 | Unirse         | `/equipo/unirse/[codigo]` | `getTeamByInviteCode` y `joinTeamFromLinkAction`.                                                                                                      |

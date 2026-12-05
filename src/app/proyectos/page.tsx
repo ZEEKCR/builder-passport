@@ -53,14 +53,12 @@ export default async function Page({
           </span>
         </p>
         <h1 className="page-title">Proyectos enviados</h1>
-        <p className="hint">
-          Datos de ejemplo. La galería todavía no lee la tabla de proyectos: usa
-          la regla de visibilidad del plan sobre placeholders.
-        </p>
         <p className="lead">
-          Antes del cierre, cada participante ve solo el proyecto enviado de su
-          equipo. Jueces y admins ven todos los enviados. Después del cierre,
-          todas las personas con sesión ven los enviados.
+          A partir del 11 de diciembre a las 23:59, hora de Costa Rica, todas
+          las personas con sesión ven los proyectos enviados. Antes del cierre,
+          cada participante solo ve el de su equipo; jueces y admins ven todos
+          los enviados. Las filas de abajo son placeholders para mostrar la
+          estructura de la galería.
         </p>
         <div className="list gallery">
           {visible.length === 0 ? (

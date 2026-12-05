@@ -1,13 +1,11 @@
 import Link from "next/link";
 
-import {
-  leaveTeamAction,
-  regenerateCodeAction,
-  removeMemberAction,
-} from "@/app/equipo/actions";
+import { leaveTeamAction, removeMemberAction } from "@/app/equipo/actions";
+import { InviteCode } from "@/app/equipo/invite-code";
 import { CreateTeamForm, JoinCodeForm } from "@/components/forms/team-forms";
-import { Alert } from "@/components/ui";
+import { Alert, Avatar } from "@/components/ui";
 import { requireRole } from "@/lib/auth/guards";
+import { getCurrentEvent } from "@/lib/events/service";
 import { deliveryMessage, deliverySlots } from "@/lib/team";
 import { getTeamOverview } from "@/lib/teams/service";
 
@@ -16,17 +14,22 @@ export const instant = false;
 
 export default async function Page() {
   const { user } = await requireRole("participant");
-  const overview = await getTeamOverview(user.id);
+  const [overview, event] = await Promise.all([
+    getTeamOverview(user.id),
+    getCurrentEvent(),
+  ]);
 
   if (!overview) {
     return (
       <div className="page">
         <div className="wrap">
-          <p className="kicker">{user.name}</p>
+          <p className="kicker">{event?.name ?? "Builder Challenge IID 2026"}</p>
           <h1 className="page-title">Todavía no estás en un equipo</h1>
           <p className="lead">
             Para entregar un proyecto tenés que estar en un equipo de 3 a 6
-            personas. Podés crear uno o unirte con un código de 8 caracteres.
+            personas. Podés crear uno (quedás como lead) o unirte con un código
+            de 8 caracteres. Una persona solo puede estar en un equipo por
+            evento.
           </p>
           <div className="split split-2">
             <CreateTeamForm />
@@ -52,7 +55,7 @@ export default async function Page() {
         </p>
         <h1 className="page-title">{overview.team.name}</h1>
         <p
-          className={`lead${overview.team.description ? "" : "placeholder-text"}`}
+          className={`lead${overview.team.description ? "" : " placeholder-text"}`}
         >
           {overview.team.description ||
             "Este equipo todavía no tiene descripción."}
@@ -64,8 +67,10 @@ export default async function Page() {
         ) : message ? (
           <Alert tone={message.tone} title={message.title}>
             {count < 3
-              ? `Hoy son ${count} de 6.`
-              : `Son ${count} de 6 integrantes.`}
+              ? `Hoy son ${count} de 6. Un equipo de 1 o 2 puede existir mientras se arma; para enviar el proyecto hacen falta entre 3 y 6 integrantes.`
+              : count === 3
+                ? "Son 3 de 6 integrantes, el mínimo de participantes."
+                : `Son ${count} de 6 integrantes.`}
           </Alert>
         ) : null}
         <p className="meter">Integrantes: {count} de 6</p>
@@ -73,7 +78,7 @@ export default async function Page() {
           {deliverySlots(count).map((slot, index) => (
             <span
               key={index}
-              className={`slot${slot === "filled" ? "is-filled" : ""}${slot === "needed" ? "is-needed" : ""}`}
+              className={`slot${slot === "filled" ? " is-filled" : ""}${slot === "needed" ? " is-needed" : ""}`}
             />
           ))}
         </div>
@@ -82,26 +87,15 @@ export default async function Page() {
             El código de invitación ya no se puede usar ni regenerar.
           </p>
         ) : (
-          <div className="code-box">
-            <div>
-              <p className="kicker" style={{ margin: "0 0 0.25rem" }}>
-                Código de invitación
-              </p>
-              <code>{overview.team.inviteCode}</code>
-            </div>
-            {overview.isLead ? (
-              <form action={regenerateCodeAction}>
-                <button className="btn btn-ghost btn-sm" type="submit">
-                  Regenerar código
-                </button>
-              </form>
-            ) : null}
-          </div>
+          <InviteCode
+            code={overview.team.inviteCode}
+            canRegenerate={!closed && overview.isLead}
+          />
         )}
         <div className="list">
           {overview.members.map((member) => (
             <div className="member" key={member.userId}>
-              <span className="avatar avatar-empty" aria-hidden="true" />
+              <Avatar photo={member.photoUrl} />
               <div className="who">
                 <strong>
                   {member.username ? (

@@ -2,7 +2,15 @@
 
 import { useState } from "react";
 
-export function InviteCode({ code }: { code: string }) {
+import { regenerateCodeAction } from "@/app/equipo/actions";
+
+export function InviteCode({
+  code,
+  canRegenerate = false,
+}: {
+  code: string;
+  canRegenerate?: boolean;
+}) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -24,9 +32,18 @@ export function InviteCode({ code }: { code: string }) {
         </p>
         <code>{code}</code>
       </div>
-      <button type="button" className="btn btn-secondary btn-sm" onClick={copy}>
-        {copied ? "Copiado" : "Copiá el link"}
-      </button>
+      <div className="btn-row">
+        <button type="button" className="btn btn-secondary btn-sm" onClick={copy}>
+          {copied ? "Copiado" : "Copiá el link"}
+        </button>
+        {canRegenerate ? (
+          <form action={regenerateCodeAction}>
+            <button className="btn btn-ghost btn-sm" type="submit">
+              Regenerar código
+            </button>
+          </form>
+        ) : null}
+      </div>
     </div>
   );
 }

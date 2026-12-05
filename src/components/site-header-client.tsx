@@ -13,7 +13,7 @@ export function SiteHeaderClient({ links }: { links: NavItem[] }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className={`site-header${open ? "is-open" : ""}`}>
+    <header className={`site-header${open ? " is-open" : ""}`}>
       <div className="header-inner">
         <Link
           className="logo-link"

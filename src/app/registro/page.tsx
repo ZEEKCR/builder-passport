@@ -1,23 +1,48 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
-import { RegisterForm } from "@/components/forms/auth-forms";
+import { getSession } from "@/lib/auth/guards";
+import { getProfile } from "@/lib/profiles/service";
+import { RegisterWizard } from "./register-wizard";
 
-export const metadata = { title: "Registro" };
+export const metadata = {
+  title: "Crear cuenta",
+  description:
+    "Creá tu perfil en Builder Passport para participar en el Builder Challenge IID 2026 de ZEEK.",
+  alternates: { canonical: "/registro" },
+};
 export const instant = false;
 
-export default function Page() {
+export default async function RegisterPage() {
+  const session = await getSession();
+  let oauth = false;
+
+  if (session) {
+    const profile = await getProfile(session.user.id);
+    if (profile) redirect("/perfil");
+    oauth = true;
+  }
+
   return (
     <div className="page">
-      <div className="page-narrow">
+      <div className="wrap onboarding-page">
+        <p className="kicker">Builder Passport</p>
         <h1 className="page-title">Creá tu perfil</h1>
         <p className="lead">
-          Con una cuenta podés unirte a un equipo y entregar un proyecto en el
-          Builder Challenge.
+          {oauth
+            ? "Tu cuenta de Google ya está conectada. Completá tu perfil, tu nivel y tu stack."
+            : "Cinco pasos: cuenta, datos, bio, nivel y stack. Al final queda listo para el Builder Challenge IID 2026."}
         </p>
-        <RegisterForm />
-        <p className="hint" style={{ marginTop: "1.25rem" }}>
-          ¿Ya tenés cuenta? <Link href="/login">Iniciá sesión</Link>.
-        </p>
+        <RegisterWizard
+          initialName={session?.user.name ?? ""}
+          initialEmail={session?.user.email ?? ""}
+          oauth={oauth}
+        />
+        {!oauth ? (
+          <p className="hint" style={{ marginTop: "1.5rem" }}>
+            ¿Ya tenés cuenta? <Link href="/login">Iniciá sesión</Link>.
+          </p>
+        ) : null}
       </div>
     </div>
   );

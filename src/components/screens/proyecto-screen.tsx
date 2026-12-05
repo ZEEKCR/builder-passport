@@ -249,7 +249,7 @@ function ProyectoBody() {
               />
             </div>
             <div
-              className={`field${errors.repo_url || (!sent && !fields.repo_url) ? "has-error" : ""}`}
+              className={`field${errors.repo_url || (!sent && !fields.repo_url) ? " has-error" : ""}`}
             >
               <label htmlFor="pr-repo">
                 URL del repositorio{" "}
@@ -278,7 +278,7 @@ function ProyectoBody() {
                     : null)}
               </ErrorText>
             </div>
-            <div className={`field${errors.demo_url ? "has-error" : ""}`}>
+            <div className={`field${errors.demo_url ? " has-error" : ""}`}>
               <label htmlFor="pr-demo">Demo</label>
               <input
                 id="pr-demo"
@@ -292,7 +292,7 @@ function ProyectoBody() {
               />
               <ErrorText id="pr-demo-err">{errors.demo_url}</ErrorText>
             </div>
-            <div className={`field${errors.video_url ? "has-error" : ""}`}>
+            <div className={`field${errors.video_url ? " has-error" : ""}`}>
               <label htmlFor="pr-video">Video (YouTube, Loom o Drive)</label>
               <input
                 id="pr-video"
@@ -309,7 +309,7 @@ function ProyectoBody() {
               </span>
               <ErrorText id="pr-video-err">{errors.video_url}</ErrorText>
             </div>
-            <div className={`field${errors.slides_url ? "has-error" : ""}`}>
+            <div className={`field${errors.slides_url ? " has-error" : ""}`}>
               <label htmlFor="pr-slides">Diapositivas</label>
               <input
                 id="pr-slides"

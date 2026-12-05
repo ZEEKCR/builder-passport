@@ -1,4 +1,4 @@
-# Frontend de participante conectado a dev
+# Wizard, oscuro y una sola UI
 
 - **Fecha:** 2026-12-05
 - **Autor:** Derling Torres (`Derling07`)
@@ -6,24 +6,20 @@
 
 ## Qué se hizo
 
-- Se fusionó `dev` (incluye el PR #50 de Diego y el cierre configurable) en `design/frontend-redesign`.
-- La UI de participante sigue el prototipo. Registro, login, recuperar, restablecer, perfil, equipo, unirse y buscar equipo usan las actions y la base de Diego.
-- Mi proyecto y la galería siguen con datos de ejemplo: todavía no hay actions de proyectos.
+- Wizard, Google, PassportCard, FAQ y modo oscuro (`data-theme`, `zeek-theme`).
+- Frontend de Diego reemplazado, sin tocar backend, admin ni jueces.
 
-## Archivos y rutas principales
+## Archivos borrados
 
-- `src/app`: `/`, `/registro`, `/login`, `/recuperar`, `/restablecer/[token]`, `/perfil`, `/u/[username]`, `/equipo`, `/equipo/unirse/[codigo]`, `/buscar-equipo`, `/proyecto`, `/proyectos`, `/proyectos/[id]`.
-- Admin y jueces quedan como en `dev`. El proxy de 404 mal codificado se conserva.
+- `login-form.tsx`, `recovery-form.tsx`, `reset-form.tsx` → `auth-forms.tsx`.
+- `profile-forms.tsx` → `profile-form.tsx`. `people-list.tsx` → `people-filter.tsx`.
+- `equipo/team-forms.tsx` y `join-form.tsx` → `components/forms/team-forms.tsx`.
+- `header-nav.tsx` → `site-header-client.tsx`. CSS glass → pasos del prototipo.
 
-## Decisiones tomadas
+## Pendiente
 
-- `package.json`, CI, Drizzle, Better Auth y el esquema salen de `dev`. Los estilos y las pantallas, de esta rama.
-- El `next` del login usa `safeNextPath`.
-
-## Pendiente o problemas conocidos
-
-- Conectar borrador, envío y galería cuando exista la lógica de José Julián.
+- Dudosos, no borrados: `scroll-to-top.tsx` y mocks en `components/screens/`.
 
 ## Qué necesitan saber los demás
 
-- Diego revisa que auth, perfiles y equipos sigan igual por detrás. José Julián puede reemplazar los mocks de proyecto y galería.
+- Diego revisa auth. José Julián reemplaza los mocks de proyecto y galería.

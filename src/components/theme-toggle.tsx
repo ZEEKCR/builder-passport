@@ -12,6 +12,15 @@ function isDark() {
   return document.documentElement.getAttribute("data-theme") === "dark";
 }
 
+/** Misma regla que el script anti-flash del layout. */
+export function resolveTheme(
+  stored: string | null,
+  prefersDark: boolean,
+): "light" | "dark" {
+  if (stored === "light" || stored === "dark") return stored;
+  return prefersDark ? "dark" : "light";
+}
+
 export function ThemeToggle() {
   const dark = useSyncExternalStore(subscribe, isDark, () => false);
 

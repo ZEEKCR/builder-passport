@@ -437,7 +437,7 @@ export function RegisterWizard({
               <label
                 key={level.value}
                 className={`level-card${
-                  values.experience === level.value ? "is-selected" : ""
+                  values.experience === level.value ? " is-selected" : ""
                 }`}
                 onClick={(event) => {
                   if (
@@ -481,9 +481,9 @@ export function RegisterWizard({
                       key={question.id}
                       className={`quiz-dot${
                         index < correctCount
-                          ? "is-done"
+                          ? " is-done"
                           : index === currentIndex
-                            ? "is-current"
+                            ? " is-current"
                             : ""
                       }`}
                     />
@@ -503,7 +503,7 @@ export function RegisterWizard({
                     <div className="quiz-question-head">
                       {currentIndex === 0 ? (
                         <span
-                          className={`info-tip${infoOpen ? "is-open" : ""}`}
+                          className={`info-tip${infoOpen ? " is-open" : ""}`}
                         >
                           <button
                             type="button"
@@ -596,7 +596,7 @@ export function RegisterWizard({
                       <button
                         key={skill}
                         type="button"
-                        className={`stack-chip${selected ? "is-selected" : ""}`}
+                        className={`stack-chip${selected ? " is-selected" : ""}`}
                         aria-pressed={selected}
                         onClick={() => toggleSkill(skill)}
                       >

@@ -4,19 +4,43 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 
 import {
+  googleSignInAction,
   loginAction,
   registerAction,
   requestPasswordResetAction,
   resetPasswordAction,
 } from "@/app/actions/auth";
+import { GoogleIcon } from "@/components/google-icon";
 import { ErrorText, fieldErrorProps } from "@/components/ui";
 import { idleState } from "@/lib/forms";
 import { DEV_QUESTIONS, EXPERIENCE_LEVELS } from "@/lib/profiles/experience";
 
-export function LoginForm({ nextPath }: { nextPath: string }) {
+export function LoginForm({
+  nextPath,
+  googleEnabled = false,
+}: {
+  nextPath: string;
+  googleEnabled?: boolean;
+}) {
   const [state, action, pending] = useActionState(loginAction, idleState);
   return (
-    <form action={action}>
+    <>
+      <form action={googleSignInAction}>
+        <button
+          className="btn btn-secondary"
+          type="submit"
+          disabled={!googleEnabled}
+          title={
+            googleEnabled
+              ? "Continuar con Google"
+              : "Google se activa cuando existan las credenciales"
+          }
+        >
+          <GoogleIcon /> Continuar con Google
+        </button>
+      </form>
+      <p className="hint">o con correo y contraseña</p>
+      <form action={action}>
       <input type="hidden" name="next" value={nextPath} />
       {state.status === "error" && state.message ? (
         <p className="error-text" role="alert">
@@ -53,6 +77,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
         </Link>
       </div>
     </form>
+    </>
   );
 }
 
@@ -67,7 +92,7 @@ export function RegisterForm() {
           {state.message}
         </p>
       ) : null}
-      <div className={`field${errors.name ? "has-error" : ""}`}>
+      <div className={`field${errors.name ? " has-error" : ""}`}>
         <label htmlFor="reg-nombre">Nombre</label>
         <input
           id="reg-nombre"
@@ -79,7 +104,7 @@ export function RegisterForm() {
         />
         <ErrorText id="reg-nombre-error">{errors.name}</ErrorText>
       </div>
-      <div className={`field${errors.email ? "has-error" : ""}`}>
+      <div className={`field${errors.email ? " has-error" : ""}`}>
         <label htmlFor="reg-correo">Correo</label>
         <input
           id="reg-correo"
@@ -91,7 +116,7 @@ export function RegisterForm() {
         />
         <ErrorText id="reg-correo-error">{errors.email}</ErrorText>
       </div>
-      <div className={`field${errors.password ? "has-error" : ""}`}>
+      <div className={`field${errors.password ? " has-error" : ""}`}>
         <label htmlFor="reg-pass">Contraseña</label>
         <input
           id="reg-pass"

@@ -37,9 +37,9 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="wrap">
         <p>
-          Builder Passport · ZEEK. Sin datos de participantes reales; lo que se
-          ve en listas y perfiles es un placeholder cuando la pantalla todavía
-          no tiene servidor.
+          Builder Passport · ZEEK · Prototipo de diseño. Sin datos de
+          participantes reales; lo que se ve en listas y perfiles es un
+          placeholder.
         </p>
         <p>
           <Link href="/privacidad">Política de privacidad</Link>

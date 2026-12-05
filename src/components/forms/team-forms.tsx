@@ -76,8 +76,7 @@ export function JoinCodeForm() {
         {pending ? "Uniéndome…" : "Unirme"}
       </button>
       <p className="hint">
-        También podés entrar con un link{" "}
-        <Link href="/equipo">/equipo/unirse/[código]</Link>.
+        También podés entrar con un link como /equipo/unirse/[código].
       </p>
     </form>
   );

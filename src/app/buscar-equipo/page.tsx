@@ -14,11 +14,11 @@ export default async function Page() {
   return (
     <div className="page">
       <div className="wrap">
-        <p className="kicker">{event?.name ?? "Builder Challenge"}</p>
+        <p className="kicker">{event?.name ?? "Builder Challenge IID 2026"}</p>
         <h1 className="page-title">Personas que buscan equipo</h1>
         <p className="lead">
-          Acá se listan quienes activaron «busco equipo» en su perfil y todavía
-          no están en un equipo. Los perfiles no muestran correo.
+          Acá se listan quienes activaron «busco equipo» en su perfil. Se puede
+          filtrar por habilidad. Los perfiles no muestran correo.
         </p>
         <PeopleFilter people={people} />
       </div>
