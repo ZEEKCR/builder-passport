@@ -1,12 +1,16 @@
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 
+import { DevBadge } from "@/components/dev-badge";
 import { Avatar } from "@/components/ui";
 import { requireUser } from "@/lib/auth/guards";
+import { experienceLevelLabel } from "@/lib/profiles/experience";
 import { getPublicProfile } from "@/lib/profiles/service";
+import { noindex } from "@/lib/seo/metadata";
 import { getTeamOverviewByUsername } from "@/lib/teams/service";
 import { safeDecodeSegment } from "@/lib/validation";
 
-export const metadata = { title: "Perfil público" };
+export const metadata = { title: "Perfil público", robots: noindex };
 export const instant = false;
 
 export default async function Page({
@@ -14,6 +18,7 @@ export default async function Page({
 }: {
   params: Promise<{ username: string }>;
 }) {
+  await connection();
   const { username } = await params;
   const decoded = safeDecodeSegment(username);
   if (!decoded) notFound();
@@ -50,6 +55,16 @@ export default async function Page({
                 <p className="kicker" style={{ margin: "0.35rem 0 0" }}>
                   {meta}
                 </p>
+                {profile.experienceLevel || profile.devBadge ? (
+                  <div className="passport-badges" style={{ marginTop: "0.75rem" }}>
+                    {profile.experienceLevel && !profile.devBadge ? (
+                      <span className="badge badge-sent">
+                        {experienceLevelLabel(profile.experienceLevel)}
+                      </span>
+                    ) : null}
+                    {profile.devBadge ? <DevBadge /> : null}
+                  </div>
+                ) : null}
               </div>
             </div>
             <p className={`lead${profile.bio ? "" : " placeholder-text"}`}>
@@ -71,7 +86,9 @@ export default async function Page({
                 <span key={label}>
                   {index > 0 ? " · " : null}
                   {href ? (
-                    <a href={href}>{label}</a>
+                    <a href={href} rel="noreferrer noopener">
+                      {label}
+                    </a>
                   ) : (
                     <span className="placeholder-text">{label}</span>
                   )}
@@ -80,6 +97,14 @@ export default async function Page({
             </p>
           </div>
           <aside className="card">
+            <p className="kicker">Estado</p>
+            <p className="list-title">
+              {profile.lookingForTeam ? (
+                <span className="badge badge-open">Busca equipo</span>
+              ) : (
+                <span className="badge badge-draft">No busca equipo</span>
+              )}
+            </p>
             <p className="kicker">Equipo en este evento</p>
             {team ? (
               <>

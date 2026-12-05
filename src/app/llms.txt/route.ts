@@ -42,6 +42,7 @@ Descripción de ZEEK: ${zeek.description}
 - [Inicio](${siteUrl}/): qué es el Builder Challenge, fechas, pasos y preguntas frecuentes.
 - [Crear cuenta](${siteUrl}/registro): registro de participantes.
 - [Iniciar sesión](${siteUrl}/login): acceso a la plataforma.
+- [Términos de uso](${siteUrl}/terminos): reglas para usar la plataforma.
 - [Política de privacidad](${siteUrl}/privacidad): datos que guarda ZEEK y tus derechos.
 
 ## Hechos clave

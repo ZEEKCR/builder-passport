@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 
 import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { ThemeSync } from "@/components/theme-toggle";
 import { siteUrl, zeek } from "@/lib/seo/site";
 import "./globals.css";
 
@@ -120,6 +121,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
+        <ThemeSync />
         <a className="skip" href="#contenido">
           Saltar al contenido
         </a>

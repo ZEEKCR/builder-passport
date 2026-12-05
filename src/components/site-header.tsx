@@ -1,6 +1,10 @@
 import Link from "next/link";
 
-import { SiteHeaderClient } from "@/components/site-header-client";
+import {
+  FooterExampleNote,
+  SiteHeaderClient,
+} from "@/components/site-header-client";
+import { zeek } from "@/lib/seo/site";
 import { getSession } from "@/lib/auth/guards";
 import { navItems, type NavItem } from "@/lib/nav";
 import type { UserRole } from "@/lib/db/schema";
@@ -37,11 +41,16 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="wrap">
         <p>
-          Builder Passport · ZEEK · Prototipo de diseño. Sin datos de
-          participantes reales; lo que se ve en listas y perfiles es un
-          placeholder.
+          Builder Passport ·{" "}
+          <a href={zeek.url} target="_blank" rel="noreferrer noopener">
+            ZEEK
+          </a>
         </p>
+        <p>Builder Challenge IID 2026 · Costa Rica</p>
+        <FooterExampleNote />
         <p>
+          <Link href="/terminos">Términos de uso</Link>
+          {" · "}
           <Link href="/privacidad">Política de privacidad</Link>
         </p>
       </div>

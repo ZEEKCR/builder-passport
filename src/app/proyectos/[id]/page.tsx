@@ -12,13 +12,17 @@ export const instant = false;
 
 export default async function Page({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ ejemplo?: string }>;
 }) {
   const { id } = await params;
+  const query = await searchParams;
+  const preview = query.ejemplo === "despues-del-cierre";
   const session = await requireUser();
   const event = await getCurrentEvent();
-  const closed = event ? isPastClose(event) : false;
+  const closed = preview || (event ? isPastClose(event) : false);
   const overview =
     session.user.role === "participant"
       ? await getTeamOverview(session.user.id)
@@ -40,7 +44,10 @@ export default async function Page({
             Antes del cierre, un participante solo ve el proyecto enviado de su
             equipo.
           </p>
-          <Link className="btn btn-secondary" href="/proyectos">
+          <Link
+            className="btn btn-secondary"
+            href={preview ? "/proyectos?ejemplo=despues-del-cierre" : "/proyectos"}
+          >
             Volver a proyectos
           </Link>
         </div>
@@ -52,7 +59,12 @@ export default async function Page({
     <div className="page">
       <div className="wrap">
         <p className="kicker">
-          <Link href="/proyectos">Proyectos</Link> · Enviado
+          <Link
+            href={preview ? "/proyectos?ejemplo=despues-del-cierre" : "/proyectos"}
+          >
+            Proyectos
+          </Link>{" "}
+          · Enviado
         </p>
         <p className="hint">
           Datos de ejemplo. Sin datos de participantes reales; lo que se ve es

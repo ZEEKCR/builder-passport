@@ -32,6 +32,9 @@ export default async function Page({
 }) {
   const params = await searchParams;
   const preview = params.ejemplo === "despues-del-cierre";
+  const exampleQuery = params.ejemplo
+    ? `?ejemplo=${encodeURIComponent(params.ejemplo)}`
+    : "";
   const base = await viewer();
   const visible = preview
     ? getVisibleProjects(galleryExamples, {
@@ -71,7 +74,7 @@ export default async function Page({
               <Link
                 className="list-row"
                 key={project.id}
-                href={`/proyectos/${project.id}`}
+                href={`/proyectos/${project.id}${exampleQuery}`}
               >
                 <p className="kicker" style={{ margin: 0 }}>
                   Proyecto

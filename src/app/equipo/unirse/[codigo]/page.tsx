@@ -4,10 +4,11 @@ import { notFound } from "next/navigation";
 import { JoinLinkForm } from "@/components/forms/team-forms";
 import { Alert } from "@/components/ui";
 import { requireRole } from "@/lib/auth/guards";
+import { noindex } from "@/lib/seo/metadata";
 import { getTeamByInviteCode } from "@/lib/teams/service";
 import { safeDecodeSegment } from "@/lib/validation";
 
-export const metadata = { title: "Unirse al equipo" };
+export const metadata = { title: "Unirse al equipo", robots: noindex };
 export const instant = false;
 
 export default async function Page({

@@ -1,12 +1,13 @@
 import Link from "next/link";
 
+import { noindex } from "@/lib/seo/metadata";
 import { PassportCard } from "@/components/passport-card";
 import { ProfileForm } from "@/components/forms/profile-form";
 import { requireUser } from "@/lib/auth/guards";
 import { photoUploadEnabled } from "@/lib/profiles/photo";
 import { getConsent, getProfile } from "@/lib/profiles/service";
 
-export const metadata = { title: "Mi perfil" };
+export const metadata = { title: "Mi perfil", robots: noindex };
 export const instant = false;
 
 export default async function Page() {

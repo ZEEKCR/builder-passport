@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 
 import { ResetForm } from "@/components/forms/auth-forms";
+import { noindex } from "@/lib/seo/metadata";
 import { safeDecodeSegment } from "@/lib/validation";
 
-export const metadata = { title: "Restablecer contraseña" };
+export const metadata = { title: "Restablecer contraseña", robots: noindex };
 export const instant = false;
 
 export default async function Page({

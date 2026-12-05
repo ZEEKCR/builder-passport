@@ -829,18 +829,12 @@ textarea:user-invalid,
   }
 }
 .hero h1 {
-  font-size: 1.75rem;
+  font-size: clamp(2.25rem, 6vw, 4.25rem);
   font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.18;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
   margin: 0 0 1.25rem;
-  max-width: 20ch;
-}
-@media (min-width: 721px) {
-  .hero h1 {
-    font-size: 2.25rem;
-    line-height: 1.15;
-  }
+  max-width: 640px;
 }
 .hero .lead {
   font-size: 1rem;
@@ -2453,7 +2447,7 @@ button.dev-badge {
   gap: 0.55rem;
 }
 
-/* --- Política de privacidad --- */
+/* --- Páginas legales --- */
 .legal-page {
   max-width: 48rem;
   margin-inline: auto;

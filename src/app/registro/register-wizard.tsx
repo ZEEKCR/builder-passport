@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 
 import {
   completeOnboardingAction,
@@ -102,10 +102,14 @@ export function RegisterWizard({
   initialName = "",
   initialEmail = "",
   oauth = false,
+  googleEnabled = false,
+  photoUploadEnabled = false,
 }: {
   initialName?: string;
   initialEmail?: string;
   oauth?: boolean;
+  googleEnabled?: boolean;
+  photoUploadEnabled?: boolean;
 }) {
   const submitAction = oauth ? completeOnboardingAction : registerAction;
   const [state, action] = useActionState(submitAction, idleState);
@@ -131,6 +135,8 @@ export function RegisterWizard({
   const [quizOpen, setQuizOpen] = useState(true);
   const [infoOpen, setInfoOpen] = useState(false);
   const wizardRef = useRef<HTMLDivElement>(null);
+  const [trackedState, setTrackedState] = useState(state);
+  const [focusId, setFocusId] = useState<string | null>(null);
 
   const quizCorrect = isDevQuizCorrect(answers);
   const correctCount = DEV_QUESTIONS.filter((question) =>
@@ -154,6 +160,30 @@ export function RegisterWizard({
   function setField<K extends keyof Values>(key: K, value: Values[K]) {
     setValues((current) => ({ ...current, [key]: value }));
   }
+
+  if (state !== trackedState) {
+    setTrackedState(state);
+    const errors = state.fieldErrors ?? {};
+    const keys = Object.keys(errors).filter((key) => errors[key]);
+    if (keys.length > 0) {
+      const stepFor = (key: string) => {
+        if (key === "email" || key === "password" || key === "username") return 0;
+        if (key === "name") return 1;
+        if (key === "bio") return 2;
+        if (key === "experience" || key.startsWith("dev")) return 3;
+        return 4;
+      };
+      const target = Math.min(...keys.map(stepFor));
+      setStep(target);
+      const field = keys.find((key) => stepFor(key) === target) ?? keys[0];
+      setFocusId(field === "bio" ? "bio" : `field-${field}`);
+    }
+  }
+
+  useEffect(() => {
+    if (!focusId || state.status !== "error") return;
+    document.getElementById(focusId)?.focus();
+  }, [focusId, state]);
 
   function goTo(next: number) {
     setStep(Math.min(STEPS.length - 1, Math.max(0, next)));
@@ -225,7 +255,7 @@ export function RegisterWizard({
 
             <p className="passport-name">{values.name.trim() || "Tu nombre"}</p>
             <p className="passport-user">
-              @{values.username.trim() || "tu.usuario"}
+              @{values.username.trim() || "tuusuario"}
             </p>
 
             <div className="passport-badges">
@@ -331,6 +361,12 @@ export function RegisterWizard({
                 }
               />
               {photo ? <span className="hint">{photo.name}</span> : null}
+              {photo && !photoUploadEnabled ? (
+                <span className="error-text">
+                  La foto no se va a guardar: la subida todavía no está
+                  configurada. El perfil se crea igual.
+                </span>
+              ) : null}
             </div>
           </div>
         </div>
@@ -379,7 +415,7 @@ export function RegisterWizard({
             label="Usuario (opcional)"
             name="username"
             autoComplete="username"
-            placeholder="tu.usuario"
+            placeholder="tuusuario"
             value={values.username}
             onChange={(event) => setField("username", event.target.value)}
             hint="Único. Se usa en tu perfil público."
@@ -396,6 +432,12 @@ export function RegisterWizard({
                 formAction={googleOnboardingAction}
                 formNoValidate
                 className="btn login-google"
+                disabled={!googleEnabled}
+                title={
+                  googleEnabled
+                    ? "Continuar con Google"
+                    : "Google se activa cuando existan las credenciales"
+                }
               >
                 <GoogleIcon />
                 Continuar con Google
@@ -631,9 +673,15 @@ export function RegisterWizard({
             </label>
           </div>
           <p className="hint">
+            Al crear tu cuenta aceptás los{" "}
+            <Link href="/terminos" target="_blank" rel="noreferrer noopener">
+              Términos de uso
+            </Link>{" "}
+            y la{" "}
             <Link href="/privacidad" target="_blank" rel="noreferrer noopener">
-              Leer la política de privacidad
+              Política de privacidad
             </Link>
+            .
           </p>
         </div>
 

@@ -1,5 +1,9 @@
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 
-export default function Page() {
+export const instant = false;
+
+export default async function Page() {
+  await connection();
   notFound();
 }

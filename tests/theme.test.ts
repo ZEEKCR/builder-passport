@@ -49,12 +49,17 @@ describe("modo oscuro", () => {
     const css = readFileSync("src/app/globals.css", "utf8");
     const header = readFileSync("src/components/site-header-client.tsx", "utf8");
     const toggle = readFileSync("src/components/theme-toggle.tsx", "utf8");
+    const layout = readFileSync("src/app/layout.tsx", "utf8");
     expect(css).toContain('[data-theme="dark"]');
     expect(css).toMatch(/--paper:\s*#161616/);
     expect(css).toMatch(/--ink:\s*#f7f7f7/i);
     expect(css).toContain("[data-theme=\"dark\"] .logo-light");
     expect(css).toContain("[data-theme=\"dark\"] .logo-dark");
     expect(header).toContain("<ThemeToggle />");
+    expect(header).not.toMatch(/<p[^>]*>\s*<form/);
+    expect(header).toContain('<div className="nav-cta">');
+    expect(layout).toContain("suppressHydrationWarning");
+    expect(layout).toContain("<ThemeSync />");
     expect(toggle).toContain('localStorage.setItem("zeek-theme"');
     expect(toggle).toContain("Cambiar a modo oscuro");
     expect(toggle).toContain("Cambiar a modo claro");

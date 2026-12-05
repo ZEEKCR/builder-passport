@@ -1,6 +1,7 @@
 import { RecoverForm } from "@/components/forms/auth-forms";
+import { noindex } from "@/lib/seo/metadata";
 
-export const metadata = { title: "Recuperar contraseña" };
+export const metadata = { title: "Recuperar contraseña", robots: noindex };
 export const instant = false;
 
 export default function Page() {

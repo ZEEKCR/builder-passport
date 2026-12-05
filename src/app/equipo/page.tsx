@@ -5,11 +5,12 @@ import { InviteCode } from "@/app/equipo/invite-code";
 import { CreateTeamForm, JoinCodeForm } from "@/components/forms/team-forms";
 import { Alert, Avatar } from "@/components/ui";
 import { requireRole } from "@/lib/auth/guards";
+import { noindex } from "@/lib/seo/metadata";
 import { getCurrentEvent } from "@/lib/events/service";
 import { deliveryMessage, deliverySlots } from "@/lib/team";
 import { getTeamOverview } from "@/lib/teams/service";
 
-export const metadata = { title: "Mi equipo" };
+export const metadata = { title: "Mi equipo", robots: noindex };
 export const instant = false;
 
 export default async function Page() {

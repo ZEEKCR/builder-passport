@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 function subscribe(onChange: () => void) {
   const observer = new MutationObserver(onChange);
@@ -19,6 +19,23 @@ export function resolveTheme(
 ): "light" | "dark" {
   if (stored === "light" || stored === "dark") return stored;
   return prefersDark ? "dark" : "light";
+}
+
+/** Vuelve a aplicar el tema después de hidratar, también en el 404. */
+export function ThemeSync() {
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("zeek-theme");
+      const theme = resolveTheme(
+        stored,
+        window.matchMedia("(prefers-color-scheme: dark)").matches,
+      );
+      document.documentElement.setAttribute("data-theme", theme);
+    } catch {
+      /* sin almacenamiento el tema claro sigue siendo usable */
+    }
+  }, []);
+  return null;
 }
 
 export function ThemeToggle() {

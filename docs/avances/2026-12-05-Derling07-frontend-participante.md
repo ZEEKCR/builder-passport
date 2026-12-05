@@ -1,4 +1,4 @@
-# Wizard, oscuro y una sola UI
+# QA del frontend y términos
 
 - **Fecha:** 2026-12-05
 - **Autor:** Derling Torres (`Derling07`)
@@ -6,20 +6,15 @@
 
 ## Qué se hizo
 
-- Wizard, Google, PassportCard, FAQ y modo oscuro (`data-theme`, `zeek-theme`).
-- Frontend de Diego reemplazado, sin tocar backend, admin ni jueces.
-
-## Archivos borrados
-
-- `login-form.tsx`, `recovery-form.tsx`, `reset-form.tsx` → `auth-forms.tsx`.
-- `profile-forms.tsx` → `profile-form.tsx`. `people-list.tsx` → `people-filter.tsx`.
-- `equipo/team-forms.tsx` y `join-form.tsx` → `components/forms/team-forms.tsx`.
-- `header-nav.tsx` → `site-header-client.tsx`. CSS glass → pasos del prototipo.
+- Se fusionó `dev` con los términos (`07db48a`). El pie enlaza `/terminos` y `/privacidad`.
+- Modo oscuro: el logout ya no va dentro de un `<p>`, y el tema se reaplica al hidratar y en el 404.
+- Wizard: Google deshabilitado sin credenciales, errores en el paso visible, aviso si no hay foto.
+- Hero a 68/36 px. Perfil público con nivel, insignia y noindex. Galería de ejemplo conserva `?ejemplo`.
 
 ## Pendiente
 
-- Dudosos, no borrados: `scroll-to-top.tsx` y mocks en `components/screens/`.
+- El aviso de datos de ejemplo queda solo en `/proyecto` y `/proyectos`.
 
 ## Qué necesitan saber los demás
 
-- Diego revisa auth. José Julián reemplaza los mocks de proyecto y galería.
+- Diego revisa auth. No se tocó backend, admin ni jueces.

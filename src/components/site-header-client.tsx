@@ -8,6 +8,19 @@ import { logoutAction } from "@/app/actions/auth";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { isCurrentPath, type NavItem } from "@/lib/nav";
 
+export function FooterExampleNote() {
+  const pathname = usePathname();
+  const example =
+    pathname === "/proyecto" || pathname.startsWith("/proyectos");
+  if (!example) return null;
+  return (
+    <p>
+      Prototipo de diseño. Sin datos de participantes reales; lo que se ve en
+      listas y perfiles es un placeholder.
+    </p>
+  );
+}
+
 export function SiteHeaderClient({ links }: { links: NavItem[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -67,21 +80,21 @@ export function SiteHeaderClient({ links }: { links: NavItem[] }) {
               );
               if (item.cta) {
                 return (
-                  <p className="nav-cta" key={item.href}>
+                  <div className="nav-cta" key={item.href}>
                     {link}
-                  </p>
+                  </div>
                 );
               }
               return <span key={item.href}>{link}</span>;
             })}
             {links.some((item) => item.href === "/perfil") ? (
-              <p className="nav-cta">
+              <div className="nav-cta">
                 <form action={logoutAction}>
                   <button className="btn btn-ghost btn-sm" type="submit">
                     Cerrar sesión
                   </button>
                 </form>
-              </p>
+              </div>
             ) : null}
           </nav>
         </div>
