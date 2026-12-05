@@ -24,7 +24,7 @@ export function SiteHeaderClient({ links }: { links: NavItem[] }) {
   }, [open]);
 
   return (
-    <header className={`site-header${open ? "is-open" : ""}`}>
+    <header className={open ? "site-header is-open" : "site-header"}>
       <div className="header-inner">
         <Link
           className="logo-link"

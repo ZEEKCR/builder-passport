@@ -23,7 +23,7 @@ export function Avatar({
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        className={`avatar${large ? "avatar-lg" : ""}`}
+        className={large ? "avatar avatar-lg" : "avatar"}
         src={photo}
         alt=""
         width={large ? 72 : 40}
@@ -32,7 +32,11 @@ export function Avatar({
     );
   }
   return (
-    <span className={`avatar avatar-empty${large ? "avatar-lg" : ""}`}>
+    <span
+      className={
+        large ? "avatar avatar-empty avatar-lg" : "avatar avatar-empty"
+      }
+    >
       {silhouette}
     </span>
   );
