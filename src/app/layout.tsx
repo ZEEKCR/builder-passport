@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
-import Script from "next/script";
 
-import { SiteHeader } from "@/components/site-header";
-import { zeek, siteUrl } from "@/lib/seo/site";
+import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { ThemeSync } from "@/components/theme-toggle";
+import { siteUrl, zeek } from "@/lib/seo/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -71,16 +70,6 @@ export const metadata: Metadata = {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
     apple: [{ url: "/icon.svg", type: "image/svg+xml" }],
   },
-  appleWebApp: {
-    capable: true,
-    title: "Builder Passport",
-    statusBarStyle: "default",
-  },
-  formatDetection: {
-    telephone: false,
-    email: false,
-    address: false,
-  },
 };
 
 export const viewport: Viewport = {
@@ -93,24 +82,9 @@ export const viewport: Viewport = {
   ],
 };
 
-/**
- * La app depende de la sesión y de la base en casi todas las rutas.
- * Next 16 con Cache Components exige declarar que la ruta puede bloquear
- * mientras se resuelven esos datos.
- */
 export const instant = false;
 
-const themeScript = `
-(function () {
-  try {
-    var t = localStorage.getItem("zeek-theme");
-    if (t !== "light" && t !== "dark") {
-      t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    }
-    document.documentElement.setAttribute("data-theme", t);
-  } catch (e) {}
-})();
-`;
+const themeScript = `(function(){try{var t=localStorage.getItem("zeek-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -143,37 +117,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           href="/llms.txt"
           title="Builder Passport para asistentes de IA (llms.txt)"
         />
-        <Script
-          id="theme-init"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{ __html: themeScript }}
-        />
         <style>{`html{background:#F7F7F7}html[data-theme="dark"]{background:#161616}`}</style>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
+        <ThemeSync />
         <a className="skip" href="#contenido">
           Saltar al contenido
         </a>
         <SiteHeader />
-        <main id="contenido" className="page">
+        <main id="contenido" tabIndex={-1}>
           {children}
         </main>
-        <footer className="site-footer">
-          <div className="wrap">
-            <p>
-              Builder Passport ·{" "}
-              <a href={zeek.url} target="_blank" rel="noreferrer noopener">
-                ZEEK
-              </a>
-            </p>
-            <p>Builder Challenge IID 2026 · Costa Rica</p>
-            <p>
-              <Link href="/terminos">Términos de uso</Link>
-              {" · "}
-              <Link href="/privacidad">Política de privacidad</Link>
-            </p>
-          </div>
-        </footer>
+        <SiteFooter />
       </body>
     </html>
   );

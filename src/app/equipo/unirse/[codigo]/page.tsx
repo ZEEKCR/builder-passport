@@ -1,65 +1,60 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
+import { JoinLinkForm } from "@/components/forms/team-forms";
+import { Alert } from "@/components/ui";
 import { requireRole } from "@/lib/auth/guards";
-import { eventIsOpen } from "@/lib/events/service";
 import { noindex } from "@/lib/seo/metadata";
-import { getTeamByInviteCode, getTeamOverview } from "@/lib/teams/service";
-import { JoinFromLinkForm } from "./join-form";
+import { getTeamByInviteCode } from "@/lib/teams/service";
+import { safeDecodeSegment } from "@/lib/validation";
 
-export const metadata = { title: "Unirme a un equipo", robots: noindex };
+export const metadata = { title: "Unirse al equipo", robots: noindex };
 export const instant = false;
 
-export default async function JoinTeamPage({
+export default async function Page({
   params,
-}: PageProps<"/equipo/unirse/[codigo]">) {
-  const { user } = await requireRole("participant");
-  const overview = await getTeamOverview(user.id);
-  if (overview) redirect("/equipo");
-
+}: {
+  params: Promise<{ codigo: string }>;
+}) {
   const { codigo } = await params;
-  const found = await getTeamByInviteCode(codigo);
-  if (!found) notFound();
-
-  const { team, event, leadName } = found;
-  const open = eventIsOpen(event) && !team.archivedAt;
+  const decoded = safeDecodeSegment(codigo);
+  if (!decoded) notFound();
+  await requireRole("participant");
+  const found = await getTeamByInviteCode(decoded);
 
   return (
-    <div className="page-narrow">
-      <p className="kicker">/equipo/unirse/{team.inviteCode}</p>
-      <h1 className="page-title">Unite a este equipo</h1>
-      <p className="lead">
-        Si el equipo tiene cupo (menos de 6 personas) y todavía no cerraron las
-        entregas, podés unirte. Una persona solo puede estar en un equipo por
-        evento.
-      </p>
-
-      <div className="card">
-        <p className="list-title">{team.name}</p>
-        {team.description ? (
-          <p className="list-sub">{team.description}</p>
+    <div className="page">
+      <div className="page-narrow">
+        <p className="kicker">/equipo/unirse/{decoded}</p>
+        {found ? (
+          <>
+            <h1 className="page-title">Unite a este equipo</h1>
+            <p className="lead">
+              Si el equipo tiene cupo y las entregas siguen abiertas, podés
+              unirte. Una persona solo puede estar en un equipo por evento.
+            </p>
+            <div className="card">
+              <p className="list-title">{found.team.name}</p>
+              <p className="list-sub">
+                {found.team.description || "Sin descripción."}
+              </p>
+              <p className="kicker">Lead: {found.leadName ?? "Sin lead"}</p>
+            </div>
+            <JoinLinkForm code={decoded} />
+          </>
         ) : (
-          <p className="list-sub placeholder-text">
-            La descripción del equipo aparece acá.
-          </p>
+          <>
+            <h1 className="page-title">No encontramos ese código</h1>
+            <Alert
+              tone="error"
+              title="Ese código no corresponde a un equipo."
+            />
+            <Link className="btn btn-secondary" href="/equipo">
+              Volver a mi equipo
+            </Link>
+          </>
         )}
-        <p className="kicker">{leadName ? `Lead: ${leadName}` : event.name}</p>
       </div>
-
-      {open ? (
-        <JoinFromLinkForm code={team.inviteCode} />
-      ) : (
-        <div className="alert alert-info" style={{ marginTop: "1.25rem" }}>
-          <strong>Este equipo ya no está recibiendo miembros.</strong>
-          Las entregas cerraron o el equipo fue archivado.
-        </div>
-      )}
-
-      <p style={{ marginTop: "1rem" }}>
-        <Link className="btn btn-ghost" href="/equipo">
-          Cancelar
-        </Link>
-      </p>
     </div>
   );
 }

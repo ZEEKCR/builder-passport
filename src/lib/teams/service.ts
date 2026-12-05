@@ -21,6 +21,7 @@ import {
   type Team,
 } from "@/lib/db/schema";
 import { eventIsOpen, getCurrentEvent } from "@/lib/events/service";
+import { normalizeUsername } from "@/lib/profiles/validation";
 
 export const TEAM_MAX_MEMBERS = 6;
 export const TEAM_MIN_TO_SUBMIT = 3;
@@ -593,6 +594,17 @@ export async function getTeamsForEvent(eventId: string) {
     .from(teams)
     .where(and(eq(teams.eventId, eventId), isNull(teams.archivedAt)))
     .orderBy(asc(teams.name));
+}
+
+export async function getTeamOverviewByUsername(username: string) {
+  const rows = await db
+    .select({ userId: profiles.userId })
+    .from(profiles)
+    .where(sql`lower(${profiles.username}) = ${normalizeUsername(username)}`)
+    .limit(1);
+  const userId = rows[0]?.userId;
+  if (!userId) return null;
+  return getTeamOverview(userId);
 }
 
 export async function getUsersByIds(userIds: string[]) {

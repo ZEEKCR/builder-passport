@@ -1,123 +1,127 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 
-import { Avatar } from "@/components/avatar";
 import { DevBadge } from "@/components/dev-badge";
+import { Avatar } from "@/components/ui";
 import { requireUser } from "@/lib/auth/guards";
 import { experienceLevelLabel } from "@/lib/profiles/experience";
 import { getPublicProfile } from "@/lib/profiles/service";
 import { noindex } from "@/lib/seo/metadata";
+import { getTeamOverviewByUsername } from "@/lib/teams/service";
+import { safeDecodeSegment } from "@/lib/validation";
 
 export const metadata = { title: "Perfil público", robots: noindex };
 export const instant = false;
 
-export default async function PublicProfilePage({
+export default async function Page({
   params,
-}: PageProps<"/u/[username]">) {
-  await requireUser();
-
+}: {
+  params: Promise<{ username: string }>;
+}) {
+  await connection();
   const { username } = await params;
-  const profile = await getPublicProfile(username);
+  const decoded = safeDecodeSegment(username);
+  if (!decoded) notFound();
+  await requireUser();
+  const profile = await getPublicProfile(decoded);
   if (!profile) notFound();
+  const team = await getTeamOverviewByUsername(profile.username);
+
+  const meta = [
+    profile.username ? `@${profile.username}` : "",
+    profile.city,
+    profile.organization,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const links = [
+    ["GitHub", profile.githubUrl],
+    ["LinkedIn", profile.linkedinUrl],
+    ["Portafolio", profile.portfolioUrl],
+  ] as const;
 
   return (
-    <div className="wrap">
-      <p className="kicker">Perfil público · /u/{profile.username}</p>
-
-      <div className="split split-main">
-        <div>
-          <div
-            className="person-meta"
-            style={{ marginBottom: "1rem", alignItems: "center" }}
-          >
-            <Avatar src={profile.photoUrl} name={profile.name} size="lg" />
-            <div>
-              <h1 className="page-title" style={{ margin: 0 }}>
-                {profile.name}
-              </h1>
-              <p className="kicker" style={{ margin: "0.35rem 0 0" }}>
-                @{profile.username}
-                {profile.city ? ` · ${profile.city}` : ""}
-                {profile.organization ? ` · ${profile.organization}` : ""}
-              </p>
-              {profile.experienceLevel || profile.devBadge ? (
-                <div
-                  className="passport-badges"
-                  style={{ marginTop: "0.75rem" }}
-                >
-                  {profile.experienceLevel && !profile.devBadge ? (
-                    <span className="badge badge-sent">
-                      {experienceLevelLabel(profile.experienceLevel)}
-                    </span>
-                  ) : null}
-                  {profile.devBadge ? <DevBadge /> : null}
-                </div>
-              ) : null}
+    <div className="page">
+      <div className="wrap">
+        <p className="kicker">Perfil público · /u/{profile.username}</p>
+        <div className="split split-main">
+          <div>
+            <div className="person-meta" style={{ marginBottom: "1rem" }}>
+              <Avatar large photo={profile.photoUrl} />
+              <div>
+                <h1 className="page-title" style={{ margin: 0 }}>
+                  {profile.name}
+                </h1>
+                <p className="kicker" style={{ margin: "0.35rem 0 0" }}>
+                  {meta}
+                </p>
+                {profile.experienceLevel || profile.devBadge ? (
+                  <div className="passport-badges" style={{ marginTop: "0.75rem" }}>
+                    {profile.experienceLevel && !profile.devBadge ? (
+                      <span className="badge badge-sent">
+                        {experienceLevelLabel(profile.experienceLevel)}
+                      </span>
+                    ) : null}
+                    {profile.devBadge ? <DevBadge /> : null}
+                  </div>
+                ) : null}
+              </div>
             </div>
-          </div>
-
-          {profile.bio ? (
-            <p className="lead">{profile.bio}</p>
-          ) : (
-            <p className="lead placeholder-text">
-              Este perfil todavía no tiene bio.
+            <p className={`lead${profile.bio ? "" : " placeholder-text"}`}>
+              {profile.bio ||
+                "La bio del participante aparece aquí (máximo 280 caracteres)."}
             </p>
-          )}
-
-          {profile.skills.length > 0 ? (
             <div className="chips" style={{ marginBottom: "1.5rem" }}>
-              {profile.skills.map((skill) => (
-                <span key={skill} className="chip">
+              {(profile.skills.length > 0
+                ? profile.skills
+                : ["Sin habilidades"]
+              ).map((skill) => (
+                <span className="chip" key={skill}>
                   {skill}
                 </span>
               ))}
             </div>
-          ) : null}
-
-          {profile.githubUrl || profile.linkedinUrl || profile.portfolioUrl ? (
             <p>
-              {profile.githubUrl ? (
-                <a href={profile.githubUrl} rel="noreferrer noopener">
-                  GitHub
-                </a>
-              ) : null}
-              {profile.githubUrl &&
-              (profile.linkedinUrl || profile.portfolioUrl)
-                ? " · "
-                : null}
-              {profile.linkedinUrl ? (
-                <a href={profile.linkedinUrl} rel="noreferrer noopener">
-                  LinkedIn
-                </a>
-              ) : null}
-              {profile.linkedinUrl && profile.portfolioUrl ? " · " : null}
-              {profile.portfolioUrl ? (
-                <a href={profile.portfolioUrl} rel="noreferrer noopener">
-                  Portafolio
-                </a>
-              ) : null}
+              {links.map(([label, href], index) => (
+                <span key={label}>
+                  {index > 0 ? " · " : null}
+                  {href ? (
+                    <a href={href} rel="noreferrer noopener">
+                      {label}
+                    </a>
+                  ) : (
+                    <span className="placeholder-text">{label}</span>
+                  )}
+                </span>
+              ))}
             </p>
-          ) : null}
-        </div>
-
-        <aside className="card">
-          <p className="kicker">Estado</p>
-          <p className="list-title">
-            {profile.lookingForTeam ? (
-              <span className="badge badge-open">Busca equipo</span>
+          </div>
+          <aside className="card">
+            <p className="kicker">Estado</p>
+            <p className="list-title">
+              {profile.lookingForTeam ? (
+                <span className="badge badge-open">Busca equipo</span>
+              ) : (
+                <span className="badge badge-draft">No busca equipo</span>
+              )}
+            </p>
+            <p className="kicker">Equipo en este evento</p>
+            {team ? (
+              <>
+                <p className="list-title">{team.team.name}</p>
+                <p className="list-sub">
+                  Integrantes del equipo · el lead se indica en la vista del
+                  equipo.
+                </p>
+              </>
             ) : (
-              <span className="badge badge-draft">No busca equipo</span>
+              <p className="list-sub">
+                Esta persona todavía no está en un equipo.
+              </p>
             )}
-          </p>
-          <p className="list-sub">
-            El correo y los datos privados no se muestran en el perfil público.
-          </p>
-          <p className="hint">
-            <Link href="/buscar-equipo">
-              Ver más personas que buscan equipo
-            </Link>
-          </p>
-        </aside>
+            <p className="hint">El correo no se muestra en el perfil público.</p>
+          </aside>
+        </div>
       </div>
     </div>
   );

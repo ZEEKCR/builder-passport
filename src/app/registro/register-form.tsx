@@ -86,7 +86,7 @@ export function Field({
   const [visible, setVisible] = useState(false);
 
   return (
-    <div className={`field${error ? "has-error" : ""}`}>
+    <div className={`field${error ? " has-error" : ""}`}>
       <label htmlFor={fieldId}>
         {label}
         {props.required ? <span className="req"> *</span> : null}

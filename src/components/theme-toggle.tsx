@@ -1,55 +1,63 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
-/**
- * Modo oscuro (#21). La preferencia vive en localStorage (`zeek-theme`);
- * la primera visita sigue `prefers-color-scheme`.
- */
-export function ThemeToggle() {
-  const buttonRef = useRef<HTMLButtonElement>(null);
+function subscribe(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+}
 
+function isDark() {
+  return document.documentElement.getAttribute("data-theme") === "dark";
+}
+
+/** Misma regla que el script anti-flash del layout. */
+export function resolveTheme(
+  stored: string | null,
+  prefersDark: boolean,
+): "light" | "dark" {
+  if (stored === "light" || stored === "dark") return stored;
+  return prefersDark ? "dark" : "light";
+}
+
+/** Vuelve a aplicar el tema después de hidratar, también en el 404. */
+export function ThemeSync() {
   useEffect(() => {
-    function sync() {
-      const dark =
-        document.documentElement.getAttribute("data-theme") === "dark";
-      const button = buttonRef.current;
-      if (!button) return;
-      button.setAttribute("aria-pressed", dark ? "true" : "false");
-      button.setAttribute(
-        "aria-label",
-        dark ? "Cambiar a modo claro" : "Cambiar a modo oscuro",
+    try {
+      const stored = localStorage.getItem("zeek-theme");
+      const theme = resolveTheme(
+        stored,
+        window.matchMedia("(prefers-color-scheme: dark)").matches,
       );
+      document.documentElement.setAttribute("data-theme", theme);
+    } catch {
+      /* sin almacenamiento el tema claro sigue siendo usable */
     }
-
-    sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
-    return () => observer.disconnect();
   }, []);
+  return null;
+}
+
+export function ThemeToggle() {
+  const dark = useSyncExternalStore(subscribe, isDark, () => false);
 
   function toggle() {
-    const dark = document.documentElement.getAttribute("data-theme") === "dark";
     const next = dark ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
     try {
       localStorage.setItem("zeek-theme", next);
     } catch {
-      // localStorage puede estar bloqueado; el tema igual se aplica.
+      /* el tema igual cambia en esta visita */
     }
   }
 
   return (
     <button
-      ref={buttonRef}
       type="button"
       className="theme-toggle"
+      aria-pressed={dark}
+      aria-label={dark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
       onClick={toggle}
-      aria-pressed="false"
-      aria-label="Cambiar a modo oscuro"
     >
       <svg
         className="icon-sun"
@@ -75,7 +83,7 @@ export function ThemeToggle() {
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        <path d="M16.5 13.5A7 7 0 1 1 10.5 7 5.5 5.5 0 0 0 16.5 13.5z" />
       </svg>
     </button>
   );

@@ -11,6 +11,7 @@ import { getSession } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { env } from "@/lib/env";
+import { safeNextPath } from "@/lib/validation";
 import type { ActionState } from "@/lib/forms";
 import { formBoolean, formField } from "@/lib/forms";
 import {
@@ -230,11 +231,7 @@ export async function loginAction(
     return { status: "error", message: authErrorMessage(error) };
   }
 
-  // Solo se aceptan rutas internas para evitar redirecciones abiertas.
-  const destination =
-    nextValue.startsWith("/") && !nextValue.startsWith("//")
-      ? nextValue
-      : "/perfil";
+  const destination = nextValue ? safeNextPath(nextValue) : "/perfil";
   redirect(destination);
 }
 

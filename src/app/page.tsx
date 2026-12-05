@@ -1,29 +1,31 @@
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { CriteriaScroll } from "@/app/criteria-scroll";
+import { Countdown } from "@/components/countdown";
 import { JsonLd } from "@/components/json-ld";
-import { eventIsOpen, getCurrentEvent } from "@/lib/events/service";
+import { getSession } from "@/lib/auth/guards";
+import {
+  eventIsOpen,
+  getCurrentEvent,
+  isPastClose,
+} from "@/lib/events/service";
 import { buildFaq } from "@/lib/seo/faq";
 import { zeek } from "@/lib/seo/site";
 import { buildHomeJsonLd } from "@/lib/seo/structured-data";
-import { CriteriaScroll } from "./criteria-scroll";
 
 export const instant = false;
 
-export const metadata = {
-  title: {
-    absolute: "Builder Passport · Builder Challenge IID 2026 · ZEEK",
-  },
-  description:
-    "Creá tu perfil, formá un equipo de 3 a 6 personas y entregá tu proyecto en el Builder Challenge IID 2026 de ZEEK, Costa Rica.",
-  alternates: { canonical: "/" },
-};
+/** Fechas del prototipo. El Figma trae otras; estas son las que se muestran si el evento no tiene fecha. */
+const PROTOTYPE_START = new Date("2026-12-02T12:00:00-06:00");
+const PROTOTYPE_CLOSE = new Date("2026-12-11T23:59:00-06:00");
+const PROTOTYPE_DEMO = new Date("2026-12-12T12:00:00-06:00");
 
-function formatDate(date: Date): string {
+function formatDate(date: Date, withYear = true): string {
   return date.toLocaleDateString("es-CR", {
     day: "numeric",
     month: "long",
-    year: "numeric",
+    ...(withYear ? { year: "numeric" as const } : {}),
     timeZone: "America/Costa_Rica",
   });
 }
@@ -37,20 +39,13 @@ function formatTime(date: Date): string {
   });
 }
 
-/** Convierte las menciones de ZEEK y su URL en enlaces al sitio oficial. */
 function FaqAnswer({ text }: { text: string }) {
   const parts = text.split(/(ZEEK|https:\/\/www\.zeek\.es\/)/g);
-
   return (
     <p>
       {parts.map((part, index) =>
         part === "ZEEK" || part === "https://www.zeek.es/" ? (
-          <a
-            key={index}
-            href={zeek.url}
-            target="_blank"
-            rel="noreferrer noopener"
-          >
+          <a key={index} href={zeek.url} target="_blank" rel="noreferrer noopener">
             {part === "ZEEK" ? "ZEEK" : "zeek.es"}
           </a>
         ) : (
@@ -63,126 +58,152 @@ function FaqAnswer({ text }: { text: string }) {
 
 export default async function HomePage() {
   await connection();
-
-  const event = await getCurrentEvent();
-  const open = event ? eventIsOpen(event) : false;
-  const closeAt = event?.submissionsCloseAt ?? null;
-  const closeLabel = closeAt
-    ? `${formatDate(closeAt)} a las ${formatTime(closeAt)} (hora de Costa Rica)`
-    : null;
-
+  const [session, event] = await Promise.all([getSession(), getCurrentEvent()]);
+  const open = event ? eventIsOpen(event) : true;
+  const closed = event ? isPastClose(event) || event.status === "closed" : false;
+  const start = event?.startsAt ?? PROTOTYPE_START;
+  const close = event?.submissionsCloseAt ?? PROTOTYPE_CLOSE;
+  const signedIn = Boolean(session);
+  const closeLabel = `${formatDate(close)} a las ${formatTime(close)} (hora de Costa Rica)`;
   const faq = buildFaq(closeLabel);
 
   return (
     <>
       <JsonLd data={buildHomeJsonLd({ event, faq })} />
-
       <section className="hero">
         <div className="hero-rail" aria-hidden="true" />
         <div className="wrap hero-inner">
           <p className="kicker">
             {event?.name ?? "Builder Challenge IID 2026"}{" "}
-            <span className={`badge ${open ? "badge-open" : "badge-closed"}`}>
-              {open ? "Abierto" : "Cerrado"}
+            <span className={`badge ${open && !closed ? "badge-open" : "badge-closed"}`}>
+              {open && !closed ? "Abierto" : "Cerrado"}
             </span>
           </p>
           <h1>
-            <span className="visually-hidden">Builder Passport · </span>
-            The future is built together.
+            {signedIn
+              ? "Seguí con tu equipo y el proyecto."
+              : "The future is built together."}
           </h1>
           <p className="lead">
-            El Builder Passport es la plataforma de ZEEK para el Builder
-            Challenge del Innovation &amp; Impact Day: creá tu perfil, formá un
-            equipo de 3 a 6 personas y entregá el proyecto antes del cierre.
+            {signedIn
+              ? `El cierre de entregas es el ${formatDate(close, false)} a las ${formatTime(close)}, hora de Costa Rica. Desde acá podés ir al perfil, al equipo o al proyecto.`
+              : `El Builder Passport es la plataforma del Builder Challenge del Innovation & Impact Day: creá tu perfil, formá un equipo de 3 a 6 personas y entregá el proyecto antes del ${formatDate(close, false)}.`}
           </p>
+          {signedIn ? (
+            <Countdown
+              closeAt={close.toISOString()}
+              status={`Cierre de entregas: ${formatDate(close)}, ${formatTime(close)}, hora de Costa Rica.`}
+            />
+          ) : null}
+          {event?.liveUrl ? (
+            <p className="lead">
+              <a href={event.liveUrl}>Ver la transmisión en vivo</a>
+            </p>
+          ) : null}
           <div className="btn-row">
-            <Link className="btn btn-primary" href="/registro">
-              Creá tu perfil
-            </Link>
-            <Link className="btn btn-secondary" href="/login">
-              Iniciá sesión
-            </Link>
+            {signedIn && session?.user.role === "participant" ? (
+              <>
+                <Link className="btn btn-primary" href="/proyecto">
+                  Abrí mi proyecto
+                </Link>
+                <Link className="btn btn-secondary" href="/equipo">
+                  Ver mi equipo
+                </Link>
+                <Link className="btn btn-ghost" href="/perfil">
+                  Editar perfil
+                </Link>
+              </>
+            ) : signedIn ? (
+              <Link
+                className="btn btn-primary"
+                href={session?.user.role === "admin" ? "/admin" : "/jueces"}
+              >
+                {session?.user.role === "admin"
+                  ? "Ir al panel"
+                  : "Ver proyectos para calificar"}
+              </Link>
+            ) : (
+              <>
+                <Link className="btn btn-primary" href="/registro">
+                  Creá tu perfil
+                </Link>
+                <Link className="btn btn-secondary" href="/login">
+                  Iniciá sesión
+                </Link>
+              </>
+            )}
           </div>
-
           <div className="dates">
             <div>
               <p className="label">Inicio del challenge</p>
-              <strong>
-                {event?.startsAt ? formatDate(event.startsAt) : "Por confirmar"}
-              </strong>
+              <strong>{formatDate(start)}</strong>
             </div>
             <div>
               <p className="label">Cierre de entregas</p>
               <strong>
-                {closeAt
-                  ? `${formatDate(closeAt)}, ${formatTime(closeAt)}`
-                  : "Fecha por confirmar"}
+                {formatDate(close, false)}, {formatTime(close)}
               </strong>
-              {closeAt ? (
-                <p className="hint" style={{ margin: "0.25rem 0 0" }}>
-                  Hora de Costa Rica
-                </p>
-              ) : null}
+              <p className="hint" style={{ margin: "0.25rem 0 0" }}>
+                Hora de Costa Rica
+              </p>
             </div>
             <div>
               <p className="label">Demo Day</p>
-              <strong>Por confirmar</strong>
+              <strong>{formatDate(PROTOTYPE_DEMO)}</strong>
             </div>
           </div>
         </div>
       </section>
-
-      <section className="section section-glass">
-        <div className="wrap">
-          <h2>¿Cómo participar?</h2>
-          <div className="glass-steps">
-            <div
-              className="glass-card"
-              style={{
-                backdropFilter: "blur(18px) saturate(130%)",
-                WebkitBackdropFilter: "blur(18px) saturate(130%)",
-              }}
-            >
-              <p className="num">1</p>
-              <h3>Creá tu perfil</h3>
-              <p>
-                Registrate con correo y contraseña. En tu perfil contás quién
-                sos y si buscás equipo.
+      {signedIn ? null : (
+        <>
+          <section className="section">
+            <div className="wrap">
+              <h2>Cómo participa tu equipo</h2>
+              <div className="steps">
+                <div className="step">
+                  <p className="num">1</p>
+                  <h3>Creá tu perfil</h3>
+                  <p>
+                    Registro con correo y contraseña. En el perfil se editan los
+                    datos y, si aplica, se activa «busco equipo».
+                  </p>
+                </div>
+                <div className="step">
+                  <p className="num">2</p>
+                  <h3>Formá un equipo de 3 a 6</h3>
+                  <p>
+                    Creá uno y compartí el código, o unite con un link. Un
+                    equipo de 1 o 2 puede existir mientras se arma; para
+                    entregar hacen falta al menos tres personas.
+                  </p>
+                </div>
+                <div className="step">
+                  <p className="num">3</p>
+                  <h3>Entregá el proyecto</h3>
+                  <p>
+                    Nombre, problema, solución y una URL válida del
+                    repositorio. Los jueces califican por criterios después del
+                    cierre.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section className="section">
+            <div className="wrap">
+              <h2>Qué pide la entrega</h2>
+              <p className="lead">
+                Nombre, problema, solución y una URL válida del repositorio. El
+                video, la demo y las diapositivas van como links (YouTube, Loom
+                o Drive); no se suben videos a la plataforma. Los criterios de
+                calificación son: Problema, Solución, Ejecución técnica, Impacto
+                y Presentación.
               </p>
             </div>
-            <div
-              className="glass-card"
-              style={{
-                backdropFilter: "blur(18px) saturate(130%)",
-                WebkitBackdropFilter: "blur(18px) saturate(130%)",
-              }}
-            >
-              <p className="num">2</p>
-              <h3>Formá un equipo de 3 a 6</h3>
-              <p>
-                Creá uno y compartí el código, o unite con un link. Para
-                entregar hacen falta entre 3 y 6 personas.
-              </p>
-            </div>
-            <div
-              className="glass-card"
-              style={{
-                backdropFilter: "blur(18px) saturate(130%)",
-                WebkitBackdropFilter: "blur(18px) saturate(130%)",
-              }}
-            >
-              <p className="num">3</p>
-              <h3>Entregá el proyecto</h3>
-              <p>
-                Nombre, problema, solución y repo válido. Los jueces califican
-                por criterios después del cierre.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section" id="entrega" style={{ borderBottom: 0 }}>
+          </section>
+        </>
+      )}
+      <section className="section" id="entrega">
         <div className="wrap">
           <h2>Requisitos de entrega</h2>
           <p className="lead">
@@ -190,7 +211,6 @@ export default async function HomePage() {
             proyecto. Asegurate de incluir toda la información necesaria para
             que el jurado pueda comprender, evaluar y probar tu solución.
           </p>
-
           <div className="table-wrap">
             <table className="deliverable-table">
               <caption className="visually-hidden">
@@ -205,84 +225,37 @@ export default async function HomePage() {
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <th scope="row">Nombre</th>
-                  <td data-label="Qué se ocupa">El nombre del proyecto.</td>
-                  <td data-label="Formato">Texto</td>
-                  <td data-label="Estado">
-                    <span className="badge badge-open">Obligatorio</span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Problema</th>
-                  <td data-label="Qué se ocupa">
-                    Qué problema resuelve y para quién.
-                  </td>
-                  <td data-label="Formato">Texto</td>
-                  <td data-label="Estado">
-                    <span className="badge badge-open">Obligatorio</span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Solución</th>
-                  <td data-label="Qué se ocupa">
-                    Cómo el equipo resuelve ese problema.
-                  </td>
-                  <td data-label="Formato">Texto</td>
-                  <td data-label="Estado">
-                    <span className="badge badge-open">Obligatorio</span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Repositorio</th>
-                  <td data-label="Qué se ocupa">
-                    URL pública del código del proyecto.
-                  </td>
-                  <td data-label="Formato">Link http(s)</td>
-                  <td data-label="Estado">
-                    <span className="badge badge-open">Obligatorio</span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Video</th>
-                  <td data-label="Qué se ocupa">
-                    Pitch o demo grabada del proyecto.
-                  </td>
-                  <td data-label="Formato">YouTube, Loom o Drive</td>
-                  <td data-label="Estado">
-                    <span className="badge">Opcional</span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Demo</th>
-                  <td data-label="Qué se ocupa">
-                    Demo funcional o prototipo navegable.
-                  </td>
-                  <td data-label="Formato">Link</td>
-                  <td data-label="Estado">
-                    <span className="badge">Opcional</span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Diapositivas</th>
-                  <td data-label="Qué se ocupa">Presentación del proyecto.</td>
-                  <td data-label="Formato">Link</td>
-                  <td data-label="Estado">
-                    <span className="badge">Opcional</span>
-                  </td>
-                </tr>
+                {(
+                  [
+                    ["Nombre", "El nombre del proyecto.", "Texto", true],
+                    ["Problema", "Qué problema resuelve y para quién.", "Texto", true],
+                    ["Solución", "Cómo el equipo resuelve ese problema.", "Texto", true],
+                    ["Repositorio", "URL pública del código del proyecto.", "Link http(s)", true],
+                    ["Video", "Pitch o demo grabada del proyecto.", "YouTube, Loom o Drive", false],
+                    ["Demo", "Demo funcional o prototipo navegable.", "Link", false],
+                    ["Diapositivas", "Presentación del proyecto.", "Link", false],
+                  ] as const
+                ).map(([campo, ocupa, formato, required]) => (
+                  <tr key={campo}>
+                    <th scope="row">{campo}</th>
+                    <td data-label="Qué se ocupa">{ocupa}</td>
+                    <td data-label="Formato">{formato}</td>
+                    <td data-label="Estado">
+                      <span className={required ? "badge badge-open" : "badge"}>
+                        {required ? "Obligatorio" : "Opcional"}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
-
           <p className="hint">
             Los videos no se suben a la plataforma: se guarda solo el link.
           </p>
-
           <CriteriaScroll />
         </div>
       </section>
-
       <section className="section section-faq" id="preguntas-frecuentes">
         <div className="wrap">
           <h2>Preguntas frecuentes</h2>
@@ -294,7 +267,6 @@ export default async function HomePage() {
             , una comunidad sin fines de lucro de Costa Rica que impulsa a
             builders con educación, comunidad y oportunidades.
           </p>
-
           <div className="faq-list">
             {faq.map((item) => (
               <details key={item.question} className="faq-item">

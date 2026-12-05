@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 
 import {
   completeOnboardingAction,
@@ -102,10 +102,14 @@ export function RegisterWizard({
   initialName = "",
   initialEmail = "",
   oauth = false,
+  googleEnabled = false,
+  photoUploadEnabled = false,
 }: {
   initialName?: string;
   initialEmail?: string;
   oauth?: boolean;
+  googleEnabled?: boolean;
+  photoUploadEnabled?: boolean;
 }) {
   const submitAction = oauth ? completeOnboardingAction : registerAction;
   const [state, action] = useActionState(submitAction, idleState);
@@ -131,6 +135,12 @@ export function RegisterWizard({
   const [quizOpen, setQuizOpen] = useState(true);
   const [infoOpen, setInfoOpen] = useState(false);
   const wizardRef = useRef<HTMLDivElement>(null);
+  const [trackedState, setTrackedState] = useState(state);
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const [stepClientErrors, setStepClientErrors] = useState<{
+    email?: string;
+    password?: string;
+  }>({});
 
   const quizCorrect = isDevQuizCorrect(answers);
   const correctCount = DEV_QUESTIONS.filter((question) =>
@@ -155,7 +165,48 @@ export function RegisterWizard({
     setValues((current) => ({ ...current, [key]: value }));
   }
 
+  if (state !== trackedState) {
+    setTrackedState(state);
+    const errors = state.fieldErrors ?? {};
+    const keys = Object.keys(errors).filter((key) => errors[key]);
+    if (keys.length > 0) {
+      const stepFor = (key: string) => {
+        if (key === "email" || key === "password" || key === "username") return 0;
+        if (key === "name") return 1;
+        if (key === "bio") return 2;
+        if (key === "experience" || key.startsWith("dev")) return 3;
+        return 4;
+      };
+      const target = Math.min(...keys.map(stepFor));
+      setStep(target);
+      const field = keys.find((key) => stepFor(key) === target) ?? keys[0];
+      setFocusId(field === "bio" ? "bio" : `field-${field}`);
+    }
+  }
+
+  useEffect(() => {
+    if (state.status !== "error") return;
+    const target = focusId ?? "wizard-error";
+    document.getElementById(target)?.focus();
+  }, [focusId, state]);
+
   function goTo(next: number) {
+    if (step === 0 && next > step && !oauth) {
+      const nextErrors: { email?: string; password?: string } = {};
+      if (!/.+@.+\..+/.test(values.email)) {
+        nextErrors.email = "Escribí un correo válido.";
+      }
+      if (values.password.length < 8) {
+        nextErrors.password = "La contraseña debe tener al menos 8 caracteres.";
+      }
+      setStepClientErrors(nextErrors);
+      if (nextErrors.email || nextErrors.password) {
+        const id = nextErrors.email ? "field-email" : "field-password";
+        window.requestAnimationFrame(() => document.getElementById(id)?.focus());
+        return;
+      }
+    }
+    setStepClientErrors({});
     setStep(Math.min(STEPS.length - 1, Math.max(0, next)));
     wizardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -225,7 +276,7 @@ export function RegisterWizard({
 
             <p className="passport-name">{values.name.trim() || "Tu nombre"}</p>
             <p className="passport-user">
-              @{values.username.trim() || "tu.usuario"}
+              @{values.username.trim() || "tuusuario"}
             </p>
 
             <div className="passport-badges">
@@ -274,7 +325,12 @@ export function RegisterWizard({
         }}
       >
         {state.status === "error" && state.message ? (
-          <div className="alert alert-error" role="alert">
+          <div
+            id="wizard-error"
+            className="alert alert-error"
+            role="alert"
+            tabIndex={-1}
+          >
             <strong>No pudimos crear tu pasaporte</strong>
             {state.message}
           </div>
@@ -331,6 +387,12 @@ export function RegisterWizard({
                 }
               />
               {photo ? <span className="hint">{photo.name}</span> : null}
+              {photo && !photoUploadEnabled ? (
+                <span className="error-text">
+                  La foto no se va a guardar: la subida todavía no está
+                  configurada. El perfil se crea igual.
+                </span>
+              ) : null}
             </div>
           </div>
         </div>
@@ -358,7 +420,8 @@ export function RegisterWizard({
                 value={values.email}
                 onChange={(event) => setField("email", event.target.value)}
                 required
-                error={state.fieldErrors?.email}
+                spellCheck={false}
+                error={state.fieldErrors?.email || stepClientErrors.email}
               />
               <Field
                 label="Contraseña"
@@ -370,7 +433,7 @@ export function RegisterWizard({
                 onChange={(event) => setField("password", event.target.value)}
                 required
                 hint="Mínimo 8 caracteres."
-                error={state.fieldErrors?.password}
+                error={state.fieldErrors?.password || stepClientErrors.password}
               />
             </>
           )}
@@ -379,7 +442,8 @@ export function RegisterWizard({
             label="Usuario (opcional)"
             name="username"
             autoComplete="username"
-            placeholder="tu.usuario"
+            placeholder="tuusuario"
+            spellCheck={false}
             value={values.username}
             onChange={(event) => setField("username", event.target.value)}
             hint="Único. Se usa en tu perfil público."
@@ -396,10 +460,22 @@ export function RegisterWizard({
                 formAction={googleOnboardingAction}
                 formNoValidate
                 className="btn login-google"
+                disabled={!googleEnabled}
+                title={
+                  googleEnabled
+                    ? "Continuar con Google"
+                    : "Google se activa cuando existan las credenciales"
+                }
               >
                 <GoogleIcon />
                 Continuar con Google
               </button>
+              {!googleEnabled ? (
+                <p className="hint">
+                  Google se activa cuando existan las credenciales. Mientras
+                  tanto, creá la cuenta con correo y contraseña.
+                </p>
+              ) : null}
             </>
           ) : null}
         </div>
@@ -437,7 +513,7 @@ export function RegisterWizard({
               <label
                 key={level.value}
                 className={`level-card${
-                  values.experience === level.value ? "is-selected" : ""
+                  values.experience === level.value ? " is-selected" : ""
                 }`}
                 onClick={(event) => {
                   if (
@@ -481,9 +557,9 @@ export function RegisterWizard({
                       key={question.id}
                       className={`quiz-dot${
                         index < correctCount
-                          ? "is-done"
+                          ? " is-done"
                           : index === currentIndex
-                            ? "is-current"
+                            ? " is-current"
                             : ""
                       }`}
                     />
@@ -503,7 +579,7 @@ export function RegisterWizard({
                     <div className="quiz-question-head">
                       {currentIndex === 0 ? (
                         <span
-                          className={`info-tip${infoOpen ? "is-open" : ""}`}
+                          className={`info-tip${infoOpen ? " is-open" : ""}`}
                         >
                           <button
                             type="button"
@@ -596,7 +672,7 @@ export function RegisterWizard({
                       <button
                         key={skill}
                         type="button"
-                        className={`stack-chip${selected ? "is-selected" : ""}`}
+                        className={`stack-chip${selected ? " is-selected" : ""}`}
                         aria-pressed={selected}
                         onClick={() => toggleSkill(skill)}
                       >
@@ -660,7 +736,7 @@ export function RegisterWizard({
             <button
               type="button"
               className="btn btn-primary"
-              disabled={!stepValid}
+              disabled={step !== 0 && !stepValid}
               onClick={() => goTo(step + 1)}
             >
               Continuar

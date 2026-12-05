@@ -1,24 +1,30 @@
-import { ResetForm } from "./reset-form";
+import { notFound } from "next/navigation";
+
+import { ResetForm } from "@/components/forms/auth-forms";
 import { noindex } from "@/lib/seo/metadata";
+import { safeDecodeSegment } from "@/lib/validation";
 
 export const metadata = { title: "Restablecer contraseña", robots: noindex };
 export const instant = false;
 
-export default async function ResetPage({
+export default async function Page({
   params,
-}: PageProps<"/restablecer/[token]">) {
+}: {
+  params: Promise<{ token: string }>;
+}) {
   const { token } = await params;
-
+  const decoded = safeDecodeSegment(token);
+  if (!decoded) notFound();
   return (
-    <div className="page-narrow">
-      <p className="kicker">Builder Passport</p>
-      <h1 className="page-title">Creá una contraseña nueva</h1>
-      <p className="lead">
-        El link se puede usar una sola vez. La contraseña debe tener al menos 8
-        caracteres.
-      </p>
-
-      <ResetForm token={token} />
+    <div className="page">
+      <div className="page-narrow">
+        <h1 className="page-title">Elegí una contraseña nueva</h1>
+        <p className="lead">
+          Este link es de un solo uso. La contraseña nueva tiene que tener al
+          menos 8 caracteres.
+        </p>
+        <ResetForm token={decoded} />
+      </div>
     </div>
   );
 }

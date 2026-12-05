@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+/test-results/
 
 # base local de PGlite
 /.data/
