@@ -1,0 +1,12 @@
+[extend]
+useDefault = true
+
+title = "Builder Passport secrets"
+
+[allowlist]
+description = "Archivos de ejemplo y documentación sin valores reales"
+paths = [
+  '''\.env\.example$''',
+  '''docs/PLAN\.md$''',
+  '''pnpm-lock\.yaml$''',
+]
