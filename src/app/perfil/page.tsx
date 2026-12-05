@@ -1,25 +1,29 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 
+import { PassportCard } from "@/components/passport-card";
+import { ScrollToTop } from "@/components/scroll-to-top";
 import { requireUser } from "@/lib/auth/guards";
 import { photoUploadEnabled } from "@/lib/profiles/photo";
 import { getConsent, getProfile } from "@/lib/profiles/service";
+import { noindex } from "@/lib/seo/metadata";
 import { ProfileForms } from "./profile-forms";
 
-export const metadata = { title: "Mi perfil" };
+export const metadata = { title: "Mi perfil", robots: noindex };
 export const instant = false;
 
 export default async function ProfilePage() {
   const { user } = await requireUser();
-  const [profile, consent] = await Promise.all([
-    getProfile(user.id),
-    getConsent(user.id),
-  ]);
+  const profile = await getProfile(user.id);
 
-  if (!profile) notFound();
+  // Cuentas creadas con Google (o sin perfil) completan el onboarding.
+  if (!profile) redirect("/registro");
+
+  const consent = await getConsent(user.id);
 
   return (
     <div className="wrap">
+      <ScrollToTop />
       <p className="kicker">Tu cuenta</p>
       <h1 className="page-title">Mi perfil</h1>
       <p className="lead">
@@ -27,6 +31,16 @@ export default async function ProfilePage() {
         <Link href={`/u/${profile.username}`}>/u/{profile.username}</Link>,
         excepto el correo. El consentimiento se puede cambiar cuando quieras.
       </p>
+
+      <PassportCard
+        name={user.name}
+        username={profile.username}
+        photoUrl={profile.photoUrl}
+        bio={profile.bio}
+        skills={profile.skills}
+        experienceLevel={profile.experienceLevel}
+        devBadge={profile.devBadge}
+      />
 
       <ProfileForms
         profile={{

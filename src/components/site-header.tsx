@@ -27,7 +27,13 @@ export async function SiteHeader() {
 
   return (
     <header className="site-header">
-      <div className="header-inner">
+      <div
+        className="header-inner"
+        style={{
+          backdropFilter: "blur(18px) saturate(140%)",
+          WebkitBackdropFilter: "blur(18px) saturate(140%)",
+        }}
+      >
         <Link
           className="logo-link"
           href="/"

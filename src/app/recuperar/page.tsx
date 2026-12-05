@@ -1,8 +1,9 @@
 import Link from "next/link";
 
 import { RecoveryForm } from "./recovery-form";
+import { noindex } from "@/lib/seo/metadata";
 
-export const metadata = { title: "Recuperar contraseña" };
+export const metadata = { title: "Recuperar contraseña", robots: noindex };
 export const instant = false;
 
 export default function RecoverPage() {

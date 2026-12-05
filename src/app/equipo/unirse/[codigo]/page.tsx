@@ -3,10 +3,11 @@ import { notFound, redirect } from "next/navigation";
 
 import { requireRole } from "@/lib/auth/guards";
 import { eventIsOpen } from "@/lib/events/service";
+import { noindex } from "@/lib/seo/metadata";
 import { getTeamByInviteCode, getTeamOverview } from "@/lib/teams/service";
 import { JoinFromLinkForm } from "./join-form";
 
-export const metadata = { title: "Unirme a un equipo" };
+export const metadata = { title: "Unirme a un equipo", robots: noindex };
 export const instant = false;
 
 export default async function JoinTeamPage({

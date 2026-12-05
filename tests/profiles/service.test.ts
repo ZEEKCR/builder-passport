@@ -51,6 +51,32 @@ describe("registro de perfil", () => {
     expect(row.acceptedAt).toBeInstanceOf(Date);
   });
 
+  it("guarda bio, stack, nivel e insignia dev", async () => {
+    const user = await createUser();
+
+    const profile = await createProfileForUser({
+      userId: user.id,
+      name: user.name,
+      email: user.email,
+      username: "ana_onboarding",
+      shareWithSponsors: true,
+      bio: "Construyo productos con IA.",
+      skills: ["React", "Figma", "React"],
+      experienceLevel: "expert",
+      devBadge: true,
+    });
+
+    expect(profile.bio).toBe("Construyo productos con IA.");
+    expect(profile.skills).toEqual(["React", "Figma"]);
+    expect(profile.experienceLevel).toBe("expert");
+    expect(profile.devBadge).toBe(true);
+
+    const publicProfile = await getPublicProfile("ana_onboarding");
+    expect(publicProfile?.experienceLevel).toBe("expert");
+    expect(publicProfile?.devBadge).toBe(true);
+    expect(publicProfile?.skills).toEqual(["React", "Figma"]);
+  });
+
   it("genera un username único si el pedido ya existe", async () => {
     const first = await createUser();
     const second = await createUser();

@@ -26,11 +26,21 @@ export function createAuth(
   options: CreateAuthOptions = {},
 ) {
   const useNextCookies = options.nextCookies ?? true;
+  const googleProvider =
+    env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+      ? {
+          google: {
+            clientId: env.GOOGLE_CLIENT_ID,
+            clientSecret: env.GOOGLE_CLIENT_SECRET,
+          },
+        }
+      : undefined;
 
   return betterAuth({
     appName: "Builder Passport",
     baseURL: env.APP_URL,
     secret: authSecret,
+    ...(googleProvider ? { socialProviders: googleProvider } : {}),
     database: drizzleAdapter(database, {
       provider: "pg",
       schema,
@@ -97,6 +107,10 @@ export function createAuth(
     },
     account: {
       modelName: "accounts",
+      accountLinking: {
+        enabled: true,
+        trustedProviders: ["google"],
+      },
     },
     verification: {
       modelName: "verifications",

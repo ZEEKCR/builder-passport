@@ -1,7 +1,8 @@
 import { requireRole } from "@/lib/auth/guards";
 import { getCurrentEvent, isPastClose } from "@/lib/events/service";
+import { noindex } from "@/lib/seo/metadata";
 
-export const metadata = { title: "Panel de admin" };
+export const metadata = { title: "Panel de admin", robots: noindex };
 export const instant = false;
 
 export default async function AdminPage() {

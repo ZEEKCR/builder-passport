@@ -1,6 +1,7 @@
 import { ResetForm } from "./reset-form";
+import { noindex } from "@/lib/seo/metadata";
 
-export const metadata = { title: "Restablecer contraseña" };
+export const metadata = { title: "Restablecer contraseña", robots: noindex };
 export const instant = false;
 
 export default async function ResetPage({

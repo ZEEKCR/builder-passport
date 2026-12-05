@@ -28,6 +28,27 @@ export function HeaderNav({
     return () => header?.classList.remove("is-open");
   }, [open]);
 
+  useEffect(() => {
+    const header = document.querySelector(".site-header");
+    let frame = 0;
+
+    function update() {
+      header?.classList.toggle("is-scrolled", window.scrollY > 12);
+    }
+
+    function onScroll() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    }
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
   return (
     <div className="header-end">
       <ThemeToggle />

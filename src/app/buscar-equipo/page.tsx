@@ -2,10 +2,11 @@ import Link from "next/link";
 
 import { requireRole } from "@/lib/auth/guards";
 import { getCurrentEvent } from "@/lib/events/service";
+import { noindex } from "@/lib/seo/metadata";
 import { listLookingForTeam } from "@/lib/teams/service";
 import { PeopleList } from "./people-list";
 
-export const metadata = { title: "Buscar equipo" };
+export const metadata = { title: "Buscar equipo", robots: noindex };
 export const instant = false;
 
 export default async function LookingForTeamPage() {

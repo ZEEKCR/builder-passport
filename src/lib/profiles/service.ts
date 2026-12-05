@@ -3,6 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { isUniqueViolation } from "@/lib/db/errors";
 import { consents, profiles, users, type Profile } from "@/lib/db/schema";
+import type { ExperienceLevel } from "./experience";
 import { normalizeUsername, parseSkills, suggestUsername } from "./validation";
 
 export class ProfileError extends Error {
@@ -35,6 +36,8 @@ export type PublicProfile = {
   city: string | null;
   organization: string | null;
   skills: string[];
+  experienceLevel: ExperienceLevel | null;
+  devBadge: boolean;
   githubUrl: string | null;
   linkedinUrl: string | null;
   portfolioUrl: string | null;
@@ -85,6 +88,10 @@ export async function createProfileForUser(input: {
   email: string;
   username?: string;
   shareWithSponsors: boolean;
+  bio?: string;
+  skills?: string[];
+  experienceLevel?: ExperienceLevel | null;
+  devBadge?: boolean;
 }): Promise<Profile> {
   const username = await uniqueUsername(
     input.username,
@@ -96,7 +103,14 @@ export async function createProfileForUser(input: {
     return await db.transaction(async (tx) => {
       const [profile] = await tx
         .insert(profiles)
-        .values({ userId: input.userId, username })
+        .values({
+          userId: input.userId,
+          username,
+          bio: input.bio?.trim() || null,
+          skills: parseSkills(input.skills ?? []),
+          experienceLevel: input.experienceLevel ?? null,
+          devBadge: input.devBadge ?? false,
+        })
         .returning();
 
       await tx
@@ -150,6 +164,8 @@ export async function getPublicProfile(
       city: profiles.city,
       organization: profiles.organization,
       skills: profiles.skills,
+      experienceLevel: profiles.experienceLevel,
+      devBadge: profiles.devBadge,
       githubUrl: profiles.githubUrl,
       linkedinUrl: profiles.linkedinUrl,
       portfolioUrl: profiles.portfolioUrl,

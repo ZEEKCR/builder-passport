@@ -75,7 +75,7 @@ export function ThemeToggle() {
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        <path d="M16.5 13.5A7 7 0 1 1 10.5 7 5.5 5.5 0 0 0 16.5 13.5z" />
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
       </svg>
     </button>
   );

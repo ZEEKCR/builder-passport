@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Avatar } from "@/components/avatar";
 import { requireRole } from "@/lib/auth/guards";
+import { noindex } from "@/lib/seo/metadata";
 import {
   getTeamOverview,
   TEAM_MAX_MEMBERS,
@@ -16,7 +17,7 @@ import {
   RemoveMemberButton,
 } from "./team-forms";
 
-export const metadata = { title: "Mi equipo" };
+export const metadata = { title: "Mi equipo", robots: noindex };
 export const instant = false;
 
 export default async function TeamPage() {
@@ -69,13 +70,13 @@ export default async function TeamPage() {
       ) : missing > 0 ? (
         <div className="alert alert-info">
           <strong>
-            {missing === 1
-              ? "Falta 1 persona para poder entregar."
-              : `Faltan ${missing} personas para poder entregar.`}
+            Tu equipo necesita al menos {TEAM_MIN_TO_SUBMIT} integrantes para
+            entregar.
           </strong>
-          Hoy son {members.length} de {TEAM_MAX_MEMBERS}. Un equipo de 1 o 2
-          puede existir mientras se arma; para enviar el proyecto hacen falta
-          entre 3 y 6 integrantes.
+          Actualmente tenés {members.length} de {TEAM_MAX_MEMBERS} integrantes.
+          Podés comenzar a formar tu equipo con 1 o 2 personas, pero para enviar
+          el proyecto necesitarás entre {TEAM_MIN_TO_SUBMIT} y{" "}
+          {TEAM_MAX_MEMBERS} integrantes.
         </div>
       ) : (
         <div className="alert alert-ok">

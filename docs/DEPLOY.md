@@ -37,16 +37,17 @@ dominio no esté conectado.
 4. Cargar las variables en **Production** y **Preview** (y Development si se
    usa):
 
-   | Variable                | Obligatoria         | Nota                                              |
-   | ----------------------- | ------------------- | ------------------------------------------------- |
-   | `DATABASE_URL`          | Sí                  | Connection string pooled de Neon.                 |
-   | `BETTER_AUTH_SECRET`    | Sí                  | 32+ caracteres: `openssl rand -base64 32`.        |
-   | `APP_URL`               | Sí                  | URL de producción de Vercel, sin `/` final.       |
-   | `RESEND_API_KEY`        | Cuando haya dominio | Sin ella el correo se imprime en consola.         |
-   | `MAIL_FROM`             | Con Resend          | Ej. `Builder Passport <no-reply@tabletapcr.com>`. |
-   | `BLOB_READ_WRITE_TOKEN` | Recomendada         | Vercel → Storage → Blob. Sin token no hay fotos.  |
-   | `SENTRY_DSN`            | Recomendada         | Project DSN de Sentry.                            |
-   | `SEED_ADMIN_EMAIL`      | Solo para el script | No hace falta en Vercel.                          |
+   | Variable                                    | Obligatoria         | Nota                                                                                 |
+   | ------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------ |
+   | `DATABASE_URL`                              | Sí                  | Connection string pooled de Neon.                                                    |
+   | `BETTER_AUTH_SECRET`                        | Sí                  | 32+ caracteres: `openssl rand -base64 32`.                                           |
+   | `APP_URL`                                   | Sí                  | URL de producción de Vercel, sin `/` final.                                          |
+   | `RESEND_API_KEY`                            | Cuando haya dominio | Sin ella el correo se imprime en consola.                                            |
+   | `MAIL_FROM`                                 | Con Resend          | Ej. `Builder Passport <no-reply@tabletapcr.com>`.                                    |
+   | `BLOB_READ_WRITE_TOKEN`                     | Recomendada         | Vercel → Storage → Blob. Sin token no hay fotos.                                     |
+   | `SENTRY_DSN`                                | Recomendada         | Project DSN de Sentry.                                                               |
+   | `SEED_ADMIN_EMAIL`                          | Solo para el script | No hace falta en Vercel.                                                             |
+   | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Opcional            | Habilita “Continuar con Google”. Redirect URI: `<APP_URL>/api/auth/callback/google`. |
 
 5. Deploy. La primera URL será algo como
    `https://builder-passport-xxxx.vercel.app`; copiarla en `APP_URL` y

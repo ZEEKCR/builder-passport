@@ -9,6 +9,7 @@ de ZEEK.
 - **Despliegue:** [`docs/DEPLOY.md`](docs/DEPLOY.md).
 - **Respaldo de la base:** [`docs/RESPALDO.md`](docs/RESPALDO.md).
 - **Checklist de lanzamiento:** [`docs/LANZAMIENTO.md`](docs/LANZAMIENTO.md).
+- **SEO y GEO:** [`docs/SEO.md`](docs/SEO.md).
 
 `dev` es la rama por defecto y de pruebas. `main` es producción y solo recibe
 PRs desde `dev`.

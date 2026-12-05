@@ -38,6 +38,13 @@ export const teamMemberRoleEnum = pgEnum("team_member_role", [
 
 export const consentTypeEnum = pgEnum("consent_type", ["share_with_sponsors"]);
 
+export const experienceLevelEnum = pgEnum("experience_level", [
+  "first_hack",
+  "some_hackathon",
+  "agentic_builder",
+  "expert",
+]);
+
 const timestamptz = (name: string) =>
   timestamp(name, { withTimezone: true, mode: "date" });
 
@@ -128,6 +135,8 @@ export const profiles = pgTable(
     username: varchar("username", { length: 30 }).notNull(),
     photoUrl: text("photo_url"),
     bio: varchar("bio", { length: 280 }),
+    experienceLevel: experienceLevelEnum("experience_level"),
+    devBadge: boolean("dev_badge").notNull().default(false),
     city: varchar("city", { length: 100 }),
     organization: varchar("organization", { length: 120 }),
     skills: text("skills")

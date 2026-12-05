@@ -107,7 +107,7 @@ export function LeaveTeamButton() {
 export function RegenerateCodeButton() {
   return (
     <form action={regenerateCodeAction}>
-      <button type="submit" className="btn btn-ghost btn-sm">
+      <button type="submit" className="btn btn-success btn-sm">
         Regenerar código
       </button>
     </form>

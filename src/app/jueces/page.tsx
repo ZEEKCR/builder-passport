@@ -1,6 +1,7 @@
 import { requireRole } from "@/lib/auth/guards";
+import { noindex } from "@/lib/seo/metadata";
 
-export const metadata = { title: "Jueces" };
+export const metadata = { title: "Jueces", robots: noindex };
 export const instant = false;
 
 export default async function JudgePage() {

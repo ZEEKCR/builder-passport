@@ -2,10 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Avatar } from "@/components/avatar";
+import { DevBadge } from "@/components/dev-badge";
 import { requireUser } from "@/lib/auth/guards";
+import { experienceLevelLabel } from "@/lib/profiles/experience";
 import { getPublicProfile } from "@/lib/profiles/service";
+import { noindex } from "@/lib/seo/metadata";
 
-export const metadata = { title: "Perfil público" };
+export const metadata = { title: "Perfil público", robots: noindex };
 export const instant = false;
 
 export default async function PublicProfilePage({
@@ -37,6 +40,19 @@ export default async function PublicProfilePage({
                 {profile.city ? ` · ${profile.city}` : ""}
                 {profile.organization ? ` · ${profile.organization}` : ""}
               </p>
+              {profile.experienceLevel || profile.devBadge ? (
+                <div
+                  className="passport-badges"
+                  style={{ marginTop: "0.75rem" }}
+                >
+                  {profile.experienceLevel && !profile.devBadge ? (
+                    <span className="badge badge-sent">
+                      {experienceLevelLabel(profile.experienceLevel)}
+                    </span>
+                  ) : null}
+                  {profile.devBadge ? <DevBadge /> : null}
+                </div>
+              ) : null}
             </div>
           </div>
 
