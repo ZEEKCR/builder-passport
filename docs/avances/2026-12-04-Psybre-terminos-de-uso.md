@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-04
 - **Autor:** Esteban (`Psybre`)
-- **Issue:** — · **PR:** pendiente
+- **Issue:** — · **PR:** #53
 
 ## Qué se hizo
 
