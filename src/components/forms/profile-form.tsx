@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 
 import {
   updateConsentAction,
@@ -46,13 +46,29 @@ export function ProfileForm({
     idleState,
   );
   const errors = profileState.fieldErrors ?? {};
+  useEffect(() => {
+    if (profileState.status !== "error") return;
+    const fieldErrors = profileState.fieldErrors ?? {};
+    const field = Object.keys(fieldErrors).find((key) => fieldErrors[key]);
+    const ids: Record<string, string> = {
+      username: "p-user",
+      bio: "p-bio",
+      githubUrl: "p-gh",
+      linkedinUrl: "p-li",
+      portfolioUrl: "p-port",
+    };
+    const target = field ? ids[field] : "perfil-error";
+    document.getElementById(target)?.focus();
+  }, [profileState]);
 
   return (
     <>
       {profileState.message ? (
         <p
+          id="perfil-error"
           className={profileState.status === "error" ? "error-text" : "hint"}
-          role="status"
+          role={profileState.status === "error" ? "alert" : "status"}
+          tabIndex={-1}
         >
           {profileState.message}
         </p>
@@ -68,6 +84,9 @@ export function ProfileForm({
               placeholder="Nombre del participante"
               readOnly
             />
+            <span className="hint">
+              El nombre sale de tu cuenta y no se cambia desde este formulario.
+            </span>
           </div>
           <div className={`field${errors.username ? " has-error" : ""}`}>
             <label htmlFor="p-user">Usuario</label>
@@ -77,6 +96,7 @@ export function ProfileForm({
               type="text"
               defaultValue={values.username}
               placeholder="usuario"
+              spellCheck={false}
               required
               {...fieldErrorProps("p-user-error", errors.username)}
             />

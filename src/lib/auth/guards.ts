@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 import type { UserRole } from "@/lib/db/schema";
+import { safeNextPath } from "@/lib/validation";
 
 export type SessionUser = {
   id: string;
@@ -42,7 +43,13 @@ export async function getSession(): Promise<AppSession | null> {
  */
 export async function requireUser(): Promise<AppSession> {
   const session = await getSession();
-  if (!session) redirect("/login");
+  if (!session) {
+    const headerList = await headers();
+    const requested =
+      headerList.get("x-pathname") || headerList.get("next-url") || "/";
+    const next = safeNextPath(requested.split("?")[0] || "/");
+    redirect(`/login?next=${encodeURIComponent(next)}`);
+  }
   return session;
 }
 

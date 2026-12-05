@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { leaveTeamAction, removeMemberAction } from "@/app/equipo/actions";
-import { InviteCode } from "@/app/equipo/invite-code";
+import { ConfirmSubmit, InviteCode, TeamNotice } from "@/app/equipo/invite-code";
 import { CreateTeamForm, JoinCodeForm } from "@/components/forms/team-forms";
 import { Alert, Avatar } from "@/components/ui";
 import { requireRole } from "@/lib/auth/guards";
@@ -25,6 +25,7 @@ export default async function Page() {
       <div className="page">
         <div className="wrap">
           <p className="kicker">{event?.name ?? "Builder Challenge IID 2026"}</p>
+          <TeamNotice />
           <h1 className="page-title">Todavía no estás en un equipo</h1>
           <p className="lead">
             Para entregar un proyecto tenés que estar en un equipo de 3 a 6
@@ -54,6 +55,7 @@ export default async function Page() {
         <p className="kicker">
           {closed ? "Mi equipo · solo lectura" : "Mi equipo"}
         </p>
+        <TeamNotice />
         <h1 className="page-title">{overview.team.name}</h1>
         <p
           className={`lead${overview.team.description ? "" : " placeholder-text"}`}
@@ -115,7 +117,11 @@ export default async function Page() {
                   <span className="badge">Lead</span>
                 ) : null}
                 {!closed && overview.isLead && member.userId !== user.id ? (
-                  <form action={removeMemberAction}>
+                  <ConfirmSubmit
+                    action={removeMemberAction}
+                    confirmText="¿Seguro que querés sacar a esta persona del equipo?"
+                    notice="remove"
+                  >
                     <input
                       type="hidden"
                       name="targetUserId"
@@ -124,7 +130,7 @@ export default async function Page() {
                     <button className="btn btn-danger btn-sm" type="submit">
                       Sacar del equipo
                     </button>
-                  </form>
+                  </ConfirmSubmit>
                 ) : null}
               </div>
             </div>
@@ -141,11 +147,15 @@ export default async function Page() {
             </Link>
           )}
           {closed ? null : (
-            <form action={leaveTeamAction}>
+            <ConfirmSubmit
+              action={leaveTeamAction}
+              confirmText="¿Seguro que querés salir del equipo? Vas a dejar de ver el proyecto del equipo."
+              notice="leave"
+            >
               <button className="btn btn-danger" type="submit">
                 Salí del equipo
               </button>
-            </form>
+            </ConfirmSubmit>
           )}
         </div>
       </div>

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { useSearchParams } from "next/navigation";
 import { Countdown } from "@/components/countdown";
 import { useDemo } from "@/components/demo-provider";
 import { Alert, ErrorText, ExampleNav, fieldErrorProps } from "@/components/ui";
@@ -32,16 +31,12 @@ function fieldsFrom(project: Project): ProjectFields {
   };
 }
 
-export function ProyectoScreen() {
-  const ejemplo = useSearchParams().get("ejemplo") ?? "propio";
-  return <ProyectoBody key={ejemplo} />;
+export function ProyectoScreen({ ejemplo = null }: { ejemplo?: string | null }) {
+  return <ProyectoBody key={ejemplo ?? "propio"} ejemplo={ejemplo} />;
 }
 
-function ProyectoBody() {
-  const params = useSearchParams();
-  const ejemplo = params.get("ejemplo");
+function ProyectoBody({ ejemplo }: { ejemplo: string | null }) {
   const demo = useDemo();
-  const closedByDate = isSubmissionsClosed(new Date());
   const exampleDraft = ejemplo === "borrador";
   const exampleSent = ejemplo === "enviado";
   const example = exampleDraft || exampleSent;
@@ -74,6 +69,7 @@ function ProyectoBody() {
       </div>
     );
   }
+  const closedByDate = isSubmissionsClosed(new Date());
   if (demo.profile && demo.profile.role !== "participant") {
     return (
       <div className="page">

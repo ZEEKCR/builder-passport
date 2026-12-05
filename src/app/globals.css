@@ -263,6 +263,19 @@ h4 {
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+button,
+a,
+summary,
+label {
+  touch-action: manipulation;
+}
+.member .who a,
+.list-title a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
 }
 h1 {
   font-size: 1.75rem;
@@ -410,8 +423,8 @@ a {
 
 .theme-toggle {
   flex-shrink: 0;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.75rem;
+  height: 2.75rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -442,7 +455,8 @@ a {
   background: none;
   border: 1px solid var(--ink);
   color: var(--ink);
-  padding: 0.35rem 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.85rem;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   cursor: pointer;
@@ -511,6 +525,7 @@ a {
   letter-spacing: -0.03em;
   line-height: 1.18;
   margin: 0 0 0.5rem;
+  text-wrap: balance;
 }
 @media (min-width: 721px) {
   .page-title {
@@ -559,6 +574,7 @@ a {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
+  min-height: 2.75rem;
   padding: 0.65rem 1.1rem;
   border-radius: var(--radius);
   border: 1px solid transparent;
@@ -684,9 +700,10 @@ textarea:user-invalid,
 
 .check {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.65rem;
   margin: 1rem 0;
+  min-height: 2.75rem;
 }
 .check input {
   width: 1.15rem;
@@ -800,7 +817,10 @@ textarea:user-invalid,
 .chip {
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  padding: 0.2rem 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.7rem;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--paper);
@@ -831,10 +851,15 @@ textarea:user-invalid,
 .hero h1 {
   font-size: clamp(2.25rem, 6vw, 4.25rem);
   font-weight: 600;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.04em;
   line-height: 0.98;
   margin: 0 0 1.25rem;
   max-width: 640px;
+}
+@media (min-width: 721px) {
+  .hero h1 {
+    letter-spacing: -0.045em;
+  }
 }
 .hero .lead {
   font-size: 1rem;
@@ -1071,6 +1096,7 @@ a.list-row:hover .list-title {
   font-family: var(--font-mono);
   font-size: clamp(1.1rem, 4vw, 1.6rem);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
 }
 .countdown span {
@@ -1184,13 +1210,17 @@ a.list-row:hover .list-title {
 .split {
   display: grid;
   gap: 2rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.split > * {
+  min-width: 0;
 }
 @media (min-width: 860px) {
   .split-2 {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
   .split-main {
-    grid-template-columns: 1.4fr 0.8fr;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr);
     align-items: start;
   }
 }
@@ -1744,12 +1774,12 @@ input[type="file"]::file-selector-button:hover {
 .password-toggle {
   position: absolute;
   top: 50%;
-  right: 0.5rem;
+  right: 0.35rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -2067,6 +2097,9 @@ input[type="file"]::file-selector-button:hover {
   gap: 0.4rem;
 }
 .stack-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   padding: 0.35rem 0.7rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
@@ -2453,7 +2486,9 @@ button.dev-badge {
   margin-inline: auto;
 }
 .legal-back {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   margin-bottom: 1rem;
   text-decoration: none;
 }

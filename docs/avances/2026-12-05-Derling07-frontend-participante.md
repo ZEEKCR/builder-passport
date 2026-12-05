@@ -1,4 +1,4 @@
-# QA del frontend y términos
+# Correcciones del retest de QA
 
 - **Fecha:** 2026-12-05
 - **Autor:** Derling Torres (`Derling07`)
@@ -6,15 +6,15 @@
 
 ## Qué se hizo
 
-- Se fusionó `dev` con los términos (`07db48a`). El pie enlaza `/terminos` y `/privacidad`.
-- Modo oscuro: el logout ya no va dentro de un `<p>`, y el tema se reaplica al hidratar y en el 404.
-- Wizard: Google deshabilitado sin credenciales, errores en el paso visible, aviso si no hay foto.
-- Hero a 68/36 px. Perfil público con nivel, insignia y noindex. Galería de ejemplo conserva `?ejemplo`.
+- `/proyecto` hidrata igual: el demo y la fecha se leen después de montar.
+- Confirmación antes de salir, sacar o regenerar el código, y aviso de éxito.
+- El perfil no se desborda en 320 px. El hero a 390 usa -1.44 px de tracking.
+- `/login?next=` guarda la ruta. Términos y privacidad están enlazados; la casilla no es obligatoria.
 
 ## Pendiente
 
-- El aviso de datos de ejemplo queda solo en `/proyecto` y `/proyectos`.
+- La cuenta se puede crear sin marcar el consentimiento de patrocinadores: el plan no lo exige.
 
 ## Qué necesitan saber los demás
 
-- Diego revisa auth. No se tocó backend, admin ni jueces.
+- Diego: el único cambio en `guards.ts` es el `?next` al ir a login.

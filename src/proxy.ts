@@ -24,7 +24,9 @@ export function proxy(request: NextRequest) {
     url.search = "";
     return NextResponse.rewrite(url);
   }
-  return NextResponse.next();
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-pathname", `${pathname}${request.nextUrl.search}`);
+  return NextResponse.next({ request: { headers: requestHeaders } });
 }
 
 export const config = {

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 
 import {
   googleSignInAction,
@@ -23,6 +23,10 @@ export function LoginForm({
   googleEnabled?: boolean;
 }) {
   const [state, action, pending] = useActionState(loginAction, idleState);
+  useEffect(() => {
+    if (state.status !== "error") return;
+    document.getElementById("login-error")?.focus();
+  }, [state]);
   return (
     <>
       <form action={googleSignInAction}>
@@ -38,12 +42,17 @@ export function LoginForm({
         >
           <GoogleIcon /> Continuar con Google
         </button>
+        {!googleEnabled ? (
+          <p className="hint">
+            Google se activa cuando existan las credenciales.
+          </p>
+        ) : null}
       </form>
       <p className="hint">o con correo y contraseña</p>
       <form action={action}>
       <input type="hidden" name="next" value={nextPath} />
       {state.status === "error" && state.message ? (
-        <p className="error-text" role="alert">
+        <p id="login-error" className="error-text" role="alert" tabIndex={-1}>
           {state.message}
         </p>
       ) : null}
@@ -54,6 +63,8 @@ export function LoginForm({
           name="email"
           type="email"
           autoComplete="username"
+          spellCheck={false}
+          aria-invalid={state.status === "error" || undefined}
           required
         />
       </div>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { logoutAction } from "@/app/actions/auth";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -24,6 +24,17 @@ export function FooterExampleNote() {
 export function SiteHeaderClient({ links }: { links: NavItem[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      document.getElementById("nav-toggle")?.focus();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <header className={`site-header${open ? " is-open" : ""}`}>
@@ -54,6 +65,7 @@ export function SiteHeaderClient({ links }: { links: NavItem[] }) {
         <div className="header-end">
           <ThemeToggle />
           <button
+            id="nav-toggle"
             className="nav-toggle"
             type="button"
             aria-expanded={open}

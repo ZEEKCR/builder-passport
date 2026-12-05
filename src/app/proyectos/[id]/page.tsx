@@ -2,12 +2,24 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { requireUser } from "@/lib/auth/guards";
+import { noindex } from "@/lib/seo/metadata";
 import { getCurrentEvent, isPastClose } from "@/lib/events/service";
 import { getVisibleProjects } from "@/lib/gallery";
 import { getTeamOverview } from "@/lib/teams/service";
 import { galleryExamples, galleryTeamNames } from "@/mocks/fixtures";
 
-export const metadata = { title: "Detalle de proyecto" };
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const exists = galleryExamples.some((item) => item.id === id);
+  return {
+    title: exists ? "Detalle de proyecto" : "No encontrado",
+    robots: exists ? undefined : noindex,
+  };
+}
 export const instant = false;
 
 export default async function Page({

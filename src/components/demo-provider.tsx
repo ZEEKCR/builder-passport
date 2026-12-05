@@ -98,6 +98,7 @@ function readBlob(): DemoBlob {
 
 let snapshot: DemoBlob = emptyBlob();
 let loaded = false;
+let hydrated = false;
 const listeners = new Set<() => void>();
 
 function commit(next: DemoBlob) {
@@ -112,10 +113,20 @@ function commit(next: DemoBlob) {
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  const timer = window.setTimeout(() => {
+    if (!hydrated) {
+      hydrated = true;
+      listeners.forEach((notify) => notify());
+    }
+  }, 0);
+  return () => {
+    window.clearTimeout(timer);
+    listeners.delete(listener);
+  };
 }
 
 function getSnapshot(): DemoBlob {
+  if (!hydrated) return serverSnapshot;
   if (!loaded && typeof window !== "undefined") {
     loaded = true;
     snapshot = readBlob();
@@ -130,11 +141,7 @@ function getServerSnapshot(): DemoBlob {
 }
 
 function useClientReady(): boolean {
-  return useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
+  return useSyncExternalStore(subscribe, () => hydrated, () => false);
 }
 
 function closedNow(): boolean {

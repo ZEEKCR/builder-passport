@@ -63,6 +63,7 @@ export function JoinCodeForm() {
           required
           placeholder="8 caracteres"
           autoComplete="off"
+          spellCheck={false}
           aria-invalid={state.status === "error" || undefined}
           aria-describedby={
             state.status === "error" ? "t-code-error" : undefined

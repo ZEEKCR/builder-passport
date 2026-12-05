@@ -137,6 +137,10 @@ export function RegisterWizard({
   const wizardRef = useRef<HTMLDivElement>(null);
   const [trackedState, setTrackedState] = useState(state);
   const [focusId, setFocusId] = useState<string | null>(null);
+  const [stepClientErrors, setStepClientErrors] = useState<{
+    email?: string;
+    password?: string;
+  }>({});
 
   const quizCorrect = isDevQuizCorrect(answers);
   const correctCount = DEV_QUESTIONS.filter((question) =>
@@ -181,11 +185,28 @@ export function RegisterWizard({
   }
 
   useEffect(() => {
-    if (!focusId || state.status !== "error") return;
-    document.getElementById(focusId)?.focus();
+    if (state.status !== "error") return;
+    const target = focusId ?? "wizard-error";
+    document.getElementById(target)?.focus();
   }, [focusId, state]);
 
   function goTo(next: number) {
+    if (step === 0 && next > step && !oauth) {
+      const nextErrors: { email?: string; password?: string } = {};
+      if (!/.+@.+\..+/.test(values.email)) {
+        nextErrors.email = "Escribí un correo válido.";
+      }
+      if (values.password.length < 8) {
+        nextErrors.password = "La contraseña debe tener al menos 8 caracteres.";
+      }
+      setStepClientErrors(nextErrors);
+      if (nextErrors.email || nextErrors.password) {
+        const id = nextErrors.email ? "field-email" : "field-password";
+        window.requestAnimationFrame(() => document.getElementById(id)?.focus());
+        return;
+      }
+    }
+    setStepClientErrors({});
     setStep(Math.min(STEPS.length - 1, Math.max(0, next)));
     wizardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -304,7 +325,12 @@ export function RegisterWizard({
         }}
       >
         {state.status === "error" && state.message ? (
-          <div className="alert alert-error" role="alert">
+          <div
+            id="wizard-error"
+            className="alert alert-error"
+            role="alert"
+            tabIndex={-1}
+          >
             <strong>No pudimos crear tu pasaporte</strong>
             {state.message}
           </div>
@@ -394,7 +420,8 @@ export function RegisterWizard({
                 value={values.email}
                 onChange={(event) => setField("email", event.target.value)}
                 required
-                error={state.fieldErrors?.email}
+                spellCheck={false}
+                error={state.fieldErrors?.email || stepClientErrors.email}
               />
               <Field
                 label="Contraseña"
@@ -406,7 +433,7 @@ export function RegisterWizard({
                 onChange={(event) => setField("password", event.target.value)}
                 required
                 hint="Mínimo 8 caracteres."
-                error={state.fieldErrors?.password}
+                error={state.fieldErrors?.password || stepClientErrors.password}
               />
             </>
           )}
@@ -416,6 +443,7 @@ export function RegisterWizard({
             name="username"
             autoComplete="username"
             placeholder="tuusuario"
+            spellCheck={false}
             value={values.username}
             onChange={(event) => setField("username", event.target.value)}
             hint="Único. Se usa en tu perfil público."
@@ -442,6 +470,12 @@ export function RegisterWizard({
                 <GoogleIcon />
                 Continuar con Google
               </button>
+              {!googleEnabled ? (
+                <p className="hint">
+                  Google se activa cuando existan las credenciales. Mientras
+                  tanto, creá la cuenta con correo y contraseña.
+                </p>
+              ) : null}
             </>
           ) : null}
         </div>
@@ -702,7 +736,7 @@ export function RegisterWizard({
             <button
               type="button"
               className="btn btn-primary"
-              disabled={!stepValid}
+              disabled={step !== 0 && !stepValid}
               onClick={() => goTo(step + 1)}
             >
               Continuar
