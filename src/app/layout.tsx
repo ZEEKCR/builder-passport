@@ -168,6 +168,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </p>
             <p>Builder Challenge IID 2026 · Costa Rica</p>
             <p>
+              <Link href="/terminos">Términos de uso</Link>
+              {" · "}
               <Link href="/privacidad">Política de privacidad</Link>
             </p>
           </div>

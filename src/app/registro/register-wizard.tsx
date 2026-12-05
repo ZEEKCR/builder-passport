@@ -631,9 +631,15 @@ export function RegisterWizard({
             </label>
           </div>
           <p className="hint">
+            Al crear tu cuenta aceptás los{" "}
+            <Link href="/terminos" target="_blank" rel="noreferrer noopener">
+              Términos de uso
+            </Link>{" "}
+            y la{" "}
             <Link href="/privacidad" target="_blank" rel="noreferrer noopener">
-              Leer la política de privacidad
+              Política de privacidad
             </Link>
+            .
           </p>
         </div>
 
