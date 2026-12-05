@@ -1,9 +1,6 @@
 import Link from "next/link";
 
-import {
-  FooterExampleNote,
-  SiteHeaderClient,
-} from "@/components/site-header-client";
+import { SiteHeaderClient } from "@/components/site-header-client";
 import { zeek } from "@/lib/seo/site";
 import { getSession } from "@/lib/auth/guards";
 import { navItems, type NavItem } from "@/lib/nav";
@@ -47,7 +44,6 @@ export function SiteFooter() {
           </a>
         </p>
         <p>Builder Challenge IID 2026 · Costa Rica</p>
-        <FooterExampleNote />
         <p>
           <Link href="/terminos">Términos de uso</Link>
           {" · "}

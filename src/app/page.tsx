@@ -16,10 +16,7 @@ import { buildHomeJsonLd } from "@/lib/seo/structured-data";
 
 export const instant = false;
 
-/** Fechas del prototipo. El Figma trae otras; estas son las que se muestran si el evento no tiene fecha. */
-const PROTOTYPE_START = new Date("2026-12-02T12:00:00-06:00");
-const PROTOTYPE_CLOSE = new Date("2026-12-11T23:59:00-06:00");
-const PROTOTYPE_DEMO = new Date("2026-12-12T12:00:00-06:00");
+const TBC = "Fecha por confirmar";
 
 function formatDate(date: Date, withYear = true): string {
   return date.toLocaleDateString("es-CR", {
@@ -45,7 +42,12 @@ function FaqAnswer({ text }: { text: string }) {
     <p>
       {parts.map((part, index) =>
         part === "ZEEK" || part === "https://www.zeek.es/" ? (
-          <a key={index} href={zeek.url} target="_blank" rel="noreferrer noopener">
+          <a
+            key={index}
+            href={zeek.url}
+            target="_blank"
+            rel="noreferrer noopener"
+          >
             {part === "ZEEK" ? "ZEEK" : "zeek.es"}
           </a>
         ) : (
@@ -59,12 +61,16 @@ function FaqAnswer({ text }: { text: string }) {
 export default async function HomePage() {
   await connection();
   const [session, event] = await Promise.all([getSession(), getCurrentEvent()]);
-  const open = event ? eventIsOpen(event) : true;
-  const closed = event ? isPastClose(event) || event.status === "closed" : false;
-  const start = event?.startsAt ?? PROTOTYPE_START;
-  const close = event?.submissionsCloseAt ?? PROTOTYPE_CLOSE;
+  const open = event ? eventIsOpen(event) : false;
+  const closed = event
+    ? isPastClose(event) || event.status === "closed"
+    : false;
+  const start = event?.startsAt ?? null;
+  const close = event?.submissionsCloseAt ?? null;
   const signedIn = Boolean(session);
-  const closeLabel = `${formatDate(close)} a las ${formatTime(close)} (hora de Costa Rica)`;
+  const closeLabel = close
+    ? `${formatDate(close)} a las ${formatTime(close)} (hora de Costa Rica)`
+    : null;
   const faq = buildFaq(closeLabel);
 
   return (
@@ -75,9 +81,13 @@ export default async function HomePage() {
         <div className="wrap hero-inner">
           <p className="kicker">
             {event?.name ?? "Builder Challenge IID 2026"}{" "}
-            <span className={`badge ${open && !closed ? "badge-open" : "badge-closed"}`}>
-              {open && !closed ? "Abierto" : "Cerrado"}
-            </span>
+            {event ? (
+              <span
+                className={`badge ${open && !closed ? "badge-open" : "badge-closed"}`}
+              >
+                {open && !closed ? "Abierto" : "Cerrado"}
+              </span>
+            ) : null}
           </p>
           <h1>
             {signedIn
@@ -86,10 +96,14 @@ export default async function HomePage() {
           </h1>
           <p className="lead">
             {signedIn
-              ? `El cierre de entregas es el ${formatDate(close, false)} a las ${formatTime(close)}, hora de Costa Rica. Desde acá podés ir al perfil, al equipo o al proyecto.`
-              : `El Builder Passport es la plataforma del Builder Challenge del Innovation & Impact Day: creá tu perfil, formá un equipo de 3 a 6 personas y entregá el proyecto antes del ${formatDate(close, false)}.`}
+              ? close
+                ? `El cierre de entregas es el ${formatDate(close, false)} a las ${formatTime(close)}, hora de Costa Rica. Desde acá podés ir al perfil, al equipo o al proyecto.`
+                : "La fecha de cierre de entregas está por confirmar. Desde acá podés ir al perfil, al equipo o al proyecto."
+              : close
+                ? `El Builder Passport es la plataforma del Builder Challenge del Innovation & Impact Day: creá tu perfil, formá un equipo de 3 a 6 personas y entregá el proyecto antes del ${formatDate(close, false)}.`
+                : "El Builder Passport es la plataforma del Builder Challenge del Innovation & Impact Day: creá tu perfil, formá un equipo de 3 a 6 personas y entregá el proyecto. La fecha de cierre está por confirmar."}
           </p>
-          {signedIn ? (
+          {signedIn && close ? (
             <Countdown
               closeAt={close.toISOString()}
               status={`Cierre de entregas: ${formatDate(close)}, ${formatTime(close)}, hora de Costa Rica.`}
@@ -136,20 +150,24 @@ export default async function HomePage() {
           <div className="dates">
             <div>
               <p className="label">Inicio del challenge</p>
-              <strong>{formatDate(start)}</strong>
+              <strong>{start ? formatDate(start) : TBC}</strong>
             </div>
             <div>
               <p className="label">Cierre de entregas</p>
               <strong>
-                {formatDate(close, false)}, {formatTime(close)}
+                {close
+                  ? `${formatDate(close, false)}, ${formatTime(close)}`
+                  : TBC}
               </strong>
-              <p className="hint" style={{ margin: "0.25rem 0 0" }}>
-                Hora de Costa Rica
-              </p>
+              {close ? (
+                <p className="hint" style={{ margin: "0.25rem 0 0" }}>
+                  Hora de Costa Rica
+                </p>
+              ) : null}
             </div>
             <div>
               <p className="label">Demo Day</p>
-              <strong>{formatDate(PROTOTYPE_DEMO)}</strong>
+              <strong>{TBC}</strong>
             </div>
           </div>
         </div>
@@ -181,9 +199,8 @@ export default async function HomePage() {
                   <p className="num">3</p>
                   <h3>Entregá el proyecto</h3>
                   <p>
-                    Nombre, problema, solución y una URL válida del
-                    repositorio. Los jueces califican por criterios después del
-                    cierre.
+                    Nombre, problema, solución y una URL válida del repositorio.
+                    Los jueces califican por criterios después del cierre.
                   </p>
                 </div>
               </div>
@@ -228,12 +245,42 @@ export default async function HomePage() {
                 {(
                   [
                     ["Nombre", "El nombre del proyecto.", "Texto", true],
-                    ["Problema", "Qué problema resuelve y para quién.", "Texto", true],
-                    ["Solución", "Cómo el equipo resuelve ese problema.", "Texto", true],
-                    ["Repositorio", "URL pública del código del proyecto.", "Link http(s)", true],
-                    ["Video", "Pitch o demo grabada del proyecto.", "YouTube, Loom o Drive", false],
-                    ["Demo", "Demo funcional o prototipo navegable.", "Link", false],
-                    ["Diapositivas", "Presentación del proyecto.", "Link", false],
+                    [
+                      "Problema",
+                      "Qué problema resuelve y para quién.",
+                      "Texto",
+                      true,
+                    ],
+                    [
+                      "Solución",
+                      "Cómo el equipo resuelve ese problema.",
+                      "Texto",
+                      true,
+                    ],
+                    [
+                      "Repositorio",
+                      "URL pública del código del proyecto.",
+                      "Link http(s)",
+                      true,
+                    ],
+                    [
+                      "Video",
+                      "Pitch o demo grabada del proyecto.",
+                      "YouTube, Loom o Drive",
+                      false,
+                    ],
+                    [
+                      "Demo",
+                      "Demo funcional o prototipo navegable.",
+                      "Link",
+                      false,
+                    ],
+                    [
+                      "Diapositivas",
+                      "Presentación del proyecto.",
+                      "Link",
+                      false,
+                    ],
                   ] as const
                 ).map(([campo, ocupa, formato, required]) => (
                   <tr key={campo}>
