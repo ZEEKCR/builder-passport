@@ -65,6 +65,7 @@ export default async function HomePage() {
   const closed = event
     ? isPastClose(event) || event.status === "closed"
     : false;
+  const upcoming = event?.status === "upcoming" && !closed;
   const start = event?.startsAt ?? null;
   const close = event?.submissionsCloseAt ?? null;
   const signedIn = Boolean(session);
@@ -83,9 +84,15 @@ export default async function HomePage() {
             {event?.name ?? "Builder Challenge IID 2026"}{" "}
             {event ? (
               <span
-                className={`badge ${open && !closed ? "badge-open" : "badge-closed"}`}
+                className={`badge ${
+                  open && !closed
+                    ? "badge-open"
+                    : upcoming
+                      ? "badge-draft"
+                      : "badge-closed"
+                }`}
               >
-                {open && !closed ? "Abierto" : "Cerrado"}
+                {open && !closed ? "Abierto" : upcoming ? "Próximo" : "Cerrado"}
               </span>
             ) : null}
           </p>
