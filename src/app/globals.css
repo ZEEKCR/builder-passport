@@ -140,7 +140,6 @@
   src: url("/fonts/ZEEK-Regular.ttf") format("truetype");
 }
 
-
 /* Tokens del plan y del prototipo. Modo oscuro con [data-theme="dark"]. */
 
 @theme inline {
@@ -1293,35 +1292,6 @@ img.avatar.avatar-lg {
   align-items: center;
 }
 
-.example-nav {
-  margin-top: 3rem;
-  padding-top: 1.25rem;
-  border-top: 1px dashed var(--line-strong);
-}
-.example-nav ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-}
-.example-nav a {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-}
-.role-switch {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
-  align-items: center;
-}
-.role-switch select {
-  width: auto;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  padding: 0.35rem 0.5rem;
-}
 .file-input {
   font-family: var(--font-mono);
   font-size: 0.8125rem;

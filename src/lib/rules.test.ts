@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { countdownTo, eventStatus, isSubmissionsClosed, shouldShowLive } from "@/lib/event";
-import { getVisibleProjects } from "@/lib/gallery";
+import { countdownTo, shouldShowLive } from "@/lib/event";
 import { isCurrentPath, navItems } from "@/lib/nav";
-import { deliveryMessage, deliverySlots, leaveTeam, shouldRevertProject } from "@/lib/team";
+import { deliveryMessage, deliverySlots } from "@/lib/team";
 import {
   projectGaps,
   safeDecodeSegment,
@@ -12,26 +11,20 @@ import {
   validateRegister,
   validateReset,
 } from "@/lib/validation";
-import { exampleTeam, galleryExamples } from "@/mocks/fixtures";
-import type { Project } from "@/types/domain";
 
-const openNow = new Date("2026-12-05T15:00:00.000Z");
-const before = new Date("2026-11-01T15:00:00.000Z");
 const after = new Date("2026-12-12T06:00:00.000Z");
 
 describe("evento", () => {
-  it("marca abierto, próximo y cerrado según las fechas del prototipo", () => {
-    expect(eventStatus(before)).toBe("upcoming");
-    expect(eventStatus(openNow)).toBe("open");
-    expect(eventStatus(after)).toBe("closed");
-    expect(isSubmissionsClosed(openNow)).toBe(false);
-    expect(isSubmissionsClosed(after)).toBe(true);
-  });
-
   it("cuenta el tiempo hasta el cierre y no muestra el live si no hay URL", () => {
     const closeAt = new Date("2026-12-12T05:59:59.000Z");
     const left = countdownTo(closeAt, new Date("2026-12-11T05:59:59.000Z"));
-    expect(left).toMatchObject({ days: 1, hours: 0, minutes: 0, seconds: 0, ended: false });
+    expect(left).toMatchObject({
+      days: 1,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+      ended: false,
+    });
     expect(countdownTo(closeAt, after).ended).toBe(true);
     expect(shouldShowLive(null)).toBe(false);
     expect(shouldShowLive("  ")).toBe(false);
@@ -51,13 +44,17 @@ describe("registro y proyecto", () => {
     expect(errors.email).toBeTruthy();
     expect(errors.password).toBeTruthy();
     expect(errors.consent).toBeTruthy();
-    expect(validateReset({ password: "12345678", confirm: "12345679" }).confirm).toBeTruthy();
+    expect(
+      validateReset({ password: "12345678", confirm: "12345679" }).confirm,
+    ).toBeTruthy();
   });
 
   it("sugiere un usuario y valida la foto", () => {
     expect(suggestUsername("Ana.Pérez@zeek.test")).toBe("ana-perez");
     expect(validatePhoto({ type: "image/gif", size: 100 })).toBeTruthy();
-    expect(validatePhoto({ type: "image/png", size: 3 * 1024 * 1024 })).toBeTruthy();
+    expect(
+      validatePhoto({ type: "image/png", size: 3 * 1024 * 1024 }),
+    ).toBeTruthy();
     expect(validatePhoto({ type: "image/webp", size: 1000 })).toBeNull();
   });
 
@@ -93,51 +90,36 @@ describe("registro y proyecto", () => {
   });
 });
 
-describe("equipo y galería", () => {
-  it("marca el cupo y devuelve el proyecto a borrador si bajan de 3", () => {
-    expect(deliverySlots(2)).toEqual(["filled", "filled", "needed", "empty", "empty", "empty"]);
-    const project = { ...galleryExamples[0]!, status: "submitted" as const };
-    expect(shouldRevertProject(2, project)).toBe(true);
-    expect(shouldRevertProject(3, project)).toBe(false);
-    const team = exampleTeam("completo");
-    const self = team.members.find((member) => member.self);
-    const next = leaveTeam(team, self!.username);
-    expect(next?.members.some((member) => member.role === "lead")).toBe(true);
-    expect(next?.members.some((member) => member.self)).toBe(false);
-  });
-
-  it("aplica la visibilidad de la galería", () => {
-    const own: Project = {
-      ...galleryExamples[0]!,
-      id: "mi-proyecto",
-      team_id: "equipo-propio",
-    };
-    const draft: Project = { ...own, id: "borrador", status: "draft" };
-    const all = [...galleryExamples, own, draft];
-    expect(
-      getVisibleProjects(all, { role: "participant", teamId: "equipo-propio", closed: false }).map(
-        (item) => item.id,
-      ),
-    ).toEqual(["mi-proyecto"]);
-    expect(
-      getVisibleProjects(all, { role: "judge", teamId: null, closed: false }).map(
-        (item) => item.id,
-      ),
-    ).toEqual(["ejemplo-1", "ejemplo-2", "ejemplo-3", "mi-proyecto"]);
-    expect(
-      getVisibleProjects(all, { role: "participant", teamId: "equipo-propio", closed: true }),
-    ).toHaveLength(4);
-    expect(getVisibleProjects(all, null)).toEqual([]);
+describe("equipo", () => {
+  it("marca el cupo disponible", () => {
+    expect(deliverySlots(2)).toEqual([
+      "filled",
+      "filled",
+      "needed",
+      "empty",
+      "empty",
+      "empty",
+    ]);
+    expect(deliverySlots(3)).toEqual([
+      "filled",
+      "filled",
+      "filled",
+      "empty",
+      "empty",
+      "empty",
+    ]);
   });
 });
 
 describe("ruta interna después del login", () => {
   it("acepta rutas internas", () => {
     expect(safeNextPath("/perfil")).toBe("/perfil");
-    expect(safeNextPath("/equipo/unirse/XXXXXXXX")).toBe("/equipo/unirse/XXXXXXXX");
-    expect(safeNextPath("/proyectos/ejemplo-1?ejemplo=despues-del-cierre")).toBe(
-      "/proyectos/ejemplo-1?ejemplo=despues-del-cierre",
+    expect(safeNextPath("/equipo/unirse/XXXXXXXX")).toBe(
+      "/equipo/unirse/XXXXXXXX",
     );
+    expect(
+      safeNextPath("/proyectos/ejemplo-1?ejemplo=despues-del-cierre"),
+    ).toBe("/proyectos/ejemplo-1?ejemplo=despues-del-cierre");
     expect(safeNextPath(null)).toBe("/");
     expect(safeNextPath("")).toBe("/");
   });
@@ -195,17 +177,25 @@ describe("ruta interna después del login", () => {
 
 describe("aviso de cupo", () => {
   it("usa Falta en singular y Faltan en plural", () => {
-    expect(deliveryMessage(2)?.title).toBe("Falta 1 persona para poder entregar.");
-    expect(deliveryMessage(1)?.title).toBe("Faltan 2 personas para poder entregar.");
+    expect(deliveryMessage(2)?.title).toBe(
+      "Falta 1 persona para poder entregar.",
+    );
+    expect(deliveryMessage(1)?.title).toBe(
+      "Faltan 2 personas para poder entregar.",
+    );
   });
 });
 describe("navegación", () => {
   it("cambia según la sesión y el rol", () => {
-    expect(navItems(null).map((item) => item.label)).toContain("Creá tu perfil");
-    expect(navItems("participant").map((item) => item.href)).toContain("/equipo");
+    expect(navItems(null).map((item) => item.label)).toContain(
+      "Creá tu perfil",
+    );
+    expect(navItems("participant").map((item) => item.href)).toContain(
+      "/equipo",
+    );
     expect(navItems("judge").map((item) => item.href)).not.toContain("/equipo");
     expect(navItems("admin").map((item) => item.label)).toContain("Proyectos");
-    expect(isCurrentPath("/proyectos", "/proyectos/ejemplo-1")).toBe(true);
+    expect(isCurrentPath("/proyectos", "/proyectos/abc")).toBe(true);
     expect(isCurrentPath("/", "/login")).toBe(false);
   });
 });

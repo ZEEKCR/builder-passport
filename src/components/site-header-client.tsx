@@ -8,19 +8,6 @@ import { logoutAction } from "@/app/actions/auth";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { isCurrentPath, type NavItem } from "@/lib/nav";
 
-export function FooterExampleNote() {
-  const pathname = usePathname();
-  const example =
-    pathname === "/proyecto" || pathname.startsWith("/proyectos");
-  if (!example) return null;
-  return (
-    <p>
-      Prototipo de diseño. Sin datos de participantes reales; lo que se ve en
-      listas y perfiles es un placeholder.
-    </p>
-  );
-}
-
 export function SiteHeaderClient({ links }: { links: NavItem[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -37,7 +24,7 @@ export function SiteHeaderClient({ links }: { links: NavItem[] }) {
   }, [open]);
 
   return (
-    <header className={`site-header${open ? " is-open" : ""}`}>
+    <header className={open ? "site-header is-open" : "site-header"}>
       <div className="header-inner">
         <Link
           className="logo-link"
