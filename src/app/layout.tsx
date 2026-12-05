@@ -49,7 +49,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <DemoProvider>
           <SiteHeader />
-          <main id="contenido">{children}</main>
+          <main id="contenido" tabIndex={-1}>
+            {children}
+          </main>
           <SiteFooter />
         </DemoProvider>
       </body>

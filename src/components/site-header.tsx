@@ -17,12 +17,12 @@ export function SiteHeader() {
   return (
     <header className={`site-header${open ? " is-open" : ""}`}>
       <div className="header-inner">
-        <Link className="logo-link" href="/" onClick={() => setOpen(false)}>
+        <Link className="logo-link" href="/" aria-label="ZEEK" onClick={() => setOpen(false)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className="logo-light"
             src="/brand/logo-horizontal-ink.svg"
-            alt="ZEEK"
+            alt=""
             width={148}
             height={56}
           />

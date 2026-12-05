@@ -102,8 +102,38 @@ textarea {
   font: inherit;
   color: inherit;
 }
+/* El preflight de Tailwind deja h2/h3 en el tamaño del texto y los links sin
+   subrayar. El prototipo usa el estilo del navegador: títulos con peso y
+   links del texto subrayados. */
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+h1 {
+  font-size: 2em;
+  margin: 0.67em 0;
+}
+h2 {
+  font-size: 1.5em;
+  margin: 0.75em 0 0.4em;
+}
+h3 {
+  font-size: 1.17em;
+  margin: 1em 0 0.4em;
+}
+h4 {
+  font-size: 1em;
+  margin: 1.2em 0 0.4em;
+}
+
 a {
   color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 :focus {

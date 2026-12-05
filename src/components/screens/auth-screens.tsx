@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useDemo } from "@/components/demo-provider";
-import { Alert, ErrorText } from "@/components/ui";
+import { Alert, ErrorText, fieldErrorProps } from "@/components/ui";
 import { safeNextPath, validateRecover, validateReset } from "@/lib/validation";
 
 export function RegistroScreen() {
@@ -45,9 +45,9 @@ export function RegistroScreen() {
               type="text"
               autoComplete="name"
               required
-              aria-invalid={!!errors.name}
+              {...fieldErrorProps("reg-nombre-error", errors.name)}
             />
-            <ErrorText>{errors.name}</ErrorText>
+            <ErrorText id="reg-nombre-error">{errors.name}</ErrorText>
           </div>
           <div className={`field${errors.email ? " has-error" : ""}`}>
             <label htmlFor="reg-correo">Correo</label>
@@ -57,9 +57,9 @@ export function RegistroScreen() {
               type="email"
               autoComplete="email"
               required
-              aria-invalid={!!errors.email}
+              {...fieldErrorProps("reg-correo-error", errors.email)}
             />
-            <ErrorText>{errors.email}</ErrorText>
+            <ErrorText id="reg-correo-error">{errors.email}</ErrorText>
           </div>
           <div className={`field${errors.password ? " has-error" : ""}`}>
             <label htmlFor="reg-pass">Contraseña</label>
@@ -70,10 +70,10 @@ export function RegistroScreen() {
               autoComplete="new-password"
               minLength={8}
               required
-              aria-invalid={!!errors.password}
+              {...fieldErrorProps("reg-pass-error", errors.password)}
             />
             <span className="hint">Mínimo 8 caracteres.</span>
-            <ErrorText>{errors.password}</ErrorText>
+            <ErrorText id="reg-pass-error">{errors.password}</ErrorText>
           </div>
           <div className="check">
             <input
@@ -81,14 +81,14 @@ export function RegistroScreen() {
               name="consent"
               type="checkbox"
               required
-              aria-invalid={!!errors.consent}
+              {...fieldErrorProps("reg-consent-error", errors.consent)}
             />
             <label htmlFor="reg-consent">
               Acepto que ZEEK comparta mis datos de perfil con patrocinadores del challenge. Esto se
               puede cambiar después en el perfil.
             </label>
           </div>
-          <ErrorText>{errors.consent}</ErrorText>
+          <ErrorText id="reg-consent-error">{errors.consent}</ErrorText>
           <div className="btn-row">
             <button className="btn btn-primary" type="submit">
               Crear perfil
@@ -137,9 +137,9 @@ export function LoginScreen() {
               type="email"
               autoComplete="username"
               required
-              aria-invalid={!!errors.email}
+              {...fieldErrorProps("log-correo-error", errors.email)}
             />
-            <ErrorText>{errors.email}</ErrorText>
+            <ErrorText id="log-correo-error">{errors.email}</ErrorText>
           </div>
           <div className={`field${errors.password ? " has-error" : ""}`}>
             <label htmlFor="log-pass">Contraseña</label>
@@ -149,9 +149,9 @@ export function LoginScreen() {
               type="password"
               autoComplete="current-password"
               required
-              aria-invalid={!!errors.password}
+              {...fieldErrorProps("log-pass-error", errors.password)}
             />
-            <ErrorText>{errors.password}</ErrorText>
+            <ErrorText id="log-pass-error">{errors.password}</ErrorText>
           </div>
           <div className="btn-row">
             <button className="btn btn-primary" type="submit">
@@ -208,9 +208,9 @@ export function RecuperarScreen() {
               type="email"
               autoComplete="email"
               required
-              aria-invalid={!!errors.email}
+              {...fieldErrorProps("rec-correo-error", errors.email)}
             />
-            <ErrorText>{errors.email}</ErrorText>
+            <ErrorText id="rec-correo-error">{errors.email}</ErrorText>
           </div>
           <div className="btn-row">
             <button className="btn btn-primary" type="submit">
@@ -272,9 +272,9 @@ export function RestablecerScreen({ token }: { token: string }) {
                 autoComplete="new-password"
                 minLength={8}
                 required
-                aria-invalid={!!errors.password}
+                {...fieldErrorProps("res-pass-error", errors.password)}
               />
-              <ErrorText>{errors.password}</ErrorText>
+              <ErrorText id="res-pass-error">{errors.password}</ErrorText>
             </div>
             <div className={`field${errors.confirm ? " has-error" : ""}`}>
               <label htmlFor="res-pass2">Confirmá la contraseña</label>
@@ -285,9 +285,9 @@ export function RestablecerScreen({ token }: { token: string }) {
                 autoComplete="new-password"
                 minLength={8}
                 required
-                aria-invalid={!!errors.confirm}
+                {...fieldErrorProps("res-pass2-error", errors.confirm)}
               />
-              <ErrorText>{errors.confirm}</ErrorText>
+              <ErrorText id="res-pass2-error">{errors.confirm}</ErrorText>
             </div>
             <div className="btn-row">
               <button className="btn btn-primary" type="submit">

@@ -61,6 +61,14 @@ export function ExampleNav({ links }: { links: { href: string; label: string }[]
   );
 }
 
+export function fieldErrorProps(id: string, message?: string) {
+  if (!message) return {};
+  return {
+    "aria-invalid": true as const,
+    "aria-describedby": id,
+  };
+}
+
 export function ErrorText({ id, children }: { id?: string; children: ReactNode }) {
   if (!children) return null;
   return (

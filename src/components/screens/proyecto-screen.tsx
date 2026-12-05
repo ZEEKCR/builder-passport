@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { Countdown } from "@/components/countdown";
 import { useDemo } from "@/components/demo-provider";
-import { Alert, ErrorText, ExampleNav } from "@/components/ui";
+import { Alert, ErrorText, ExampleNav, fieldErrorProps } from "@/components/ui";
 import { isSubmissionsClosed } from "@/lib/event";
 import { formatCostaRica } from "@/lib/format";
 import { projectGaps, type ProjectFields } from "@/lib/validation";
@@ -253,8 +253,13 @@ function ProyectoBody() {
                 value={fields.repo_url}
                 placeholder="https://"
                 disabled={closed}
-                aria-invalid={!!errors.repo_url}
-                aria-describedby="pr-repo-err"
+                {...fieldErrorProps(
+                  "pr-repo-err",
+                  errors.repo_url ||
+                    (!sent && liveGaps.includes("Repositorio con URL válida")
+                      ? "Falta una URL válida del repositorio. Sin esto no se puede enviar."
+                      : undefined),
+                )}
                 onChange={(event) => update("repo_url", event.target.value)}
               />
               <ErrorText id="pr-repo-err">
@@ -264,7 +269,7 @@ function ProyectoBody() {
                     : null)}
               </ErrorText>
             </div>
-            <div className="field">
+            <div className={`field${errors.demo_url ? " has-error" : ""}`}>
               <label htmlFor="pr-demo">Demo</label>
               <input
                 id="pr-demo"
@@ -273,11 +278,12 @@ function ProyectoBody() {
                 value={fields.demo_url}
                 placeholder="https://"
                 disabled={closed}
+                {...fieldErrorProps("pr-demo-err", errors.demo_url)}
                 onChange={(event) => update("demo_url", event.target.value)}
               />
-              <ErrorText>{errors.demo_url}</ErrorText>
+              <ErrorText id="pr-demo-err">{errors.demo_url}</ErrorText>
             </div>
-            <div className="field">
+            <div className={`field${errors.video_url ? " has-error" : ""}`}>
               <label htmlFor="pr-video">Video (YouTube, Loom o Drive)</label>
               <input
                 id="pr-video"
@@ -286,12 +292,13 @@ function ProyectoBody() {
                 value={fields.video_url}
                 placeholder="https://"
                 disabled={closed}
+                {...fieldErrorProps("pr-video-err", errors.video_url)}
                 onChange={(event) => update("video_url", event.target.value)}
               />
               <span className="hint">No se suben videos a la plataforma, solo el link.</span>
-              <ErrorText>{errors.video_url}</ErrorText>
+              <ErrorText id="pr-video-err">{errors.video_url}</ErrorText>
             </div>
-            <div className="field">
+            <div className={`field${errors.slides_url ? " has-error" : ""}`}>
               <label htmlFor="pr-slides">Diapositivas</label>
               <input
                 id="pr-slides"
@@ -300,9 +307,10 @@ function ProyectoBody() {
                 value={fields.slides_url}
                 placeholder="https://"
                 disabled={closed}
+                {...fieldErrorProps("pr-slides-err", errors.slides_url)}
                 onChange={(event) => update("slides_url", event.target.value)}
               />
-              <ErrorText>{errors.slides_url}</ErrorText>
+              <ErrorText id="pr-slides-err">{errors.slides_url}</ErrorText>
             </div>
             {closed ? null : (
               <div className="btn-row">

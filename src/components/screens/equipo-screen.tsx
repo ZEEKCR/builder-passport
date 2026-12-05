@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useDemo } from "@/components/demo-provider";
-import { Alert, Avatar, ErrorText, ExampleNav } from "@/components/ui";
+import { Alert, Avatar, ErrorText, ExampleNav, fieldErrorProps } from "@/components/ui";
 import { isSubmissionsClosed } from "@/lib/event";
 import { deliveryMessage, deliverySlots, leaveTeam, removeMember } from "@/lib/team";
 import { exampleTeam } from "@/mocks/fixtures";
@@ -133,6 +133,18 @@ function TeamView({
           <Link className="btn btn-secondary" href="/proyecto?ejemplo=enviado">
             Ver el proyecto enviado
           </Link>
+        ) : count >= 3 && count <= 6 ? (
+          <>
+            <Link
+              className="btn btn-primary"
+              href={example ? "/proyecto?ejemplo=borrador" : "/proyecto"}
+            >
+              Ir al proyecto
+            </Link>
+            <button className="btn btn-danger" type="button" onClick={onLeave}>
+              Salí del equipo
+            </button>
+          </>
         ) : (
           <>
             <Link className="btn btn-secondary" href="/buscar-equipo">
@@ -163,7 +175,8 @@ export function EquipoScreen() {
   const exampleKind =
     ejemplo === "incompleto" || ejemplo === "completo" || ejemplo === "cierre" ? ejemplo : null;
   const [override, setOverride] = useState<{ kind: string; team: Team | null } | null>(null);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [codeError, setCodeError] = useState<string | null>(null);
   const closedByDate = isSubmissionsClosed(new Date());
   const closed = exampleKind === "cierre" || (!exampleKind && closedByDate);
   const team = exampleKind
@@ -249,7 +262,6 @@ export function EquipoScreen() {
             uno (quedás como lead) o unirte con un código de 8 caracteres. Una persona solo puede
             estar en un equipo por evento.
           </p>
-          {formError ? <Alert tone="error" title={formError} /> : null}
           {demo.notice ? <Alert tone="ok" title={demo.notice} /> : null}
           <div className="split split-2">
             <form
@@ -264,7 +276,8 @@ export function EquipoScreen() {
                   name: String(data.get("name") ?? ""),
                   description: String(data.get("description") ?? ""),
                 });
-                setFormError(errors.form ?? errors.name ?? null);
+                setNameError(errors.form ?? errors.name ?? null);
+                setCodeError(null);
               }}
             >
               <h2>Creá un equipo</h2>
@@ -276,7 +289,9 @@ export function EquipoScreen() {
                   type="text"
                   required
                   placeholder="Nombre del equipo"
+                  {...fieldErrorProps("t-nombre-error", nameError ?? undefined)}
                 />
+                <ErrorText id="t-nombre-error">{nameError}</ErrorText>
               </div>
               <div className="field">
                 <label htmlFor="t-desc">Descripción</label>
@@ -294,7 +309,8 @@ export function EquipoScreen() {
                 event.preventDefault();
                 const data = new FormData(event.currentTarget);
                 const error = demo.joinWithCode(String(data.get("code") ?? ""));
-                setFormError(error);
+                setCodeError(error);
+                setNameError(null);
               }}
             >
               <h2>Unite con un código</h2>
@@ -308,6 +324,7 @@ export function EquipoScreen() {
                   required
                   placeholder="8 caracteres"
                   autoComplete="off"
+                  {...fieldErrorProps("t-code-error", codeError ?? undefined)}
                 />
               </div>
               <button className="btn btn-secondary" type="submit">
@@ -317,7 +334,7 @@ export function EquipoScreen() {
                 El código de ejemplo es XXXXXXXX. También podés entrar con un link como{" "}
                 <Link href="/equipo/unirse/XXXXXXXX">/equipo/unirse/XXXXXXXX</Link>.
               </p>
-              <ErrorText>{formError}</ErrorText>
+              <ErrorText id="t-code-error">{codeError}</ErrorText>
             </form>
           </div>
           <p style={{ marginTop: "1.5rem" }}>

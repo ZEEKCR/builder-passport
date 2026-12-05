@@ -192,6 +192,9 @@ export function ProyectoDetalleScreen({ id }: { id: string }) {
           </Link>{" "}
           · Enviado
         </p>
+        <p className="hint">
+          Datos de ejemplo. Sin datos de participantes reales; lo que se ve es un placeholder.
+        </p>
         <h1 className="page-title">{project.name || "Nombre del proyecto"}</h1>
         <div className="meta-row">
           <span>{teamName(project, demo.team)}</span>

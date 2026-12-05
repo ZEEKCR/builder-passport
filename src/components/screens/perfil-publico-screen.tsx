@@ -124,6 +124,9 @@ export function PublicProfileScreen({ username }: { username: string }) {
     <div className="page">
       <div className="wrap">
         <p className="kicker">Perfil público · /u/{view.username}</p>
+        <p className="hint">
+          Datos de ejemplo. Sin datos de participantes reales; lo que se ve es un placeholder.
+        </p>
         <div className="split split-main">
           <div>
             <div className="person-meta" style={{ marginBottom: "1rem" }}>

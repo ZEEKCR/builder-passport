@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import { countdownTo, eventStatus, isSubmissionsClosed, shouldShowLive } from "@/lib/event";
 import { getVisibleProjects } from "@/lib/gallery";
 import { isCurrentPath, navItems } from "@/lib/nav";
-import { deliverySlots, leaveTeam, shouldRevertProject } from "@/lib/team";
+import { deliveryMessage, deliverySlots, leaveTeam, shouldRevertProject } from "@/lib/team";
 import {
   projectGaps,
+  safeDecodeSegment,
+  safeNextPath,
   suggestUsername,
   validatePhoto,
   validateRegister,
@@ -129,6 +131,51 @@ describe("equipo y galería", () => {
   });
 });
 
+describe("ruta interna después del login", () => {
+  it("acepta rutas internas", () => {
+    expect(safeNextPath("/perfil")).toBe("/perfil");
+    expect(safeNextPath("/equipo/unirse/XXXXXXXX")).toBe("/equipo/unirse/XXXXXXXX");
+    expect(safeNextPath("/proyectos/ejemplo-1?ejemplo=despues-del-cierre")).toBe(
+      "/proyectos/ejemplo-1?ejemplo=despues-del-cierre",
+    );
+    expect(safeNextPath(null)).toBe("/");
+    expect(safeNextPath("")).toBe("/");
+  });
+
+  it("rechaza redirecciones abiertas y variantes codificadas", () => {
+    const blocked = [
+      "https://example.com",
+      "//example.com",
+      "/\\example.com",
+      "\\\\example.com",
+      "/%5Cexample.com",
+      "/%5c%5cexample.com",
+      "/%2F%2Fexample.com",
+      "/%2f%2fexample.com",
+      "/%252F%252Fexample.com",
+      "/%255Cexample.com",
+      "/\\/example.com",
+      "javascript:alert(1)",
+      " /\\example.com",
+      "/\texample.com",
+    ];
+    for (const value of blocked) {
+      expect(safeNextPath(value), value).toBe("/");
+    }
+  });
+
+  it("no decodifica un segmento roto", () => {
+    expect(safeDecodeSegment("%E0%A4%A")).toBeNull();
+    expect(safeDecodeSegment("usuario")).toBe("usuario");
+  });
+});
+
+describe("aviso de cupo", () => {
+  it("usa Falta en singular y Faltan en plural", () => {
+    expect(deliveryMessage(2)?.title).toBe("Falta 1 persona para poder entregar.");
+    expect(deliveryMessage(1)?.title).toBe("Faltan 2 personas para poder entregar.");
+  });
+});
 describe("navegación", () => {
   it("cambia según la sesión y el rol", () => {
     expect(navItems(null).map((item) => item.label)).toContain("Creá tu perfil");

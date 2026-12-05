@@ -176,7 +176,50 @@ export function optionalProjectUrls(input: ProjectFields): FieldErrors {
   return errors;
 }
 
+const INTERNAL_ORIGIN = "http://interno.local";
+
+function decodeRepeated(value: string): string | null {
+  let current = value;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    if (!current.includes("%")) return current;
+    try {
+      const next = decodeURIComponent(current);
+      if (next === current) return current;
+      current = next;
+    } catch {
+      return null;
+    }
+  }
+  return current;
+}
+
+/** Segmento de ruta. `null` si la codificación está rota. */
+export function safeDecodeSegment(value: string): string | null {
+  return decodeRepeated(value);
+}
+
+/**
+ * Solo rutas internas. Rechaza esquemas, `//`, `/\` y backslashes,
+ * también si vienen codificados (`%2F`, `%5C`, doble codificación).
+ */
 export function safeNextPath(value: string | null): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) return "/";
-  return value;
+  if (value == null) return "/";
+  const decoded = decodeRepeated(value.trim());
+  if (decoded == null || decoded.length === 0) return "/";
+  if (!decoded.startsWith("/") || decoded.startsWith("//")) return "/";
+  if (decoded.includes("\\") || decoded.includes("＼")) return "/";
+  if (decoded.includes("//")) return "/";
+  if (/[\u0000-\u001F\u007F]/.test(decoded)) return "/";
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(decoded)) return "/";
+
+  let url: URL;
+  try {
+    url = new URL(decoded, INTERNAL_ORIGIN);
+  } catch {
+    return "/";
+  }
+  if (url.origin !== INTERNAL_ORIGIN || url.username || url.password) return "/";
+  const path = `${url.pathname}${url.search}${url.hash}`;
+  if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return "/";
+  return path;
 }

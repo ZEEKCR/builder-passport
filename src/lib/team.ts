@@ -23,10 +23,11 @@ export function deliveryMessage(count: number): { tone: "info" | "ok"; title: st
   if (count <= 0) return null;
   if (count < MIN_TO_SUBMIT) {
     const missing = MIN_TO_SUBMIT - count;
+    const verb = missing === 1 ? "Falta" : "Faltan";
     const people = missing === 1 ? "1 persona" : `${missing} personas`;
     return {
       tone: "info",
-      title: `Falta ${people} para poder entregar.`,
+      title: `${verb} ${people} para poder entregar.`,
     };
   }
   if (count > MAX_MEMBERS) {

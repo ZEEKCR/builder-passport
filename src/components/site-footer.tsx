@@ -12,7 +12,8 @@ export function SiteFooter() {
       <div className="wrap">
         <p>
           Builder Passport · ZEEK. Los formularios guardan datos de ejemplo en este navegador, no en
-          un servidor.
+          un servidor. Sin datos de participantes reales; lo que se ve en listas y perfiles es un
+          placeholder.
         </p>
         {role ? (
           <form className="role-switch">

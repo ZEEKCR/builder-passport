@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useDemo } from "@/components/demo-provider";
-import { Alert, Avatar, ErrorText } from "@/components/ui";
+import { Alert, Avatar, ErrorText, fieldErrorProps } from "@/components/ui";
 import { validatePhoto } from "@/lib/validation";
 
 export function PerfilScreen() {
@@ -90,8 +90,9 @@ export function PerfilScreen() {
                   defaultValue={profile.name}
                   autoComplete="name"
                   required
+                  {...fieldErrorProps("p-nombre-error", errors.name)}
                 />
-                <ErrorText>{errors.name}</ErrorText>
+                <ErrorText id="p-nombre-error">{errors.name}</ErrorText>
               </div>
               <div className={`field${errors.username ? " has-error" : ""}`}>
                 <label htmlFor="p-user">Usuario</label>
@@ -102,9 +103,10 @@ export function PerfilScreen() {
                   defaultValue={profile.username}
                   autoComplete="username"
                   required
+                  {...fieldErrorProps("p-user-error", errors.username)}
                 />
                 <span className="hint">Único. Se usa en la URL pública.</span>
-                <ErrorText>{errors.username}</ErrorText>
+                <ErrorText id="p-user-error">{errors.username}</ErrorText>
               </div>
               <div className={`field${errors.bio ? " has-error" : ""}`}>
                 <label htmlFor="p-bio">Bio</label>
@@ -114,8 +116,9 @@ export function PerfilScreen() {
                   maxLength={280}
                   defaultValue={profile.bio}
                   placeholder="Máximo 280 caracteres."
+                  {...fieldErrorProps("p-bio-error", errors.bio)}
                 />
-                <ErrorText>{errors.bio}</ErrorText>
+                <ErrorText id="p-bio-error">{errors.bio}</ErrorText>
               </div>
               <div className="field">
                 <label htmlFor="p-ciudad">Ciudad</label>
@@ -156,8 +159,9 @@ export function PerfilScreen() {
                   type="url"
                   defaultValue={profile.github_url}
                   placeholder="https://"
+                  {...fieldErrorProps("p-gh-error", errors.github_url)}
                 />
-                <ErrorText>{errors.github_url}</ErrorText>
+                <ErrorText id="p-gh-error">{errors.github_url}</ErrorText>
               </div>
               <div className={`field${errors.linkedin_url ? " has-error" : ""}`}>
                 <label htmlFor="p-li">LinkedIn</label>
@@ -167,8 +171,9 @@ export function PerfilScreen() {
                   type="url"
                   defaultValue={profile.linkedin_url}
                   placeholder="https://"
+                  {...fieldErrorProps("p-li-error", errors.linkedin_url)}
                 />
-                <ErrorText>{errors.linkedin_url}</ErrorText>
+                <ErrorText id="p-li-error">{errors.linkedin_url}</ErrorText>
               </div>
               <div className={`field${errors.portfolio_url ? " has-error" : ""}`}>
                 <label htmlFor="p-port">Portafolio</label>
@@ -178,8 +183,9 @@ export function PerfilScreen() {
                   type="url"
                   defaultValue={profile.portfolio_url}
                   placeholder="https://"
+                  {...fieldErrorProps("p-port-error", errors.portfolio_url)}
                 />
-                <ErrorText>{errors.portfolio_url}</ErrorText>
+                <ErrorText id="p-port-error">{errors.portfolio_url}</ErrorText>
               </div>
             </div>
             <div>
@@ -196,6 +202,7 @@ export function PerfilScreen() {
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     aria-labelledby="p-foto-label"
+                    {...fieldErrorProps("p-foto-error", photoError ?? undefined)}
                     onChange={(event) => {
                       const file = event.target.files?.[0];
                       if (!file) return;
@@ -216,7 +223,7 @@ export function PerfilScreen() {
                     JPG, PNG o WebP, máximo 2 MB. La vista previa se queda en esta visita: todavía
                     no se sube.
                   </span>
-                  <ErrorText>{photoError}</ErrorText>
+                  <ErrorText id="p-foto-error">{photoError}</ErrorText>
                 </div>
               </div>
               <div className="check">
