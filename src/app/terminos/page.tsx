@@ -115,7 +115,8 @@ export default function TermsPage() {
         <p>
           ZEEK puede suspender o cerrar una cuenta si se incumplen estos
           términos o si hace falta para proteger la plataforma o a las demás
-          personas. Si pasa, te lo avisamos al correo de tu cuenta.
+          personas. Si pasa, te avisamos por correo o por otro medio de
+          contacto.
         </p>
       </section>
 
