@@ -123,7 +123,9 @@ export default function PrivacyPage() {
       </p>
 
       <p className="hint" style={{ marginTop: "2rem" }}>
-        <Link href="/">Volver a Builder Passport</Link>
+        <Link href="/" className="legal-back">
+          Volver a Builder Passport
+        </Link>
       </p>
     </div>
   );

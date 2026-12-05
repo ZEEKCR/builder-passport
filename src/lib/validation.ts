@@ -219,7 +219,20 @@ export function safeNextPath(value: string | null): string {
     return "/";
   }
   if (url.origin !== INTERNAL_ORIGIN || url.username || url.password) return "/";
+  if (isAuthEntry(url.pathname)) return "/";
   const path = `${url.pathname}${url.search}${url.hash}`;
   if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return "/";
   return path;
+}
+
+/** Evita volver a login o registro y armar un bucle. */
+function isAuthEntry(pathname: string): boolean {
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+  const lower = normalized.toLowerCase();
+  return (
+    lower === "/login" ||
+    lower === "/registro" ||
+    lower.startsWith("/login/") ||
+    lower.startsWith("/registro/")
+  );
 }

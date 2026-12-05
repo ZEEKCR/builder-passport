@@ -142,6 +142,29 @@ describe("ruta interna después del login", () => {
     expect(safeNextPath("")).toBe("/");
   });
 
+  it("no vuelve a login ni a registro", () => {
+    const blocked = [
+      "/login",
+      "/registro",
+      "/login/",
+      "/registro/",
+      "/login/extra",
+      "/registro/paso",
+      "/LOGIN",
+      "/Registro",
+      "/login?next=/perfil",
+      "/registro?x=1",
+      "/login#sesion",
+      "/registro#top",
+      "/login?next=/perfil#listo",
+      "/%6Cogin",
+      "/%72egistro",
+    ];
+    for (const value of blocked) {
+      expect(safeNextPath(value), value).toBe("/");
+    }
+  });
+
   it("rechaza redirecciones abiertas y variantes codificadas", () => {
     const blocked = [
       "https://example.com",

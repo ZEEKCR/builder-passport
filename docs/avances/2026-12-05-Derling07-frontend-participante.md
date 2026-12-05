@@ -1,4 +1,4 @@
-# Correcciones del retest de QA
+# Ajustes bajos del retest de QA
 
 - **Fecha:** 2026-12-05
 - **Autor:** Derling Torres (`Derling07`)
@@ -6,15 +6,14 @@
 
 ## Qué se hizo
 
-- `/proyecto` hidrata igual: el demo y la fecha se leen después de montar.
-- Confirmación antes de salir, sacar o regenerar el código, y aviso de éxito.
-- El perfil no se desborda en 320 px. El hero a 390 usa -1.44 px de tracking.
-- `/login?next=` guarda la ruta. Términos y privacidad están enlazados; la casilla no es obligatoria.
+- El selector de foto del perfil no se sale del ancho a 320 px.
+- «Volver a Builder Passport» en términos y privacidad mide al menos 44 px.
+- `safeNextPath` rechaza `/login` y `/registro`, con subrutas, query o hash.
 
 ## Pendiente
 
-- La cuenta se puede crear sin marcar el consentimiento de patrocinadores: el plan no lo exige.
+- El 404 de un perfil inexistente sigue en HTTP 200 por Cache Components.
 
 ## Qué necesitan saber los demás
 
-- Diego: el único cambio en `guards.ts` es el `?next` al ir a login.
+- Diego: el `next` del login ya no puede apuntar a login ni a registro.

@@ -1331,6 +1331,9 @@ img.avatar.avatar-lg {
 /* Selector de archivos con la misma línea visual de los botones. */
 input[type="file"] {
   font-size: 0.875rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 input[type="file"]::file-selector-button {
   font: inherit;

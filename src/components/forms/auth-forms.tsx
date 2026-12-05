@@ -65,8 +65,16 @@ export function LoginForm({
           autoComplete="username"
           spellCheck={false}
           aria-invalid={state.status === "error" || undefined}
+          aria-describedby={
+            state.status === "error"
+              ? "log-correo-ayuda login-error"
+              : "log-correo-ayuda"
+          }
           required
         />
+        <span id="log-correo-ayuda" className="hint">
+          El correo con el que te registraste.
+        </span>
       </div>
       <div className="field">
         <label htmlFor="log-pass">Contraseña</label>
@@ -77,7 +85,16 @@ export function LoginForm({
           autoComplete="current-password"
           required
           minLength={8}
+          aria-invalid={state.status === "error" || undefined}
+          aria-describedby={
+            state.status === "error"
+              ? "log-pass-ayuda login-error"
+              : "log-pass-ayuda"
+          }
         />
+        <span id="log-pass-ayuda" className="hint">
+          Mínimo 8 caracteres.
+        </span>
       </div>
       <div className="btn-row">
         <button className="btn btn-primary" type="submit" disabled={pending}>
