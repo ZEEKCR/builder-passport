@@ -1,7 +1,11 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { createTeam } from "@/lib/teams/service";
-import { eventIsOpen, isPastClose } from "@/lib/events/service";
+import {
+  eventIsOpen,
+  getCurrentEvent,
+  isPastClose,
+} from "@/lib/events/service";
 import { parseCloseAt } from "../../scripts/close-date";
 import {
   createEvent,
@@ -59,6 +63,16 @@ describe("cierre del evento sin fecha", () => {
 
     expect(team.name).toBe("Equipo sin fecha");
   });
+
+  it("elige el evento con fecha de cierre antes que uno sin fecha", async () => {
+    await createEvent({ closeAt: null });
+    const withDate = await createEvent({
+      closeAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    });
+
+    const current = await getCurrentEvent();
+    expect(current?.id).toBe(withDate.id);
+  });
 });
 
 describe("parseCloseAt", () => {
@@ -78,6 +92,13 @@ describe("parseCloseAt", () => {
     expect(parseCloseAt("2026-12-20T12:00:00-06:00")?.toISOString()).toBe(
       "2026-12-20T18:00:00.000Z",
     );
+    expect(parseCloseAt("2026-12-20T18:00:00Z")?.toISOString()).toBe(
+      "2026-12-20T18:00:00.000Z",
+    );
+  });
+
+  it("rechaza una fecha ISO sin zona horaria", () => {
+    expect(() => parseCloseAt("2026-12-20T23:59:59")).toThrow(/inválida/);
   });
 
   it("rechaza fechas inválidas", () => {

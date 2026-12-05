@@ -55,20 +55,22 @@ async function main() {
     .where(eq(schema.events.slug, eventSeedSlug))
     .limit(1);
 
-  if (existing[0]) {
+  try {
+    if (!existing[0]) {
+      throw new Error(
+        `No existe el evento "${eventSeedSlug}". Corré primero el seed (pnpm db:seed).`,
+      );
+    }
+
     await database
       .update(schema.events)
       .set({ submissionsCloseAt: closeAt })
       .where(eq(schema.events.id, existing[0].id));
     console.log(`Cierre de "${existing[0].name}": ${describeCloseAt(closeAt)}`);
-  } else {
-    console.log(
-      `No existe el evento "${eventSeedSlug}". Corré primero el seed (pnpm db:seed).`,
-    );
+  } finally {
+    if (client) await client.close();
+    if (pool) await pool.end();
   }
-
-  if (client) await client.close();
-  if (pool) await pool.end();
 }
 
 main().catch((error) => {
