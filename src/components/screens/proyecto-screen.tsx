@@ -53,12 +53,16 @@ function ProyectoBody() {
       : (demo.project ?? emptyProject(demo.team?.id ?? "equipo-propio"));
 
   const [draft, setDraft] = useState<ProjectFields | null>(null);
-  const [exampleStatus, setExampleStatus] = useState<Project["status"] | null>(null);
+  const [exampleStatus, setExampleStatus] = useState<Project["status"] | null>(
+    null,
+  );
   const [exampleSentAt, setExampleSentAt] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [localNotice, setLocalNotice] = useState<string | null>(null);
   const fields = draft ?? fieldsFrom(source);
-  const status = example ? (exampleStatus ?? source.status) : (demo.project?.status ?? "draft");
+  const status = example
+    ? (exampleStatus ?? source.status)
+    : (demo.project?.status ?? "draft");
   const submittedAt = example
     ? (exampleSentAt ?? source.submitted_at)
     : (demo.project?.submitted_at ?? null);
@@ -70,26 +74,14 @@ function ProyectoBody() {
       </div>
     );
   }
-  if (!demo.profile) {
-    return (
-      <div className="page">
-        <div className="page-narrow">
-          <h1 className="page-title">Mi proyecto</h1>
-          <p className="lead">Iniciá sesión para ver el proyecto de tu equipo.</p>
-          <Link className="btn btn-primary" href="/login?next=/proyecto">
-            Iniciá sesión
-          </Link>
-        </div>
-      </div>
-    );
-  }
-  if (demo.profile.role !== "participant") {
+  if (demo.profile && demo.profile.role !== "participant") {
     return (
       <div className="page">
         <div className="wrap">
           <h1 className="page-title">Mi proyecto</h1>
           <Alert tone="info" title="Jueces y admins no entregan proyectos.">
-            Podés ver los enviados en la galería. El rol de ejemplo se cambia al pie de la página.
+            Podés ver los enviados en la galería. El rol de ejemplo se cambia al
+            pie de la página.
           </Alert>
           <Link className="btn btn-secondary" href="/proyectos">
             Ver proyectos
@@ -104,7 +96,8 @@ function ProyectoBody() {
         <div className="wrap">
           <h1 className="page-title">Mi proyecto</h1>
           <p className="lead">
-            Para entregar un proyecto tenés que estar en un equipo. Creá uno o unite con un código.
+            Para entregar un proyecto tenés que estar en un equipo. Creá uno o
+            unite con un código.
           </p>
           <div className="btn-row">
             <Link className="btn btn-primary" href="/equipo">
@@ -120,7 +113,9 @@ function ProyectoBody() {
   }
 
   const closed = closedByDate && !example;
-  const teamName = example ? "Nombre del equipo" : (demo.team?.name ?? "Nombre del equipo");
+  const teamName = example
+    ? "Nombre del equipo"
+    : (demo.team?.name ?? "Nombre del equipo");
   const memberCount = example
     ? exampleTeam("completo").members.length
     : (demo.team?.members.length ?? 0);
@@ -146,7 +141,9 @@ function ProyectoBody() {
     if (closed) return;
     if (example) {
       if (liveGaps.length > 0) {
-        setLocalNotice("Todavía no se puede enviar. Revisá la lista de lo que falta.");
+        setLocalNotice(
+          "Todavía no se puede enviar. Revisá la lista de lo que falta.",
+        );
         return;
       }
       setExampleStatus("submitted");
@@ -171,16 +168,24 @@ function ProyectoBody() {
             <span className="badge badge-draft">Borrador</span>
           )}
         </p>
-        <h1 className="page-title">{fields.name.trim() || "Nombre del proyecto"}</h1>
+        <h1 className="page-title">
+          {fields.name.trim() || "Nombre del proyecto"}
+        </h1>
         <p className="lead">
-          Equipo <Link href={example ? "/equipo?ejemplo=completo" : "/equipo"}>{teamName}</Link>.{" "}
+          Equipo{" "}
+          <Link href={example ? "/equipo?ejemplo=completo" : "/equipo"}>
+            {teamName}
+          </Link>
+          .{" "}
           {sent
             ? `La fecha del último envío ${submittedAt ? `es ${formatCostaRica(submittedAt)}` : "se muestra aquí cuando exista"}. Se puede seguir editando y reenviando hasta el cierre.`
             : "Cualquier integrante puede editar. Para enviar hacen falta nombre, problema, solución, una URL válida del repositorio y un equipo de 3 a 6 personas."}
         </p>
         <Countdown />
         {example ? (
-          <p className="hint">Vista de ejemplo. No cambia el proyecto que tengas guardado.</p>
+          <p className="hint">
+            Vista de ejemplo. No cambia el proyecto que tengas guardado.
+          </p>
         ) : null}
         {closed ? (
           <Alert tone="info" title="Las entregas ya cerraron.">
@@ -189,18 +194,21 @@ function ProyectoBody() {
         ) : null}
         {sent && !closed ? (
           <Alert tone="ok" title="El proyecto está enviado.">
-            Hasta las 23:59 del 11 de diciembre, hora de Costa Rica, se puede actualizar la entrega.
-            Después del cierre ya no se edita.
+            Hasta las 23:59 del 11 de diciembre, hora de Costa Rica, se puede
+            actualizar la entrega. Después del cierre ya no se edita.
           </Alert>
         ) : null}
         {localNotice ? <Alert tone="info" title={localNotice} /> : null}
-        {demo.notice && !example ? <Alert tone="ok" title={demo.notice} /> : null}
+        {demo.notice && !example ? (
+          <Alert tone="ok" title={demo.notice} />
+        ) : null}
         {errors.form ? <Alert tone="error" title={errors.form} /> : null}
         <div className={sent ? "" : "split split-main"}>
           <form method="post" action="#" onSubmit={onSave}>
             <div className="field">
               <label htmlFor="pr-nombre">
-                Nombre del proyecto {sent ? null : <span className="req">*</span>}
+                Nombre del proyecto{" "}
+                {sent ? null : <span className="req">*</span>}
               </label>
               <input
                 id="pr-nombre"
@@ -241,10 +249,11 @@ function ProyectoBody() {
               />
             </div>
             <div
-              className={`field${errors.repo_url || (!sent && !fields.repo_url) ? " has-error" : ""}`}
+              className={`field${errors.repo_url || (!sent && !fields.repo_url) ? "has-error" : ""}`}
             >
               <label htmlFor="pr-repo">
-                URL del repositorio {sent ? null : <span className="req">*</span>}
+                URL del repositorio{" "}
+                {sent ? null : <span className="req">*</span>}
               </label>
               <input
                 id="pr-repo"
@@ -269,7 +278,7 @@ function ProyectoBody() {
                     : null)}
               </ErrorText>
             </div>
-            <div className={`field${errors.demo_url ? " has-error" : ""}`}>
+            <div className={`field${errors.demo_url ? "has-error" : ""}`}>
               <label htmlFor="pr-demo">Demo</label>
               <input
                 id="pr-demo"
@@ -283,7 +292,7 @@ function ProyectoBody() {
               />
               <ErrorText id="pr-demo-err">{errors.demo_url}</ErrorText>
             </div>
-            <div className={`field${errors.video_url ? " has-error" : ""}`}>
+            <div className={`field${errors.video_url ? "has-error" : ""}`}>
               <label htmlFor="pr-video">Video (YouTube, Loom o Drive)</label>
               <input
                 id="pr-video"
@@ -295,10 +304,12 @@ function ProyectoBody() {
                 {...fieldErrorProps("pr-video-err", errors.video_url)}
                 onChange={(event) => update("video_url", event.target.value)}
               />
-              <span className="hint">No se suben videos a la plataforma, solo el link.</span>
+              <span className="hint">
+                No se suben videos a la plataforma, solo el link.
+              </span>
               <ErrorText id="pr-video-err">{errors.video_url}</ErrorText>
             </div>
-            <div className={`field${errors.slides_url ? " has-error" : ""}`}>
+            <div className={`field${errors.slides_url ? "has-error" : ""}`}>
               <label htmlFor="pr-slides">Diapositivas</label>
               <input
                 id="pr-slides"
@@ -315,7 +326,11 @@ function ProyectoBody() {
             {closed ? null : (
               <div className="btn-row">
                 {sent ? (
-                  <button className="btn btn-primary" type="button" onClick={onSubmit}>
+                  <button
+                    className="btn btn-primary"
+                    type="button"
+                    onClick={onSubmit}
+                  >
                     Guardar y reenviar
                   </button>
                 ) : (
@@ -342,8 +357,9 @@ function ProyectoBody() {
             )}
             {sent || closed ? null : (
               <p className="hint">
-                El botón Enviar se activa cuando el equipo tiene de 3 a 6 personas y están el
-                nombre, el problema, la solución y el repositorio.
+                El botón Enviar se activa cuando el equipo tiene de 3 a 6
+                personas y están el nombre, el problema, la solución y el
+                repositorio.
               </p>
             )}
           </form>
@@ -356,7 +372,10 @@ function ProyectoBody() {
                     const ok = !missing.has(item);
                     return (
                       <li key={item}>
-                        <span className={`mark ${ok ? "mark-yes" : "mark-no"}`} aria-hidden="true">
+                        <span
+                          className={`mark ${ok ? "mark-yes" : "mark-no"}`}
+                          aria-hidden="true"
+                        >
                           {ok ? "ok" : "—"}
                         </span>
                         {item}
@@ -365,13 +384,15 @@ function ProyectoBody() {
                   })}
                 </ul>
                 {liveGaps.length > 0 ? (
-                  <p className="hint">Para enviar todavía falta: {liveGaps.join(", ")}.</p>
+                  <p className="hint">
+                    Para enviar todavía falta: {liveGaps.join(", ")}.
+                  </p>
                 ) : (
                   <p className="hint">Ya podés enviar el proyecto.</p>
                 )}
                 <p className="hint">
-                  Demo, video y diapositivas son opcionales, pero entran en el criterio de
-                  Presentación (pitch, demo, video y slides).
+                  Demo, video y diapositivas son opcionales, pero entran en el
+                  criterio de Presentación (pitch, demo, video y slides).
                 </p>
               </div>
             </aside>

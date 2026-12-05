@@ -1,21 +1,29 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { mockEvent } from "@/mocks/event";
 import { countdownTo, type Countdown } from "@/lib/event";
 
-const empty: Countdown = { days: 0, hours: 0, minutes: 0, seconds: 0, ended: false };
+const empty: Countdown = {
+  days: 0,
+  hours: 0,
+  minutes: 0,
+  seconds: 0,
+  ended: false,
+};
 
-export function Countdown() {
+export function Countdown({ closeAt }: { closeAt?: string }) {
   const [value, setValue] = useState<Countdown | null>(null);
 
   useEffect(() => {
-    const closeAt = new Date(mockEvent.submissionsCloseAt);
-    const tick = () => setValue(countdownTo(closeAt, new Date()));
+    if (!closeAt) return;
+    const end = new Date(closeAt);
+    const tick = () => setValue(countdownTo(end, new Date()));
     tick();
     const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [closeAt]);
+
+  if (!closeAt) return null;
 
   const shown = value ?? empty;
 
@@ -42,7 +50,7 @@ export function Countdown() {
       <p className="kicker">
         {shown.ended
           ? "Las entregas ya cerraron."
-          : "Cierre de entregas: 11 de diciembre de 2026, 23:59, hora de Costa Rica."}
+          : "Cuenta regresiva hasta el cierre de entregas."}
       </p>
     </>
   );

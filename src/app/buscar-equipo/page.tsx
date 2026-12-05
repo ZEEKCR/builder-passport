@@ -1,8 +1,27 @@
-import type { Metadata } from "next";
-import { BuscarEquipoScreen } from "@/components/screens/buscar-screen";
+import { PeopleFilter } from "@/app/buscar-equipo/people-filter";
+import { requireRole } from "@/lib/auth/guards";
+import { getCurrentEvent } from "@/lib/events/service";
+import { listLookingForTeam } from "@/lib/teams/service";
 
-export const metadata: Metadata = { title: "Buscar equipo" };
+export const metadata = { title: "Buscar equipo" };
+export const instant = false;
 
-export default function Page() {
-  return <BuscarEquipoScreen />;
+export default async function Page() {
+  await requireRole("participant", "admin");
+  const event = await getCurrentEvent();
+  const people = event ? await listLookingForTeam(event.id) : [];
+
+  return (
+    <div className="page">
+      <div className="wrap">
+        <p className="kicker">{event?.name ?? "Builder Challenge"}</p>
+        <h1 className="page-title">Personas que buscan equipo</h1>
+        <p className="lead">
+          Acá se listan quienes activaron «busco equipo» en su perfil y todavía
+          no están en un equipo. Los perfiles no muestran correo.
+        </p>
+        <PeopleFilter people={people} />
+      </div>
+    </div>
+  );
 }

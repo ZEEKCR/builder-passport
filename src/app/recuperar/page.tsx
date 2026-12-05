@@ -1,8 +1,19 @@
-import type { Metadata } from "next";
-import { RecuperarScreen } from "@/components/screens/auth-screens";
+import { RecoverForm } from "@/components/forms/auth-forms";
 
-export const metadata: Metadata = { title: "Recuperar contraseña" };
+export const metadata = { title: "Recuperar contraseña" };
+export const instant = false;
 
 export default function Page() {
-  return <RecuperarScreen />;
+  return (
+    <div className="page">
+      <div className="page-narrow">
+        <h1 className="page-title">Recuperá tu contraseña</h1>
+        <p className="lead">
+          Te vamos a mandar un link al correo. Si el dominio todavía no está
+          conectado, el envío puede no llegar y un admin puede copiar el link.
+        </p>
+        <RecoverForm />
+      </div>
+    </div>
+  );
 }

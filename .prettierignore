@@ -1,7 +1,18 @@
 node_modules
 .next
-design
-pnpm-lock.yaml
-playwright-report
-test-results
+out
+build
 coverage
+.data
+pnpm-lock.yaml
+drizzle/meta
+next-env.d.ts
+.vercel
+
+# Documentos del equipo: no se reformatean para no ensuciar el diff.
+AGENTS.md
+docs/PLAN.md
+docs/avances/README.md
+
+# Prototipo de diseño estático (se conserva tal cual).
+design/

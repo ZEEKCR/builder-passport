@@ -1,0 +1,1 @@
+ALTER TABLE "events" ALTER COLUMN "submissions_close_at" DROP NOT NULL;

@@ -2,36 +2,77 @@
   "name": "builder-passport",
   "version": "0.1.0",
   "private": true,
-  "packageManager": "pnpm@10.33.4",
+  "description": "Plataforma de registro, equipos y proyectos para el Builder Challenge de ZEEK",
+  "engines": {
+    "node": ">=22 <25"
+  },
   "scripts": {
     "dev": "next dev",
+    "predev": "pnpm db:migrate:local",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"e2e/**/*.ts\" \"*.{ts,mjs,json,md}\""
+    "test:watch": "vitest",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:migrate:local": "tsx scripts/migrate-local.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:seed:remote": "tsx scripts/seed.ts --remote",
+    "event:close-date": "tsx scripts/set-close-date.ts",
+    "event:close-date:remote": "tsx scripts/set-close-date.ts --remote",
+    "db:studio": "drizzle-kit studio",
+    "seed:admin": "tsx scripts/seed-admin.ts",
+    "seed:admin:remote": "tsx scripts/seed-admin.ts --remote",
+    "prepare": "husky"
   },
-  "pnpm": {
-    "onlyBuiltDependencies": ["esbuild"]
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{md,json,yml,yaml,css,mjs}": [
+      "prettier --write"
+    ]
   },
   "dependencies": {
-    "next": "^16.0.7",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "@sentry/nextjs": "^11.23.0",
+    "@vercel/blob": "^2.9.0",
+    "better-auth": "^1.7.29",
+    "drizzle-orm": "^0.45.4",
+    "next": "16.5.0",
+    "pg": "^8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "resend": "^6.41.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@playwright/test": "^1.57.0",
-    "@tailwindcss/postcss": "^4.1.17",
-    "@types/node": "^22.19.1",
-    "@types/react": "^19.2.7",
-    "@types/react-dom": "^19.2.3",
-    "eslint": "^9.39.1",
-    "eslint-config-next": "^16.0.7",
-    "prettier": "^3.7.4",
-    "tailwindcss": "^4.1.17",
-    "typescript": "^5.9.3",
-    "vitest": "^3.2.4"
-  }
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@electric-sql/pglite": "^0.6.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "dotenv": "^18.0.10",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vite-tsconfig-paths": "^6.1.1",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@11.17.0"
 }

@@ -1,13 +1,23 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
+
 import { ProyectoScreen } from "@/components/screens/proyecto-screen";
+import { DemoProvider } from "@/components/demo-provider";
+import { requireRole } from "@/lib/auth/guards";
 
-export const metadata: Metadata = { title: "Mi proyecto" };
+export const metadata = { title: "Mi proyecto" };
+export const instant = false;
 
-export default function Page() {
+export default async function Page() {
+  await requireRole("participant");
   return (
-    <Suspense fallback={<p className="page wrap">Cargando…</p>}>
-      <ProyectoScreen />
-    </Suspense>
+    <DemoProvider>
+      <p className="wrap hint" style={{ paddingTop: "1.5rem" }}>
+        Datos de ejemplo. El proyecto todavía no se guarda en el servidor: la
+        lógica de borrador y envío es de José Julián.
+      </p>
+      <Suspense fallback={<p className="wrap">Cargando…</p>}>
+        <ProyectoScreen />
+      </Suspense>
+    </DemoProvider>
   );
 }

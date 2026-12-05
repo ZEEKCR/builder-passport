@@ -1,5 +1,48 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/geist-latin-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/geist-latin-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/geist-latin-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/geist-latin-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-latin-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-latin-500.woff2") format("woff2");
+}
+
 /* Tokens del plan y del prototipo. Modo oscuro con [data-theme="dark"]. */
 
 @theme inline {
@@ -8,7 +51,8 @@
   --color-violet: var(--violet);
   --color-green: var(--green);
   --color-muted: var(--muted);
-  --font-sans: var(--font-geist), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-sans:
+    var(--font-geist), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-plex), ui-monospace, Menlo, Consolas, monospace;
 }
 
@@ -24,9 +68,13 @@
   --error: #9b1c1c;
   --error-bg: #f8eaea;
   --radius: 2px;
-  --font-sans: var(--font-geist), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: var(--font-plex), "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  --font-sans:
+    var(--font-geist), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono:
+    var(--font-plex), "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
   --font-brand: var(--font-sans);
+  --font-geist: "Geist", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-plex: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -74,6 +122,11 @@ html {
 }
 html[data-theme="dark"] {
   color-scheme: dark;
+}
+
+main#contenido {
+  flex: 1;
+  outline: none;
 }
 
 body {

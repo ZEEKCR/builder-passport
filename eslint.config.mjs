@@ -2,17 +2,19 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
-export default defineConfig([
+const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  // Override default ignores of eslint-config-next.
   globalIgnores([
+    // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
     "build/**",
-    "coverage/**",
-    "playwright-report/**",
-    "test-results/**",
-    "design/**",
     "next-env.d.ts",
+    // Prototipo de diseño estático (referencia, no código de la app).
+    "design/**",
   ]),
 ]);
+
+export default eslintConfig;
