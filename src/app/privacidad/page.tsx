@@ -118,6 +118,10 @@ export default function PrivacyPage() {
         </p>
       </section>
 
+      <p>
+        También podés leer los <Link href="/terminos">Términos de uso</Link>.
+      </p>
+
       <p className="hint" style={{ marginTop: "2rem" }}>
         <Link href="/">Volver a Builder Passport</Link>
       </p>
