@@ -27,7 +27,8 @@ export async function createTestDb(): Promise<TestDb> {
     reset: async () => {
       await database.execute(
         sql`truncate table
-          verifications, sessions, accounts, consents, team_members, teams,
+          invitations, verifications, sessions, accounts, consents,
+          team_members, teams,
           profiles, events, users
           restart identity cascade`,
       );
