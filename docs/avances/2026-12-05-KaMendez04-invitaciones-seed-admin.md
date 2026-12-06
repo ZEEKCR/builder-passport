@@ -8,7 +8,7 @@
 
 - Tabla `invitations` con los campos del plan: rol `judge` o `admin`, token único y `expires_at` que vence a los 7 días (la base lo pone si no se manda).
 - `src/lib/invitations/token.ts`: generar token, calcular vencimiento y saber si venció.
-- `seed:admin` crea o promueve la cuenta de `SEED_ADMIN_EMAIL`, valida el correo y avisa si la cuenta promovida está en un equipo. Lógica en `scripts/admin.ts`, probada con PGlite.
+- `seed:admin` crea o promueve la cuenta de `SEED_ADMIN_EMAIL`, valida el correo y no promueve una cuenta que está en un equipo (sale con error pidiendo sacarla). Lógica en `scripts/admin.ts`, probada con PGlite.
 
 ## Archivos y rutas principales
 
@@ -22,4 +22,4 @@
 ## Qué necesitan saber los demás
 
 - #32 debe crear invitaciones con `generateInvitationToken()` e `invitationExpiresAt()`.
-- Producción: aplicar `0004` con `pnpm db:migrate` antes de desplegar.
+- Producción: Diego aplica la migración `0004` en Neon al unir el PR.

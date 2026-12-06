@@ -13,19 +13,29 @@ import * as schema from "../src/lib/db/schema";
  * - Si no existe una cuenta con ese correo, la crea con rol `admin`, su perfil
  *   y una contraseña aleatoria.
  * - Si ya existe, solo le asigna el rol `admin`.
+ * - Si ya existe y está en un equipo, no la cambia y falla: los admins no
+ *   pueden estar en equipos, así que primero hay que sacarla.
  */
 type AnyDatabase =
   NodePgDatabase<typeof schema> | PgliteDatabase<typeof schema>;
 
 export type SeedAdminResult =
   | { status: "created"; email: string; username: string; password: string }
-  | {
-      status: "promoted";
-      email: string;
-      previousRole: schema.UserRole;
-      inTeam: boolean;
-    }
+  | { status: "promoted"; email: string; previousRole: schema.UserRole }
   | { status: "already_admin"; email: string };
+
+/** La cuenta está en un equipo: no se puede subir a admin hasta sacarla. */
+export class AdminInTeamError extends Error {
+  constructor(
+    public email: string,
+    public teamName: string,
+  ) {
+    super(
+      `${email} está en el equipo "${teamName}". Los admins no pueden estar en equipos: sacala del equipo y volvé a correr el script.`,
+    );
+    this.name = "AdminInTeamError";
+  }
+}
 
 const PASSWORD_ALPHABET =
   "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
@@ -77,25 +87,21 @@ export async function seedAdmin(
   if (existing) {
     if (existing.role === "admin") return { status: "already_admin", email };
 
+    // Los admins no pueden estar en equipos: se revisa antes de cambiar nada.
+    const [membership] = await database
+      .select({ teamName: schema.teams.name })
+      .from(schema.teamMembers)
+      .innerJoin(schema.teams, eq(schema.teams.id, schema.teamMembers.teamId))
+      .where(eq(schema.teamMembers.userId, existing.id))
+      .limit(1);
+    if (membership) throw new AdminInTeamError(email, membership.teamName);
+
     await database
       .update(schema.users)
       .set({ role: "admin", updatedAt: new Date() })
       .where(eq(schema.users.id, existing.id));
 
-    // Los admins no pueden estar en equipos: se avisa para que lo saquen.
-    const [membership] = await database
-      .select({ teamId: schema.teamMembers.teamId })
-      .from(schema.teamMembers)
-      .innerJoin(schema.teams, eq(schema.teams.id, schema.teamMembers.teamId))
-      .where(eq(schema.teamMembers.userId, existing.id))
-      .limit(1);
-
-    return {
-      status: "promoted",
-      email,
-      previousRole: existing.role,
-      inTeam: Boolean(membership),
-    };
+    return { status: "promoted", email, previousRole: existing.role };
   }
 
   const password = generatePassword();

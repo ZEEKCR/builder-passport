@@ -160,8 +160,9 @@ script; los demás admins y los jueces se invitan desde el panel (tabla
      y una contraseña aleatoria que se imprime **una sola vez**. Guardala y
      cambiala después de entrar.
    - **Ya existe (por ejemplo, se registró como participante):** solo le cambia
-     el rol a `admin` y no toca la contraseña. Si estaba en un equipo, avisa,
-     porque los admins no pueden estar en equipos.
+     el rol a `admin` y no toca la contraseña.
+   - **Ya existe y está en un equipo:** no cambia nada y sale con error, porque
+     los admins no pueden estar en equipos. Sacala del equipo y volvé a correrlo.
    - **Ya era admin:** no cambia nada. Se puede correr varias veces.
 4. Entrá en `/login` y después en `/admin`.
 

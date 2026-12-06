@@ -3,7 +3,11 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { accounts, profiles, teamMembers, teams, users } from "@/lib/db/schema";
-import { parseAdminEmail, seedAdmin } from "../../scripts/admin";
+import {
+  AdminInTeamError,
+  parseAdminEmail,
+  seedAdmin,
+} from "../../scripts/admin";
 import {
   createEvent,
   createTestDb,
@@ -85,7 +89,6 @@ describe("seedAdmin", () => {
       status: "promoted",
       email: "persona@example.com",
       previousRole: "participant",
-      inTeam: false,
     });
     const rows = await test.db
       .select()
@@ -96,7 +99,34 @@ describe("seedAdmin", () => {
     expect(await test.db.select().from(accounts)).toHaveLength(0);
   });
 
-  it("avisa si la cuenta promovida está en un equipo", async () => {
+  it("no sube a admin una cuenta que está en un equipo y pide sacarla", async () => {
+    const event = await createEvent();
+    const participant = await createUser({ email: "lead@example.com" });
+    const [team] = await test.db
+      .insert(teams)
+      .values({
+        eventId: event.id,
+        name: "Las Builders",
+        inviteCode: "ABCDEFGH",
+        createdBy: participant.id,
+      })
+      .returning();
+    await test.db
+      .insert(teamMembers)
+      .values({ teamId: team.id, userId: participant.id, role: "lead" });
+
+    const attempt = seedAdmin(test.db, "lead@example.com");
+
+    await expect(attempt).rejects.toBeInstanceOf(AdminInTeamError);
+    await expect(attempt).rejects.toThrow(/Las Builders.*sacala del equipo/);
+    const [row] = await test.db
+      .select()
+      .from(users)
+      .where(eq(users.id, participant.id));
+    expect(row.role).toBe("participant");
+  });
+
+  it("después de sacarla del equipo, sí la sube a admin", async () => {
     const event = await createEvent();
     const participant = await createUser({ email: "lead@example.com" });
     const [team] = await test.db
@@ -111,10 +141,15 @@ describe("seedAdmin", () => {
     await test.db
       .insert(teamMembers)
       .values({ teamId: team.id, userId: participant.id, role: "lead" });
+    await expect(seedAdmin(test.db, "lead@example.com")).rejects.toThrow();
 
-    const result = await seedAdmin(test.db, "lead@example.com");
+    await test.db
+      .delete(teamMembers)
+      .where(eq(teamMembers.userId, participant.id));
 
-    expect(result).toMatchObject({ status: "promoted", inTeam: true });
+    expect(await seedAdmin(test.db, "lead@example.com")).toMatchObject({
+      status: "promoted",
+    });
   });
 
   it("correrlo dos veces no cambia nada la segunda vez", async () => {

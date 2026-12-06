@@ -51,11 +51,6 @@ async function main() {
       console.log(
         `${result.email} ya existía como ${result.previousRole}. Rol: admin.`,
       );
-      if (result.inTeam) {
-        console.warn(
-          "Aviso: esta cuenta está en un equipo y los admins no pueden estar en equipos. Sacala del equipo.",
-        );
-      }
     } else {
       console.log("");
       console.log("Admin creado:");
