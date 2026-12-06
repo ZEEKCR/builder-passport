@@ -1,29 +1,66 @@
+import Link from "next/link";
+
+import { getAdminTotals } from "@/lib/admin/service";
 import { requireRole } from "@/lib/auth/guards";
+import type { Event } from "@/lib/db/schema";
 import { getCurrentEvent, isPastClose } from "@/lib/events/service";
 import { noindex } from "@/lib/seo/metadata";
 
 export const metadata = { title: "Panel de admin", robots: noindex };
 export const instant = false;
 
+/** Estado en español. Si ya pasó la fecha de cierre, cuenta como cerrado. */
+function eventStatus(event: Event): { label: string; className: string } {
+  if (event.status === "closed" || isPastClose(event)) {
+    return { label: "Cerrado", className: "badge-closed" };
+  }
+  if (event.status === "upcoming") {
+    return { label: "Próximo", className: "badge-draft" };
+  }
+  return { label: "Abierto", className: "badge-open" };
+}
+
 export default async function AdminPage() {
   await requireRole("admin");
   const event = await getCurrentEvent();
+  const totals = await getAdminTotals(event?.id ?? null);
+
+  const stats = [
+    { label: "Participantes", value: totals.participants },
+    { label: "Equipos", value: totals.teams },
+    { label: "Proyectos enviados", value: totals.submittedProjects },
+    { label: "Jueces", value: totals.judges },
+  ];
 
   return (
     <div className="wrap">
       <p className="kicker">Administración</p>
       <h1 className="page-title">Panel de admin</h1>
-      <p className="lead">
-        Desde acá se van a gestionar participantes, equipos, proyectos, jueces y
-        exportaciones.
-      </p>
+
+      <ul className="stat-grid" aria-label="Totales">
+        {stats.map((stat) => (
+          <li key={stat.label}>
+            <strong>{stat.value ?? "—"}</strong>
+            <span>{stat.label}</span>
+          </li>
+        ))}
+      </ul>
+      {totals.submittedProjects === null ? (
+        <p className="hint">
+          Los proyectos enviados aparecen cuando esté lista la tabla de
+          proyectos (#22).
+        </p>
+      ) : null}
 
       {event ? (
         <div className="card">
           <p className="list-title">{event.name}</p>
           <div className="meta-row">
             <span>
-              Estado: <span className="badge badge-open">{event.status}</span>
+              Estado:{" "}
+              <span className={`badge ${eventStatus(event).className}`}>
+                {eventStatus(event).label}
+              </span>
             </span>
             <span>
               Cierre:{" "}
@@ -35,14 +72,26 @@ export default async function AdminPage() {
                   })
                 : "Fecha por confirmar"}
             </span>
-            <span>{isPastClose(event) ? "Ya cerró" : "Abierto"}</span>
           </div>
         </div>
       ) : null}
 
+      <div className="list">
+        <Link className="list-row" href="/admin/participantes">
+          <span aria-hidden="true">→</span>
+          <div>
+            <p className="list-title">Participantes</p>
+            <p className="list-sub">
+              Buscá personas, corregí sus datos y generá links para recuperar la
+              contraseña.
+            </p>
+          </div>
+        </Link>
+      </div>
+
       <p className="hint">
-        Las pantallas de participantes, equipos, proyectos, jueces y
-        exportaciones se agregan en las tareas #30 a #34.
+        Equipos, proyectos, jueces y exportaciones se agregan en las tareas #31
+        a #34.
       </p>
     </div>
   );
