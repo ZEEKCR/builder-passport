@@ -97,10 +97,20 @@ export default async function AdminPage() {
             </p>
           </div>
         </Link>
+        <Link className="list-row" href="/admin/exportar">
+          <span aria-hidden="true">→</span>
+          <div>
+            <p className="list-title">Exportar</p>
+            <p className="list-sub">
+              Descargá participantes y equipos en CSV, con o sin el filtro de
+              consentimiento.
+            </p>
+          </div>
+        </Link>
       </div>
 
       <p className="hint">
-        Proyectos, jueces y exportaciones se agregan en las tareas #32 a #34.
+        Jueces (#32) y proyectos (#34) se agregan en sus tareas.
       </p>
     </div>
   );
