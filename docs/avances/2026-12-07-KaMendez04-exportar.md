@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-07
 - **Autor:** Katheryn Méndez (`KaMendez04`)
-- **Issue:** #33 · **PR:** pendiente
+- **Issue:** #33 · **PR:** #60
 
 ## Qué se hizo
 
