@@ -13,8 +13,7 @@ function tsxFiles(dir: string): string[] {
 
 describe("clases de CSS", () => {
   it("no pega un modificador al nombre de la clase", () => {
-    const bad =
-      /className=\{`[^`]*[A-Za-z0-9]\$\{[^}]*[:?] ["'](?! )[A-Za-z]/;
+    const bad = /className=\{`[^`]*[A-Za-z0-9]\$\{[^}]*[:?] ["'](?! )[A-Za-z]/;
     const hits = tsxFiles("src").filter((file) => {
       const source = readFileSync(file, "utf8");
       return [...source.matchAll(/className=\{`[\s\S]*?`\}/g)].some((match) =>

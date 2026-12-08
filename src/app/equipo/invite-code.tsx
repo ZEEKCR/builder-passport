@@ -1,6 +1,11 @@
 "use client";
 
-import { useSyncExternalStore, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useSyncExternalStore,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 
 import { regenerateCodeAction } from "@/app/equipo/actions";
 
@@ -106,7 +111,11 @@ export function InviteCode({
         <code>{code}</code>
       </div>
       <div className="btn-row">
-        <button type="button" className="btn btn-secondary btn-sm" onClick={copy}>
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={copy}
+        >
           {copied ? "Copiado" : "Copiá el link"}
         </button>
         {canRegenerate ? (
