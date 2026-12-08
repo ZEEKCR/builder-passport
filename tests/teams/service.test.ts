@@ -267,17 +267,9 @@ describe("reglas de proyecto y lista de búsqueda", () => {
   it("si el equipo baja de 3, el proyecto enviado vuelve a draft", async () => {
     const { team, members } = await teamWithMembers(3);
 
-    await test.client.exec(`
-      create table if not exists projects (
-        id uuid primary key default gen_random_uuid(),
-        team_id uuid not null,
-        status text not null,
-        updated_at timestamptz not null default now()
-      )
-    `);
     await test.client.query(
-      "insert into projects (team_id, status) values ($1, 'submitted')",
-      [team.id],
+      "insert into projects (team_id, event_id, name, status) values ($1, $2, $3, 'submitted')",
+      [team.id, team.eventId, "Proyecto enviado"],
     );
 
     await removeMember(members[0].id, members[2].id);

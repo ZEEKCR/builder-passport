@@ -116,7 +116,7 @@ describe("totales del admin", () => {
     expect(totals).toEqual({
       participants: 4,
       teams: 1,
-      submittedProjects: null,
+      submittedProjects: 0,
       judges: 2,
     });
   });

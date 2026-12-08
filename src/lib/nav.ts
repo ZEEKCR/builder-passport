@@ -14,9 +14,18 @@ export function navItems(role: Role | null): NavItem[] {
       { href: "/registro", label: "Creá tu perfil", cta: "primary" },
     ];
   }
-  if (role === "judge" || role === "admin") {
+  if (role === "judge") {
     return [
       { href: "/", label: "Inicio" },
+      { href: "/jueces", label: "Jueces" },
+      { href: "/proyectos", label: "Proyectos" },
+      { href: "/login", label: "Cerrar sesión", cta: "ghost" },
+    ];
+  }
+  if (role === "admin") {
+    return [
+      { href: "/", label: "Inicio" },
+      { href: "/admin", label: "Admin" },
       { href: "/proyectos", label: "Proyectos" },
       { href: "/login", label: "Cerrar sesión", cta: "ghost" },
     ];
