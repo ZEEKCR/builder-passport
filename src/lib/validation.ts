@@ -65,7 +65,10 @@ export function validateRegister(input: {
   return errors;
 }
 
-export function validateLogin(input: { email: string; password: string }): FieldErrors {
+export function validateLogin(input: {
+  email: string;
+  password: string;
+}): FieldErrors {
   const errors: FieldErrors = {};
   if (!EMAIL.test(input.email.trim())) {
     errors.email = "Ese correo no parece válido.";
@@ -83,10 +86,14 @@ export function validateRecover(email: string): FieldErrors {
   return {};
 }
 
-export function validateReset(input: { password: string; confirm: string }): FieldErrors {
+export function validateReset(input: {
+  password: string;
+  confirm: string;
+}): FieldErrors {
   const errors: FieldErrors = {};
   if (input.password.length < 8) {
-    errors.password = "La contraseña nueva tiene que tener al menos 8 caracteres.";
+    errors.password =
+      "La contraseña nueva tiene que tener al menos 8 caracteres.";
   }
   if (input.password !== input.confirm) {
     errors.confirm = "Las contraseñas no coinciden.";
@@ -110,16 +117,22 @@ export function validateProfile(input: {
   if (input.bio.trim().length > 280) {
     errors.bio = "La bio puede tener hasta 280 caracteres.";
   }
-  if (!optionalHttpUrl(input.github_url)) errors.github_url = "Esa URL no es válida.";
-  if (!optionalHttpUrl(input.linkedin_url)) errors.linkedin_url = "Esa URL no es válida.";
-  if (!optionalHttpUrl(input.portfolio_url)) errors.portfolio_url = "Esa URL no es válida.";
+  if (!optionalHttpUrl(input.github_url))
+    errors.github_url = "Esa URL no es válida.";
+  if (!optionalHttpUrl(input.linkedin_url))
+    errors.linkedin_url = "Esa URL no es válida.";
+  if (!optionalHttpUrl(input.portfolio_url))
+    errors.portfolio_url = "Esa URL no es válida.";
   return errors;
 }
 
 const PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const PHOTO_MAX = 2 * 1024 * 1024;
 
-export function validatePhoto(file: { type: string; size: number }): string | null {
+export function validatePhoto(file: {
+  type: string;
+  size: number;
+}): string | null {
   if (!PHOTO_TYPES.has(file.type)) {
     return "La foto tiene que ser JPG, PNG o WebP.";
   }
@@ -154,12 +167,16 @@ export type ProjectFields = {
   slides_url: string;
 };
 
-export function projectGaps(input: ProjectFields, memberCount: number): string[] {
+export function projectGaps(
+  input: ProjectFields,
+  memberCount: number,
+): string[] {
   const gaps: string[] = [];
   if (input.name.trim().length === 0) gaps.push("Nombre");
   if (input.problem.trim().length === 0) gaps.push("Problema");
   if (input.solution.trim().length === 0) gaps.push("Solución");
-  if (!isValidHttpUrl(input.repo_url.trim())) gaps.push("Repositorio con URL válida");
+  if (!isValidHttpUrl(input.repo_url.trim()))
+    gaps.push("Repositorio con URL válida");
   if (memberCount < 3 || memberCount > 6) gaps.push("Equipo de 3 a 6");
   return gaps;
 }
@@ -167,10 +184,13 @@ export function projectGaps(input: ProjectFields, memberCount: number): string[]
 export function optionalProjectUrls(input: ProjectFields): FieldErrors {
   const errors: FieldErrors = {};
   if (input.repo_url.trim() && !isValidHttpUrl(input.repo_url.trim())) {
-    errors.repo_url = "Falta una URL válida del repositorio. Sin esto no se puede enviar.";
+    errors.repo_url =
+      "Falta una URL válida del repositorio. Sin esto no se puede enviar.";
   }
-  if (!optionalHttpUrl(input.demo_url)) errors.demo_url = "Esa URL de la demo no es válida.";
-  if (!optionalHttpUrl(input.video_url)) errors.video_url = "Esa URL del video no es válida.";
+  if (!optionalHttpUrl(input.demo_url))
+    errors.demo_url = "Esa URL de la demo no es válida.";
+  if (!optionalHttpUrl(input.video_url))
+    errors.video_url = "Esa URL del video no es válida.";
   if (!optionalHttpUrl(input.slides_url))
     errors.slides_url = "Esa URL de las diapositivas no es válida.";
   return errors;
@@ -218,10 +238,12 @@ export function safeNextPath(value: string | null): string {
   } catch {
     return "/";
   }
-  if (url.origin !== INTERNAL_ORIGIN || url.username || url.password) return "/";
+  if (url.origin !== INTERNAL_ORIGIN || url.username || url.password)
+    return "/";
   if (isAuthEntry(url.pathname)) return "/";
   const path = `${url.pathname}${url.search}${url.hash}`;
-  if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return "/";
+  if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\"))
+    return "/";
   return path;
 }
 

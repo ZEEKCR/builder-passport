@@ -1,17 +1,34 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { consents, profiles, users } from "@/lib/db/schema";
+import {
+  consents,
+  criteria,
+  profiles,
+  projects,
+  scores,
+  users,
+} from "@/lib/db/schema";
+import { getProjectAverages } from "@/lib/judging/service";
+import {
+  listAdminProjects,
+  listParticipantEmailsForProject,
+} from "@/lib/projects/service";
 import { listTeamsWithMembers, type ProjectStatus } from "./teams";
 
 /**
- * Exportaciones CSV del panel de admin (#33). CSV en UTF-8 con BOM para que
- * Excel muestre bien las tildes. Quien llama revisa antes el rol `admin`.
+ * Exportaciones CSV del panel de admin (#33 y #35). CSV en UTF-8 con BOM para
+ * que Excel muestre bien las tildes. Quien llama revisa antes el rol `admin`.
  */
 
-export type ExportKind = "participantes" | "equipos";
+export type ExportKind = "participantes" | "equipos" | "proyectos" | "notas";
 
-export const EXPORT_KINDS: readonly ExportKind[] = ["participantes", "equipos"];
+export const EXPORT_KINDS: readonly ExportKind[] = [
+  "participantes",
+  "equipos",
+  "proyectos",
+  "notas",
+];
 
 export function isExportKind(value: string): value is ExportKind {
   return (EXPORT_KINDS as readonly string[]).includes(value);
@@ -144,6 +161,20 @@ const PROJECT_STATUS_TEXT: Record<ProjectStatus, string> = {
  * Con "solo con consentimiento", la lista de integrantes deja fuera a quien no
  * aceptó compartir sus datos; la cantidad sigue siendo la real del equipo.
  */
+/** IDs de quienes aceptaron compartir sus datos con patrocinadores. */
+async function consentingUserIds(): Promise<Set<string>> {
+  const rows = await db
+    .select({ userId: consents.userId })
+    .from(consents)
+    .where(
+      and(
+        eq(consents.type, "share_with_sponsors"),
+        eq(consents.accepted, true),
+      ),
+    );
+  return new Set(rows.map((row) => row.userId));
+}
+
 export async function teamsCsv(
   eventId: string | null,
   { onlyConsent = false }: ExportOptions = {},
@@ -151,19 +182,7 @@ export async function teamsCsv(
   const teams = eventId ? await listTeamsWithMembers(eventId) : [];
   teams.sort((a, b) => byName(a.name, b.name));
 
-  let allowed: Set<string> | null = null;
-  if (onlyConsent) {
-    const rows = await db
-      .select({ userId: consents.userId })
-      .from(consents)
-      .where(
-        and(
-          eq(consents.type, "share_with_sponsors"),
-          eq(consents.accepted, true),
-        ),
-      );
-    allowed = new Set(rows.map((row) => row.userId));
-  }
+  const allowed = onlyConsent ? await consentingUserIds() : null;
 
   return toCsv([
     ["Equipo", "Integrantes", "Cantidad", "Estado del proyecto"],
@@ -175,6 +194,122 @@ export async function teamsCsv(
         .join("; "),
       team.members.length,
       PROJECT_STATUS_TEXT[team.projectStatus ?? "none"],
+    ]),
+  ]);
+}
+
+/** Proyectos con sus integrantes, links y promedio de jueces (#35). */
+export async function projectsCsv(
+  eventId: string | null,
+  { onlyConsent = false }: ExportOptions = {},
+): Promise<string> {
+  if (!eventId) return toCsv([["Proyecto"]]);
+
+  const rows = await listAdminProjects(eventId);
+  const averages = new Map(
+    (await getProjectAverages(eventId)).map((row) => [
+      row.projectId,
+      row.average,
+    ]),
+  );
+  const allowed = onlyConsent ? await consentingUserIds() : null;
+
+  const teamMembers = await Promise.all(
+    rows.map(async (row) => ({
+      teamId: row.project.teamId,
+      members: await listParticipantEmailsForProject(row.project.teamId),
+    })),
+  );
+  const membersByTeam = new Map(
+    teamMembers.map((row) => [
+      row.teamId,
+      row.members
+        .filter((member) => !allowed || allowed.has(member.userId))
+        .map((member) => `${member.name} <${member.email}>`)
+        .join("; "),
+    ]),
+  );
+
+  return toCsv([
+    [
+      "Proyecto",
+      "Equipo",
+      "Integrantes con correo",
+      "Problema",
+      "Solución",
+      "Repositorio",
+      "Demo",
+      "Video",
+      "Diapositivas",
+      "Estado",
+      "Fecha de envío",
+      "Promedio",
+      "Notas",
+    ],
+    ...rows.map((row) => [
+      row.project.name,
+      row.teamName,
+      membersByTeam.get(row.project.teamId) ?? "",
+      row.project.problem,
+      row.project.solution,
+      row.project.repoUrl,
+      row.project.demoUrl,
+      row.project.videoUrl,
+      row.project.slidesUrl,
+      row.project.status === "submitted" ? "Enviado" : "Borrador",
+      row.project.submittedAt ? row.project.submittedAt.toISOString() : "",
+      averages.get(row.project.id) ?? "",
+      "",
+    ]),
+  ]);
+}
+
+/** Notas de jueces por criterio y promedio del proyecto (#35). */
+export async function scoresCsv(eventId: string | null): Promise<string> {
+  if (!eventId) return toCsv([["Proyecto"]]);
+
+  const rows = await db
+    .select({
+      projectId: projects.id,
+      projectName: projects.name,
+      judgeName: users.name,
+      judgeEmail: users.email,
+      criterion: criteria.name,
+      value: scores.value,
+      comment: scores.comment,
+    })
+    .from(scores)
+    .innerJoin(projects, eq(projects.id, scores.projectId))
+    .innerJoin(users, eq(users.id, scores.judgeId))
+    .innerJoin(criteria, eq(criteria.id, scores.criterionId))
+    .where(and(eq(projects.eventId, eventId), eq(projects.status, "submitted")))
+    .orderBy(asc(projects.name), asc(users.name), asc(criteria.order));
+
+  const averages = new Map(
+    (await getProjectAverages(eventId)).map((row) => [
+      row.projectId,
+      row.average,
+    ]),
+  );
+
+  return toCsv([
+    [
+      "Proyecto",
+      "Juez",
+      "Correo del juez",
+      "Criterio",
+      "Nota",
+      "Comentario",
+      "Promedio del proyecto",
+    ],
+    ...rows.map((row) => [
+      row.projectName,
+      row.judgeName,
+      row.judgeEmail,
+      row.criterion,
+      row.value,
+      row.comment,
+      averages.get(row.projectId) ?? "",
     ]),
   ]);
 }

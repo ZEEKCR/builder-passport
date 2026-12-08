@@ -1,36 +1,60 @@
 import Link from "next/link";
 
-import { Alert } from "@/components/ui";
 import { requireUser } from "@/lib/auth/guards";
+import { listVisibleProjects } from "@/lib/projects/service";
 
 export const metadata = { title: "Proyectos" };
 export const instant = false;
 
-export default async function Page() {
-  await requireUser();
+export default async function ProjectsPage() {
+  const session = await requireUser();
+  const projects = await listVisibleProjects({
+    userId: session.user.id,
+    role: session.user.role,
+  });
 
   return (
-    <div className="page">
-      <div className="wrap">
-        <p className="kicker">Galería</p>
-        <h1 className="page-title">Proyectos enviados</h1>
-        <p className="lead">
-          Antes del cierre, cada participante solo ve el proyecto de su equipo;
-          jueces y admins ven todos los enviados. Después del cierre, todas las
-          personas con sesión ven los proyectos enviados.
-        </p>
-        <Alert tone="info" title="Todavía no hay proyectos enviados.">
-          <p>
-            La entrega de proyectos aún no está disponible, así que la galería
-            está vacía.
+    <div className="wrap">
+      <p className="kicker">Galería</p>
+      <h1 className="page-title">Proyectos enviados</h1>
+      <p className="lead">
+        Antes del cierre, cada participante ve el proyecto de su equipo; jueces
+        y admins ven todos los enviados. Después del cierre, todas las personas
+        con sesión ven la galería.
+      </p>
+
+      {projects.length === 0 ? (
+        <div className="card">
+          <p className="list-title">Todavía no hay proyectos para mostrar.</p>
+          <p className="list-sub">
+            Cuando un equipo envíe el suyo, va a aparecer acá.
           </p>
-        </Alert>
-        <div className="btn-row">
-          <Link className="btn btn-secondary" href="/">
-            Volver al inicio
-          </Link>
         </div>
-      </div>
+      ) : (
+        <div className="list">
+          {projects.map((project) => (
+            <article className="list-row" key={project.id}>
+              <span className="badge badge-draft">
+                {project.status === "submitted" ? "Enviado" : "Borrador"}
+              </span>
+              <div>
+                <h2 className="list-title">
+                  <Link href={`/proyectos/${project.id}`}>
+                    {project.name.trim() || "Proyecto sin nombre"}
+                  </Link>
+                </h2>
+                <p className="list-sub">
+                  {project.teamName} · {project.memberCount}{" "}
+                  {project.memberCount === 1 ? "integrante" : "integrantes"}
+                </p>
+                {project.problem.trim() ? (
+                  <p className="list-sub">{project.problem}</p>
+                ) : null}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

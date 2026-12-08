@@ -23,6 +23,8 @@
     "db:migrate:local": "tsx scripts/migrate-local.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:seed:remote": "tsx scripts/seed.ts --remote",
+    "db:seed:criteria": "tsx scripts/seed-criteria.ts",
+    "db:seed:criteria:remote": "tsx scripts/seed-criteria.ts --remote",
     "event:close-date": "tsx scripts/set-close-date.ts",
     "event:close-date:remote": "tsx scripts/set-close-date.ts --remote",
     "db:studio": "drizzle-kit studio",
