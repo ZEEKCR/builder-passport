@@ -76,8 +76,8 @@ local, la app la ignora y muestra un aviso en consola.
 | `pnpm db:migrate`             | Aplica migraciones en `DATABASE_URL` (Neon).       |
 | `pnpm db:seed`                | Crea el evento en PGlite local (idempotente).      |
 | `pnpm db:seed:remote`         | Crea el evento en Neon (`DATABASE_URL`).           |
-| `pnpm seed:admin`             | Crea el primer admin local con `SEED_ADMIN_EMAIL`. |
-| `pnpm seed:admin:remote`      | Crea el primer admin en Neon (`DATABASE_URL`).     |
+| `pnpm seed:admin`             | Crea o promueve el admin de `SEED_ADMIN_EMAIL`.    |
+| `pnpm seed:admin:remote`      | Lo mismo en Neon (`DATABASE_URL`).                 |
 | `pnpm db:studio`              | Drizzle Studio.                                    |
 
 ### Migraciones
@@ -144,6 +144,46 @@ contraseña (mínimo 8 caracteres y rate limit). El handler está en
   del servidor (`sendMail` sin `RESEND_API_KEY`), para copiar el link a mano.
 - Jueces y admins no pueden estar en equipos; lo valida el servicio de equipos.
 
+## Primer admin e invitaciones
+
+Nadie se registra como admin ni como juez. El **primer admin** se crea con un
+script; los demás admins y los jueces se invitan desde el panel (tabla
+`invitations`).
+
+### `pnpm seed:admin`
+
+1. Poné el correo en `.env.local`: `SEED_ADMIN_EMAIL="tu-correo@ejemplo.com"`.
+2. Corré `pnpm seed:admin` con el servidor apagado (PGlite no acepta dos
+   procesos sobre la misma base).
+3. Según el caso:
+   - **No existe una cuenta con ese correo:** la crea con rol `admin`, su perfil
+     y una contraseña aleatoria que se imprime **una sola vez**. Guardala y
+     cambiala después de entrar.
+   - **Ya existe (por ejemplo, se registró como participante):** solo le cambia
+     el rol a `admin` y no toca la contraseña.
+   - **Ya existe y está en un equipo:** no cambia nada y sale con error, porque
+     los admins no pueden estar en equipos. Sacala del equipo y volvé a correrlo.
+   - **Ya era admin:** no cambia nada. Se puede correr varias veces.
+4. Entrá en `/login` y después en `/admin`.
+
+En producción: `DATABASE_URL="…" SEED_ADMIN_EMAIL="…" pnpm seed:admin:remote`.
+La lógica vive en `scripts/admin.ts` y está probada en
+`tests/admin/seed-admin.test.ts`.
+
+### Tabla `invitations`
+
+Campos del plan: `id`, `email`, `role` (`judge` o `admin`), `token` (único),
+`expires_at`, `accepted_at` y `created_by` (el admin que invitó).
+
+- El token sale de `generateInvitationToken()` (`src/lib/invitations/token.ts`):
+  32 bytes aleatorios en base64url, listos para el link `/invitacion/[token]`.
+- **Vence a los 7 días.** Usá `invitationExpiresAt()` al crearla; si no se manda
+  `expires_at`, la base pone `now() + 7 días` igual.
+- `isInvitationExpired()` dice si ya venció, con la hora del servidor.
+- `accepted_at` queda en `null` hasta que la persona acepta.
+
+La pantalla para invitar y aceptar invitaciones es el issue #32.
+
 ## Pruebas
 
 ```bash
@@ -151,8 +191,8 @@ pnpm test
 ```
 
 Cada archivo crea una base PGlite en memoria y aplica las migraciones reales de
-`drizzle/`. Cubren las reglas de perfiles, equipos, autenticación y la
-restricción de un equipo por evento.
+`drizzle/`. Cubren las reglas de perfiles, equipos, autenticación, la
+restricción de un equipo por evento, la tabla `invitations` y `seed:admin`.
 
 ## CI
 

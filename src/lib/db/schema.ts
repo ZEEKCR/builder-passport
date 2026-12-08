@@ -38,6 +38,9 @@ export const teamMemberRoleEnum = pgEnum("team_member_role", [
 
 export const consentTypeEnum = pgEnum("consent_type", ["share_with_sponsors"]);
 
+/** Roles que se pueden dar por invitación. Los participantes se registran solos. */
+export const invitationRoleEnum = pgEnum("invitation_role", ["judge", "admin"]);
+
 export const experienceLevelEnum = pgEnum("experience_level", [
   "first_hack",
   "some_hackathon",
@@ -223,6 +226,31 @@ export const teamMembers = pgTable(
   ],
 );
 
+/**
+ * Invitaciones de jueces y admins (docs/PLAN.md). El token es único y vence a
+ * los 7 días: si la app no manda `expires_at`, la base lo calcula igual.
+ */
+export const invitations = pgTable(
+  "invitations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull(),
+    role: invitationRoleEnum("role").notNull(),
+    token: text("token").notNull(),
+    expiresAt: timestamptz("expires_at")
+      .notNull()
+      .default(sql`now() + interval '7 days'`),
+    acceptedAt: timestamptz("accepted_at"),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => users.id),
+  },
+  (table) => [
+    uniqueIndex("invitations_token_unique").on(table.token),
+    index("invitations_email_idx").on(sql`lower(${table.email})`),
+  ],
+);
+
 export type User = typeof users.$inferSelect;
 export type Profile = typeof profiles.$inferSelect;
 export type Consent = typeof consents.$inferSelect;
@@ -230,3 +258,5 @@ export type Event = typeof events.$inferSelect;
 export type Team = typeof teams.$inferSelect;
 export type TeamMember = typeof teamMembers.$inferSelect;
 export type UserRole = (typeof userRoleEnum.enumValues)[number];
+export type Invitation = typeof invitations.$inferSelect;
+export type InvitationRole = (typeof invitationRoleEnum.enumValues)[number];
