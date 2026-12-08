@@ -87,11 +87,20 @@ export default async function AdminPage() {
             </p>
           </div>
         </Link>
+        <Link className="list-row" href="/admin/equipos">
+          <span aria-hidden="true">→</span>
+          <div>
+            <p className="list-title">Equipos</p>
+            <p className="list-sub">
+              Mirá integrantes y proyectos, mové personas entre equipos y asigná
+              a quienes buscan uno.
+            </p>
+          </div>
+        </Link>
       </div>
 
       <p className="hint">
-        Equipos, proyectos, jueces y exportaciones se agregan en las tareas #31
-        a #34.
+        Proyectos, jueces y exportaciones se agregan en las tareas #32 a #34.
       </p>
     </div>
   );

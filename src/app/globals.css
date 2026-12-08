@@ -2595,3 +2595,18 @@ main > .wrap {
 .card .section-heading {
   margin-bottom: 1rem;
 }
+.assign-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.assign-form select {
+  width: auto;
+  min-width: 12rem;
+  max-width: 100%;
+}
+.assign-form .error-text {
+  flex-basis: 100%;
+  margin: 0;
+}
