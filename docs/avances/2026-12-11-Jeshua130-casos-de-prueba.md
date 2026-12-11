@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-11
 - **Autor:** Jeshua Venegas (`Jeshua130`)
-- **Issue:** #36 · **PR:** por abrir
+- **Issue:** #36 · **PR:** #63
 
 ## Qué se hizo
 
