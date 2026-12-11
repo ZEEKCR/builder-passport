@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment -- Los tipos de Playwright están en tests/e2e, no en la raíz. */
+// @ts-nocheck
 import { test, expect, ipFicticia } from "../fixtures/test";
 import { LoginPage, RegistroPage } from "../pages/auth-pages";
 import { CLAVE, unico, usuario } from "../fixtures/datos";

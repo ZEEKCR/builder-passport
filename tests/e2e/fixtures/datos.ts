@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment -- Los tipos de Playwright están en tests/e2e, no en la raíz. */
+// @ts-nocheck
 import datos from "../test-data/datos-qa.json";
 
 export type UsuarioQA = (typeof datos.users)[number];
