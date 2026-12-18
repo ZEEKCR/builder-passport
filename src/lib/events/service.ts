@@ -44,7 +44,7 @@ export function eventIsOpen(event: Event, now: Date = new Date()): boolean {
 }
 
 /**
- * Un evento está cerrado si un admin lo marcó `closed` o si ya pasó
+ * Un evento está cerrado si el evento tiene estado `closed` o si ya pasó
  * `submissions_close_at` (hora del servidor). `upcoming` no está cerrado.
  * Es la regla única de cierre: la usan proyectos, galería y equipos (#12, vía eventIsOpen).
  */
