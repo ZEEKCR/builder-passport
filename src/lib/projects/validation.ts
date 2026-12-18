@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { isValidUrl } from "@/lib/profiles/validation";
+import { TEAM_MAX_MEMBERS, TEAM_MIN_TO_SUBMIT } from "@/lib/teams/constants";
 
 export const PROJECT_NAME_MAX = 100;
 export const PROJECT_TEXT_MAX = 3000;
@@ -80,13 +81,17 @@ export function validateProjectInput(input: ProjectInput): ProjectValidation {
     : { ok: true, data: parsed.data };
 }
 
-export function submitErrors(input: {
+export type RequiredProjectFields = {
   name: string;
   problem: string;
   solution: string;
   repoUrl: string;
-  memberCount: number;
-}): Record<string, string> {
+};
+
+/** Campos que un proyecto `submitted` siempre tiene que tener completos. */
+export function requiredFieldErrors(
+  input: RequiredProjectFields,
+): Record<string, string> {
   const errors: Record<string, string> = {};
 
   if (!input.name.trim()) errors.name = "Poné el nombre del proyecto.";
@@ -98,12 +103,50 @@ export function submitErrors(input: {
   } else if (!isValidUrl(input.repoUrl)) {
     errors.repoUrl = "El repositorio tiene que ser un link http(s).";
   }
-  if (input.memberCount < 3) {
-    errors.team =
-      "Para enviar el proyecto el equipo necesita al menos 3 personas.";
-  } else if (input.memberCount > 6) {
-    errors.team = "El equipo no puede tener más de 6 personas.";
+
+  return errors;
+}
+
+export function submitErrors(
+  input: RequiredProjectFields & { memberCount: number },
+): Record<string, string> {
+  const errors = requiredFieldErrors(input);
+
+  if (input.memberCount < TEAM_MIN_TO_SUBMIT) {
+    errors.team = `Para enviar el proyecto el equipo necesita al menos ${TEAM_MIN_TO_SUBMIT} personas.`;
+  } else if (input.memberCount > TEAM_MAX_MEMBERS) {
+    errors.team = `El equipo no puede tener más de ${TEAM_MAX_MEMBERS} personas.`;
   }
 
   return errors;
+}
+
+/** Requisitos de envío, en el orden en que se muestran en /proyecto. */
+const SUBMIT_REQUIREMENTS = [
+  { key: "name", label: "Nombre del proyecto" },
+  { key: "problem", label: "Problema" },
+  { key: "solution", label: "Solución" },
+  { key: "repoUrl", label: "Repositorio con URL válida" },
+  {
+    key: "team",
+    label: `Equipo de ${TEAM_MIN_TO_SUBMIT} a ${TEAM_MAX_MEMBERS} personas`,
+  },
+] as const;
+
+export type SubmitChecklistItem = {
+  key: (typeof SUBMIT_REQUIREMENTS)[number]["key"];
+  label: string;
+  ok: boolean;
+};
+
+/** Estado de cada requisito de envío. Sale de submitErrors(), así no se repite la regla. */
+export function submitChecklist(
+  input: RequiredProjectFields & { memberCount: number },
+): SubmitChecklistItem[] {
+  const errors = submitErrors(input);
+  return SUBMIT_REQUIREMENTS.map(({ key, label }) => ({
+    key,
+    label,
+    ok: !errors[key],
+  }));
 }

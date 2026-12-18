@@ -17,9 +17,15 @@ import {
   listAdminProjects,
   listVisibleProjects,
   ProjectError,
+  projectReturnedToDraft,
+  revertProjectToDraftIfTeamTooSmall,
   saveProject,
   submitProject,
 } from "@/lib/projects/service";
+import {
+  requiredFieldErrors,
+  submitChecklist,
+} from "@/lib/projects/validation";
 import {
   createEvent,
   createTestDb,
@@ -194,6 +200,80 @@ describe("guardar borrador", () => {
       demoUrl: expect.any(String),
     });
   });
+
+  it("un borrador acepta campos vacíos", async () => {
+    const { event, people } = await teamOf(1);
+
+    const saved = await saveProject(
+      people[0].id,
+      event,
+      draft({ name: "", problem: "", solution: "", repoUrl: "" }),
+    );
+
+    expect(saved).toMatchObject({
+      status: "draft",
+      name: "",
+      problem: "",
+      repoUrl: "",
+    });
+  });
+
+  it("rechaza dejar vacíos campos obligatorios de un proyecto enviado", async () => {
+    const event = await createEvent();
+    const people = await Promise.all([
+      createUser(),
+      createUser(),
+      createUser(),
+    ]);
+    const { project } = await withProject(
+      event.id,
+      "submitted",
+      people.map((person) => person.id),
+    );
+
+    const error = await saveProject(
+      people[0].id,
+      event.id,
+      draft({ problem: "", repoUrl: "" }),
+    ).catch((thrown) => thrown);
+
+    expect(error).toBeInstanceOf(ProjectError);
+    expect(error.code).toBe("invalid_input");
+    expect(error.fieldErrors).toEqual({
+      problem: expect.any(String),
+      repoUrl: expect.any(String),
+    });
+    expect(await getProjectForTeam(project.teamId)).toEqual(project);
+  });
+
+  it("guarda cambios válidos de un proyecto enviado sin cambiar submitted_at", async () => {
+    const event = await createEvent();
+    const people = await Promise.all([
+      createUser(),
+      createUser(),
+      createUser(),
+    ]);
+    const submittedAt = new Date(Date.now() - 60_000);
+    const { project } = await withProject(
+      event.id,
+      "submitted",
+      people.map((person) => person.id),
+      { submittedAt },
+    );
+
+    const saved = await saveProject(
+      people[1].id,
+      event.id,
+      draft({ name: "Recicla CR 2.0" }),
+    );
+
+    expect(saved).toMatchObject({
+      id: project.id,
+      name: "Recicla CR 2.0",
+      status: "submitted",
+      submittedAt,
+    });
+  });
 });
 
 describe("enviar proyecto", () => {
@@ -201,7 +281,9 @@ describe("enviar proyecto", () => {
     const { event, people } = await teamOf(2);
     await saveProject(people[0].id, event, draft());
 
-    await expect(submitProject(people[0].id, event)).rejects.toMatchObject({
+    await expect(
+      submitProject(people[0].id, event, draft()),
+    ).rejects.toMatchObject({
       code: "invalid_input",
       fieldErrors: { team: expect.any(String) },
     });
@@ -209,11 +291,12 @@ describe("enviar proyecto", () => {
 
   it("exige nombre, problema, solución y repositorio", async () => {
     const { event, people } = await teamOf(3);
-    await saveProject(people[0].id, event, draft({ problem: "", repoUrl: "" }));
 
-    const error = await submitProject(people[0].id, event).catch(
-      (thrown) => thrown,
-    );
+    const error = await submitProject(
+      people[0].id,
+      event,
+      draft({ problem: "", repoUrl: "" }),
+    ).catch((thrown) => thrown);
     expect(error.code).toBe("invalid_input");
     expect(error.fieldErrors).toMatchObject({
       problem: expect.any(String),
@@ -225,27 +308,164 @@ describe("enviar proyecto", () => {
     const { event, people } = await teamOf(3);
     await saveProject(people[0].id, event, draft());
 
-    const submitted = await submitProject(people[1].id, event);
+    const submitted = await submitProject(people[1].id, event, draft());
 
     expect(submitted.status).toBe("submitted");
     expect(submitted.submittedAt).toBeInstanceOf(Date);
   });
 
-  it("rechaza si todavía no existe borrador", async () => {
-    const { event, people } = await teamOf(3);
+  it("crea y envía en un solo paso si no había borrador", async () => {
+    const { event, team: equipo, people } = await teamOf(3);
 
-    await expect(submitProject(people[0].id, event)).rejects.toMatchObject({
-      code: "not_found",
+    const submitted = await submitProject(people[0].id, event, draft());
+
+    expect(submitted).toMatchObject({
+      teamId: equipo.id,
+      eventId: event,
+      name: "Recicla CR",
+      repoUrl: "https://github.com/equipo/recicla",
+      status: "submitted",
+      submittedAt: expect.any(Date),
     });
+    expect(await db.select().from(projects)).toHaveLength(1);
+  });
+
+  it("guarda los datos del formulario al enviar", async () => {
+    const { event, people } = await teamOf(3);
+    await saveProject(people[0].id, event, draft());
+
+    const submitted = await submitProject(
+      people[0].id,
+      event,
+      draft({ name: "Recicla CR 2.0" }),
+    );
+
+    expect(submitted.name).toBe("Recicla CR 2.0");
+  });
+
+  it("no crea el proyecto si el equipo tiene menos de 3 personas", async () => {
+    const { event, people } = await teamOf(2);
+
+    await expect(
+      submitProject(people[0].id, event, draft()),
+    ).rejects.toMatchObject({
+      code: "invalid_input",
+      fieldErrors: { team: expect.any(String) },
+    });
+    expect(await db.select().from(projects)).toHaveLength(0);
+  });
+
+  it("rechaza enviar sin repositorio y conserva el proyecto enviado", async () => {
+    const event = await createEvent();
+    const people = await Promise.all([
+      createUser(),
+      createUser(),
+      createUser(),
+    ]);
+    const { project } = await withProject(
+      event.id,
+      "submitted",
+      people.map((person) => person.id),
+    );
+
+    await expect(
+      submitProject(
+        people[0].id,
+        event.id,
+        draft({ name: "Otro nombre", repoUrl: "" }),
+      ),
+    ).rejects.toMatchObject({
+      code: "invalid_input",
+      fieldErrors: { repoUrl: expect.any(String) },
+    });
+    expect(await getProjectForTeam(project.teamId)).toEqual(project);
+  });
+
+  it("no guarda nada si el envío de un borrador está incompleto", async () => {
+    const event = await createEvent();
+    const people = await Promise.all([
+      createUser(),
+      createUser(),
+      createUser(),
+    ]);
+    const { project } = await withProject(
+      event.id,
+      "draft",
+      people.map((person) => person.id),
+    );
+
+    await expect(
+      submitProject(
+        people[0].id,
+        event.id,
+        draft({ name: "Otro nombre", solution: "" }),
+      ),
+    ).rejects.toMatchObject({ code: "invalid_input" });
+    expect(await getProjectForTeam(project.teamId)).toEqual(project);
+  });
+
+  it("al reenviar actualiza submitted_at al último envío", async () => {
+    const event = await createEvent();
+    const people = await Promise.all([
+      createUser(),
+      createUser(),
+      createUser(),
+    ]);
+    const previous = new Date(Date.now() - 60_000);
+    await withProject(
+      event.id,
+      "submitted",
+      people.map((person) => person.id),
+      { submittedAt: previous },
+    );
+
+    const resubmitted = await submitProject(people[0].id, event.id, draft());
+
+    expect(resubmitted.status).toBe("submitted");
+    expect(resubmitted.submittedAt!.getTime()).toBeGreaterThan(
+      previous.getTime(),
+    );
   });
 
   it("rechaza si el evento ya cerró", async () => {
     const event = await createEvent({ closeAt: new Date(Date.now() - 1000) });
     const { people } = await teamOf(3, event.id);
 
-    await expect(submitProject(people[0].id, event.id)).rejects.toMatchObject({
+    await expect(
+      submitProject(people[0].id, event.id, draft()),
+    ).rejects.toMatchObject({
       code: "closed",
     });
+  });
+});
+
+describe("campos obligatorios", () => {
+  const completo = {
+    name: "Recicla CR",
+    problem: "Sobra comida",
+    solution: "Una app",
+    repoUrl: "https://github.com/equipo/recicla",
+  };
+
+  it("no devuelve errores si todo está completo", () => {
+    expect(requiredFieldErrors(completo)).toEqual({});
+  });
+
+  it.each(["name", "problem", "solution", "repoUrl"] as const)(
+    "marca %s si está vacío",
+    (field) => {
+      expect(requiredFieldErrors({ ...completo, [field]: "  " })).toEqual({
+        [field]: expect.any(String),
+      });
+    },
+  );
+
+  it("marca el repositorio si no es un link http(s)", () => {
+    expect(requiredFieldErrors({ ...completo, repoUrl: "ftp://repo" })).toEqual(
+      {
+        repoUrl: "El repositorio tiene que ser un link http(s).",
+      },
+    );
   });
 });
 
@@ -261,6 +481,7 @@ describe("consulta del proyecto propio", () => {
       teamId: equipo.id,
       teamName: equipo.name,
       event: { id: event },
+      memberCount: 2,
     });
   });
 
@@ -419,6 +640,130 @@ describe("listado de admin", () => {
 
     const rows = await listAdminProjects(event.id);
     expect(rows).toHaveLength(1);
+  });
+});
+
+describe("regla 12: volver a borrador", () => {
+  it("un enviado de un equipo con 2 integrantes vuelve a draft y conserva submitted_at", async () => {
+    const event = await createEvent();
+    const [a, b] = await Promise.all([createUser(), createUser()]);
+    const submittedAt = new Date(Date.now() - 60_000);
+    const { team: equipo, project } = await withProject(
+      event.id,
+      "submitted",
+      [a.id, b.id],
+      { submittedAt },
+    );
+
+    expect(await revertProjectToDraftIfTeamTooSmall(equipo.id)).toBe(true);
+
+    expect(await getProjectForTeam(equipo.id)).toMatchObject({
+      id: project.id,
+      status: "draft",
+      submittedAt,
+    });
+  });
+
+  it("no toca un enviado si el equipo tiene 3 integrantes", async () => {
+    const event = await createEvent();
+    const [a, b, c] = await Promise.all([
+      createUser(),
+      createUser(),
+      createUser(),
+    ]);
+    const { team: equipo, project } = await withProject(event.id, "submitted", [
+      a.id,
+      b.id,
+      c.id,
+    ]);
+
+    expect(await revertProjectToDraftIfTeamTooSmall(equipo.id)).toBe(false);
+
+    expect(await getProjectForTeam(equipo.id)).toEqual(project);
+  });
+
+  it("un borrador con 2 integrantes sigue en draft sin submitted_at", async () => {
+    const event = await createEvent();
+    const [a, b] = await Promise.all([createUser(), createUser()]);
+    const { team: equipo } = await withProject(event.id, "draft", [a.id, b.id]);
+
+    expect(await revertProjectToDraftIfTeamTooSmall(equipo.id)).toBe(false);
+
+    expect(await getProjectForTeam(equipo.id)).toMatchObject({
+      status: "draft",
+      submittedAt: null,
+    });
+  });
+
+  it("un equipo de 2 sin proyecto devuelve false", async () => {
+    const { team: equipo } = await teamOf(2);
+
+    expect(await revertProjectToDraftIfTeamTooSmall(equipo.id)).toBe(false);
+    expect(await getProjectForTeam(equipo.id)).toBeNull();
+  });
+});
+
+describe("projectReturnedToDraft", () => {
+  it("es true para un draft que ya tenía submitted_at", () => {
+    expect(
+      projectReturnedToDraft({ status: "draft", submittedAt: new Date() }),
+    ).toBe(true);
+  });
+
+  it("es false para un draft que nunca se envió", () => {
+    expect(projectReturnedToDraft({ status: "draft", submittedAt: null })).toBe(
+      false,
+    );
+  });
+
+  it("es false para un proyecto enviado", () => {
+    expect(
+      projectReturnedToDraft({ status: "submitted", submittedAt: new Date() }),
+    ).toBe(false);
+  });
+
+  it("es false si el equipo no tiene proyecto", () => {
+    expect(projectReturnedToDraft(null)).toBe(false);
+  });
+});
+
+describe("submitChecklist", () => {
+  const completo = {
+    name: "Recicla CR",
+    problem: "Sobra comida",
+    solution: "Una app",
+    repoUrl: "https://github.com/equipo/recicla",
+  };
+
+  it("marca los 5 requisitos en orden con 3 integrantes", () => {
+    expect(
+      submitChecklist({ ...completo, memberCount: 3 }).map(({ label, ok }) => [
+        label,
+        ok,
+      ]),
+    ).toEqual([
+      ["Nombre del proyecto", true],
+      ["Problema", true],
+      ["Solución", true],
+      ["Repositorio con URL válida", true],
+      ["Equipo de 3 a 6 personas", true],
+    ]);
+  });
+
+  it("marca el repositorio si la URL no es http(s)", () => {
+    const checklist = submitChecklist({
+      ...completo,
+      repoUrl: "ftp://x",
+      memberCount: 3,
+    });
+
+    expect(checklist.find((item) => item.key === "repoUrl")?.ok).toBe(false);
+  });
+
+  it.each([2, 7])("marca el equipo con %i integrantes", (memberCount) => {
+    const checklist = submitChecklist({ ...completo, memberCount });
+
+    expect(checklist.find((item) => item.key === "team")?.ok).toBe(false);
   });
 });
 

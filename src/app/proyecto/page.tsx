@@ -4,7 +4,12 @@ import { Countdown } from "@/components/countdown";
 import { Alert } from "@/components/ui";
 import { requireRole } from "@/lib/auth/guards";
 import { eventIsOpen } from "@/lib/events/service";
-import { getProjectForUser, getTeamMemberCount } from "@/lib/projects/service";
+import {
+  getProjectForUser,
+  projectReturnedToDraft,
+} from "@/lib/projects/service";
+import { submitChecklist } from "@/lib/projects/validation";
+import { TEAM_MAX_MEMBERS, TEAM_MIN_TO_SUBMIT } from "@/lib/teams/constants";
 import { ProjectForm } from "./project-form";
 
 export const metadata = { title: "Mi proyecto" };
@@ -32,24 +37,17 @@ export default async function ProjectPage() {
     );
   }
 
-  const { project, teamName, event } = data;
-  const memberCount = await getTeamMemberCount(data.teamId);
+  const { project, teamName, event, memberCount } = data;
   const closed = !eventIsOpen(event);
   const status = project?.status ?? "draft";
 
-  const checks = [
-    { label: "Nombre del proyecto", ok: Boolean(project?.name.trim()) },
-    { label: "Problema", ok: Boolean(project?.problem.trim()) },
-    { label: "Solución", ok: Boolean(project?.solution.trim()) },
-    {
-      label: "Repositorio con URL válida",
-      ok: Boolean(project?.repoUrl.trim()),
-    },
-    {
-      label: "Equipo de 3 a 6 personas",
-      ok: memberCount >= 3 && memberCount <= 6,
-    },
-  ];
+  const checks = submitChecklist({
+    name: project?.name ?? "",
+    problem: project?.problem ?? "",
+    solution: project?.solution ?? "",
+    repoUrl: project?.repoUrl ?? "",
+    memberCount,
+  });
 
   return (
     <div className="wrap">
@@ -76,9 +74,19 @@ export default async function ProjectPage() {
         </div>
       ) : null}
 
+      {projectReturnedToDraft(project) ? (
+        <Alert tone="info" title="Tu proyecto volvió a borrador.">
+          <p>
+            El equipo quedó con menos de {TEAM_MIN_TO_SUBMIT} integrantes, así
+            que el proyecto ya no está enviado. Para que participe, completá el
+            equipo y volvé a enviarlo antes del cierre.
+          </p>
+        </Alert>
+      ) : null}
+
       <ul className="check-list">
         {checks.map((check) => (
-          <li key={check.label}>
+          <li key={check.key}>
             <span className={`mark ${check.ok ? "mark-yes" : "mark-no"}`}>
               {check.ok ? "✓" : "×"}
             </span>
@@ -87,10 +95,10 @@ export default async function ProjectPage() {
         ))}
       </ul>
 
-      {memberCount < 3 ? (
+      {memberCount < TEAM_MIN_TO_SUBMIT ? (
         <div className="alert alert-info">
-          El equipo tiene {memberCount} de 6 integrantes. Para enviar el
-          proyecto hacen falta al menos 3.
+          El equipo tiene {memberCount} de {TEAM_MAX_MEMBERS} integrantes. Para
+          enviar el proyecto hacen falta al menos {TEAM_MIN_TO_SUBMIT}.
         </div>
       ) : null}
 
@@ -105,8 +113,9 @@ export default async function ProjectPage() {
           slidesUrl: project?.slidesUrl ?? "",
         }}
         hasTeam
-        canSubmit={memberCount >= 3}
+        canSubmit={memberCount >= TEAM_MIN_TO_SUBMIT}
         closed={closed}
+        submitted={status === "submitted"}
       />
 
       <p className="hint" style={{ marginTop: "1.5rem" }}>
