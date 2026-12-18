@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 
+import { Alert } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { idleState } from "@/lib/forms";
 import { saveScoresAction } from "../actions";
@@ -30,12 +31,10 @@ export function ScoreForm({
       <p className="hint">Del 1 al 5. El comentario es opcional.</p>
 
       {state.message ? (
-        <div
-          className={`alert ${state.status === "error" ? "alert-error" : "alert-ok"}`}
-          role="status"
-        >
-          {state.message}
-        </div>
+        <Alert
+          tone={state.status === "error" ? "error" : "ok"}
+          title={state.message}
+        />
       ) : null}
 
       {criteria.map((criterion) => (

@@ -1,7 +1,12 @@
-import { and, asc, count, countDistinct, eq, sql } from "drizzle-orm";
+import { and, asc, avg, count, countDistinct, eq } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { isJudgeAssignedToEvent } from "@/lib/db/queries/judging";
+import {
+  isJudgeAssignedToEvent,
+  listCriteria,
+  listJudgeScores,
+} from "@/lib/db/queries/judging";
+import { getProjectWithTeam } from "@/lib/db/queries/projects";
 import {
   criteria,
   events,
@@ -11,10 +16,11 @@ import {
   teams,
   users,
   type Criterion,
+  type Event,
   type Project,
   type Score,
 } from "@/lib/db/schema";
-import { getCurrentEvent } from "@/lib/events/service";
+import { getCurrentEvent, getEventById } from "@/lib/events/service";
 
 export class JudgingError extends Error {
   constructor(
@@ -73,18 +79,10 @@ export async function getJudgeProjects(judgeId: string) {
   })) satisfies JudgeProject[];
 }
 
-export async function getCriteria(eventId: string): Promise<Criterion[]> {
-  return db
-    .select()
-    .from(criteria)
-    .where(eq(criteria.eventId, eventId))
-    .orderBy(asc(criteria.order));
-}
-
 export type ScoringProject = {
   project: Project;
   teamName: string;
-  event: typeof events.$inferSelect;
+  event: Event;
   criteria: Criterion[];
   scores: Score[];
 };
@@ -93,34 +91,18 @@ export async function getScoringProject(
   judgeId: string,
   projectId: string,
 ): Promise<ScoringProject | null> {
-  const rows = await db
-    .select({ project: projects, teamName: teams.name })
-    .from(projects)
-    .innerJoin(teams, eq(teams.id, projects.teamId))
-    .where(eq(projects.id, projectId))
-    .limit(1);
-  const found = rows[0];
+  const found = await getProjectWithTeam(projectId);
   if (!found || found.project.status !== "submitted") return null;
 
-  const eventRows = await db
-    .select()
-    .from(events)
-    .where(eq(events.id, found.project.eventId))
-    .limit(1);
-  const event = eventRows[0];
-  if (!event || !(await isJudgeAssignedToEvent(judgeId, event.id))) {
-    return null;
-  }
+  const event = await getEventById(found.project.eventId);
+  if (!event || !(await isJudgeAssignedToEvent(judgeId, event.id))) return null;
 
   return {
     project: found.project,
     teamName: found.teamName,
     event,
-    criteria: await getCriteria(event.id),
-    scores: await db
-      .select()
-      .from(scores)
-      .where(and(eq(scores.projectId, projectId), eq(scores.judgeId, judgeId))),
+    criteria: await listCriteria(event.id),
+    scores: await listJudgeScores(projectId, judgeId),
   };
 }
 
@@ -199,7 +181,7 @@ export async function getProjectAverages(
       projectId: projects.id,
       name: projects.name,
       teamName: teams.name,
-      average: sql<number | null>`avg(${scores.value})`,
+      average: avg(scores.value),
       judges: countDistinct(scores.judgeId),
     })
     .from(projects)
@@ -237,7 +219,7 @@ export async function getProjectCriteriaAverages(
       teamName: teams.name,
       criterionId: criteria.id,
       criterionName: criteria.name,
-      average: sql<number | null>`avg(${scores.value})`,
+      average: avg(scores.value),
       judges: countDistinct(scores.judgeId),
     })
     .from(projects)
@@ -308,12 +290,12 @@ export async function closeScoring(eventId: string, adminId: string) {
 }
 
 export async function listJudgesForEvent(eventId: string) {
-  return db
+  const rows = await db
     .select({
       id: users.id,
       name: users.name,
       email: users.email,
-      assigned: sql<boolean>`${judgeAssignments.userId} is not null`,
+      assignedUserId: judgeAssignments.userId,
     })
     .from(users)
     .leftJoin(
@@ -325,4 +307,9 @@ export async function listJudgesForEvent(eventId: string) {
     )
     .where(eq(users.role, "judge"))
     .orderBy(asc(users.name));
+
+  return rows.map(({ assignedUserId, ...row }) => ({
+    ...row,
+    assigned: assignedUserId !== null,
+  }));
 }
