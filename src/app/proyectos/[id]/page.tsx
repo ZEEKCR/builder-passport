@@ -23,7 +23,7 @@ export default async function ProjectDetailPage({
       <p className="kicker">
         {project.teamName} ·{" "}
         <span
-          className={`badge ${project.status === "submitted" ? "badge-sent" : "badge-draft"}`}
+          className={`badge ${project.status === "submitted" ? "badge-sent" : "badge-pending"}`}
         >
           {project.status === "submitted" ? "Enviado" : "Borrador"}
         </span>

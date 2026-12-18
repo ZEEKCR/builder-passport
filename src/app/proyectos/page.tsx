@@ -35,7 +35,7 @@ export default async function ProjectsPage() {
           {projects.map((project) => (
             <article className="list-row" key={project.id}>
               <span
-                className={`badge ${project.status === "submitted" ? "badge-sent" : "badge-draft"}`}
+                className={`badge ${project.status === "submitted" ? "badge-sent" : "badge-pending"}`}
               >
                 {project.status === "submitted" ? "Enviado" : "Borrador"}
               </span>

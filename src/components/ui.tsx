@@ -12,6 +12,25 @@ const silhouette = (
   </svg>
 );
 
+/** Ícono de aviso: decorativo, el título ya dice qué pasó. */
+const warningIcon = (
+  <svg
+    className="alert-icon"
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5" />
+    <path d="M12 7.5v.01" />
+  </svg>
+);
+
 export function Avatar({
   large = false,
   photo,
@@ -47,7 +66,7 @@ export function Alert({
   title,
   children,
 }: {
-  tone?: "info" | "ok" | "error";
+  tone?: "info" | "ok" | "error" | "warning";
   title: string;
   children?: ReactNode;
 }) {
@@ -56,13 +75,22 @@ export function Alert({
       ? "alert-ok"
       : tone === "error"
         ? "alert-error"
-        : "alert-info";
+        : tone === "warning"
+          ? "alert-warning"
+          : "alert-info";
   return (
     <div
       className={`alert ${toneClass}`}
       role={tone === "error" ? "alert" : "status"}
     >
-      <strong>{title}</strong>
+      {tone === "warning" ? (
+        <strong>
+          {warningIcon}
+          {title}
+        </strong>
+      ) : (
+        <strong>{title}</strong>
+      )}
       {children}
     </div>
   );

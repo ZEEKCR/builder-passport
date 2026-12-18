@@ -54,7 +54,7 @@ export default async function ProjectPage() {
       <p className="kicker">
         {teamName} ·{" "}
         <span
-          className={`badge ${status === "submitted" ? "badge-sent" : "badge-draft"}`}
+          className={`badge ${status === "submitted" ? "badge-sent" : "badge-pending"}`}
         >
           {status === "submitted" ? "Enviado" : "Borrador"}
         </span>
@@ -75,7 +75,7 @@ export default async function ProjectPage() {
       ) : null}
 
       {projectReturnedToDraft(project) ? (
-        <Alert tone="info" title="Tu proyecto volvió a borrador.">
+        <Alert tone="warning" title="Tu proyecto volvió a borrador.">
           <p>
             El equipo quedó con menos de {TEAM_MIN_TO_SUBMIT} integrantes, así
             que el proyecto ya no está enviado. Para que participe, completá el
