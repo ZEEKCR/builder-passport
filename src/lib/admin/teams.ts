@@ -3,11 +3,9 @@ import { and, asc, count, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { events, profiles, teamMembers, teams, users } from "@/lib/db/schema";
 import { eventIsOpen } from "@/lib/events/service";
-import {
-  syncProjectStatusAfterMembershipChange,
-  TEAM_MAX_MEMBERS,
-  TeamError,
-} from "@/lib/teams/service";
+import { revertProjectToDraftIfTeamTooSmall } from "@/lib/projects/service";
+import { TEAM_MAX_MEMBERS } from "@/lib/teams/constants";
+import { TeamError } from "@/lib/teams/service";
 
 /**
  * Panel de admin (#31): equipos con integrantes y asignación. Reusa las reglas
@@ -190,6 +188,7 @@ export async function assignToTeam(
             eq(teamMembers.userId, userId),
           ),
         );
+      await revertProjectToDraftIfTeamTooSmall(current.teamId, tx);
 
       const remaining = await tx
         .select({ userId: teamMembers.userId })
@@ -222,8 +221,6 @@ export async function assignToTeam(
     return current?.teamId ?? null;
   });
 
-  if (fromTeamId) await syncProjectStatusAfterMembershipChange(fromTeamId);
-  await syncProjectStatusAfterMembershipChange(targetTeamId);
   return { fromTeamId };
 }
 

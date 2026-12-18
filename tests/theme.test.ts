@@ -38,7 +38,9 @@ describe("modo oscuro", () => {
 
   it("el script anti-flash pone data-theme en html antes de pintar", () => {
     const layout = readFileSync("src/app/layout.tsx", "utf8");
-    expect(layout).toContain("dangerouslySetInnerHTML={{ __html: themeScript }}");
+    expect(layout).toContain(
+      "dangerouslySetInnerHTML={{ __html: themeScript }}",
+    );
     expect(layout).not.toContain("next/script");
     expect(runThemeScript("dark", false)).toBe("dark");
     expect(runThemeScript(null, true)).toBe("dark");
@@ -47,14 +49,17 @@ describe("modo oscuro", () => {
 
   it("el botón, los tokens y el logo cubren el tema oscuro", () => {
     const css = readFileSync("src/app/globals.css", "utf8");
-    const header = readFileSync("src/components/site-header-client.tsx", "utf8");
+    const header = readFileSync(
+      "src/components/site-header-client.tsx",
+      "utf8",
+    );
     const toggle = readFileSync("src/components/theme-toggle.tsx", "utf8");
     const layout = readFileSync("src/app/layout.tsx", "utf8");
     expect(css).toContain('[data-theme="dark"]');
     expect(css).toMatch(/--paper:\s*#161616/);
     expect(css).toMatch(/--ink:\s*#f7f7f7/i);
-    expect(css).toContain("[data-theme=\"dark\"] .logo-light");
-    expect(css).toContain("[data-theme=\"dark\"] .logo-dark");
+    expect(css).toContain('[data-theme="dark"] .logo-light');
+    expect(css).toContain('[data-theme="dark"] .logo-dark');
     expect(header).toContain("<ThemeToggle />");
     expect(header).not.toMatch(/<p[^>]*>\s*<form/);
     expect(header).toContain('<div className="nav-cta">');

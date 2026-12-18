@@ -40,7 +40,16 @@ export async function getEventById(eventId: string): Promise<Event | null> {
  * ZEEK), no hay cierre. La comparación usa la hora del servidor.
  */
 export function eventIsOpen(event: Event, now: Date = new Date()): boolean {
-  return event.status === "open" && !isPastClose(event, now);
+  return event.status === "open" && !isEventClosed(event, now);
+}
+
+/**
+ * Un evento está cerrado si el evento tiene estado `closed` o si ya pasó
+ * `submissions_close_at` (hora del servidor). `upcoming` no está cerrado.
+ * Es la regla única de cierre: la usan proyectos, galería y equipos (#12, vía eventIsOpen).
+ */
+export function isEventClosed(event: Event, now: Date = new Date()): boolean {
+  return event.status === "closed" || isPastClose(event, now);
 }
 
 export function isPastClose(event: Event, now: Date = new Date()): boolean {

@@ -43,6 +43,25 @@ export default async function ExportPage() {
               </p>
             </div>
           </div>
+          <div className="list-row">
+            <span aria-hidden="true">↓</span>
+            <div>
+              <p className="list-title">Proyectos</p>
+              <p className="list-sub">
+                Nombre, equipo, integrantes, problema, solución, links y
+                promedio de jueces.
+              </p>
+            </div>
+          </div>
+          <div className="list-row">
+            <span aria-hidden="true">↓</span>
+            <div>
+              <p className="list-title">Notas de jueces</p>
+              <p className="list-sub">
+                Proyecto, juez, criterio, nota, comentario y promedio.
+              </p>
+            </div>
+          </div>
         </div>
 
         <div className="check">
@@ -72,6 +91,20 @@ export default async function ExportPage() {
             formAction="/admin/exportar/equipos"
           >
             Descargar equipos
+          </button>
+          <button
+            className="btn btn-secondary"
+            type="submit"
+            formAction="/admin/exportar/proyectos"
+          >
+            Descargar proyectos
+          </button>
+          <button
+            className="btn btn-secondary"
+            type="submit"
+            formAction="/admin/exportar/notas"
+          >
+            Descargar notas de jueces
           </button>
         </div>
       </form>

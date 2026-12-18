@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
@@ -7,7 +7,7 @@ import {
   listWithoutTeamLookingForTeam,
 } from "@/lib/admin/teams";
 import { db } from "@/lib/db";
-import { profiles, teamMembers, teams } from "@/lib/db/schema";
+import { profiles, projects, teamMembers, teams } from "@/lib/db/schema";
 import { TeamError } from "@/lib/teams/service";
 import {
   createEvent,
@@ -28,7 +28,6 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await test.reset();
-  await db.execute(sql`drop table if exists projects`);
 });
 
 let codeCounter = 0;
@@ -93,7 +92,7 @@ describe("lista de equipos", () => {
     const list = await listTeamsWithMembers(event.id);
 
     expect(list).toHaveLength(1);
-    expect(list[0]).toMatchObject({ name: "Zeta", projectStatus: null });
+    expect(list[0]).toMatchObject({ name: "Zeta", projectStatus: "none" });
     expect(
       list[0].members.map((member) => [member.userId, member.role]),
     ).toEqual([
@@ -103,16 +102,17 @@ describe("lista de equipos", () => {
     expect(list[0].members[0].email).toBe(ana.email);
   });
 
-  it("cuando existe la tabla projects muestra el estado de cada equipo", async () => {
+  it("muestra el estado del proyecto de cada equipo", async () => {
     const event = await createEvent();
     const [ana, beto] = await people(2);
     const conProyecto = await team(event.id, "Con proyecto", [ana.id]);
     await team(event.id, "Sin proyecto", [beto.id]);
-    await db.execute(sql`create table projects (
-      id uuid primary key default gen_random_uuid(),
-      team_id uuid, event_id uuid, status text, updated_at timestamptz)`);
-    await db.execute(sql`insert into projects (team_id, event_id, status)
-      values (${conProyecto.id}, ${event.id}, 'submitted')`);
+    await db.insert(projects).values({
+      teamId: conProyecto.id,
+      eventId: event.id,
+      name: "Proyecto enviado",
+      status: "submitted",
+    });
 
     const list = await listTeamsWithMembers(event.id);
 
@@ -278,19 +278,41 @@ describe("asignar y mover personas", () => {
     const [a, b, c, d] = await people(4);
     const origen = await team(event.id, "Origen", [a.id, b.id, c.id]);
     const destino = await team(event.id, "Destino", [d.id]);
-    await db.execute(sql`create table projects (
-      id uuid primary key default gen_random_uuid(),
-      team_id uuid, event_id uuid, status text, updated_at timestamptz)`);
-    await db.execute(sql`insert into projects (team_id, event_id, status)
-      values (${origen.id}, ${event.id}, 'submitted')`);
+    await db.insert(projects).values({
+      teamId: origen.id,
+      eventId: event.id,
+      name: "Proyecto enviado",
+      status: "submitted",
+    });
 
     await assignToTeam(c.id, destino.id);
 
-    const result = await db.execute(
-      sql`select status from projects where team_id = ${origen.id}`,
-    );
-    const rows = (result as unknown as { rows: { status: string }[] }).rows;
-    expect(rows[0].status).toBe("draft");
+    const [project] = await db
+      .select({ status: projects.status })
+      .from(projects)
+      .where(eq(projects.teamId, origen.id));
+    expect(project.status).toBe("draft");
+  });
+
+  it("si el equipo de origen tiene 4 y el enviado sigue submitted al mover a uno", async () => {
+    const event = await createEvent();
+    const [a, b, c, d, e] = await people(5);
+    const origen = await team(event.id, "Origen", [a.id, b.id, c.id, d.id]);
+    const destino = await team(event.id, "Destino", [e.id]);
+    await db.insert(projects).values({
+      teamId: origen.id,
+      eventId: event.id,
+      name: "Proyecto enviado",
+      status: "submitted",
+    });
+
+    await assignToTeam(d.id, destino.id);
+
+    const [project] = await db
+      .select({ status: projects.status })
+      .from(projects)
+      .where(eq(projects.teamId, origen.id));
+    expect(project.status).toBe("submitted");
   });
 
   it("la lista de quienes buscan equipo excluye a quien ya tiene y a jueces", async () => {

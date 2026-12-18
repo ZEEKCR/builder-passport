@@ -12,6 +12,7 @@ import {
 } from "@/app/actions/auth";
 import { GoogleIcon } from "@/components/google-icon";
 import { ErrorText, fieldErrorProps } from "@/components/ui";
+import { cx } from "@/lib/cx";
 import { idleState } from "@/lib/forms";
 import { DEV_QUESTIONS, EXPERIENCE_LEVELS } from "@/lib/profiles/experience";
 
@@ -50,61 +51,61 @@ export function LoginForm({
       </form>
       <p className="hint">o con correo y contraseña</p>
       <form action={action}>
-      <input type="hidden" name="next" value={nextPath} />
-      {state.status === "error" && state.message ? (
-        <p id="login-error" className="error-text" role="alert" tabIndex={-1}>
-          {state.message}
-        </p>
-      ) : null}
-      <div className="field">
-        <label htmlFor="log-correo">Correo</label>
-        <input
-          id="log-correo"
-          name="email"
-          type="email"
-          autoComplete="username"
-          spellCheck={false}
-          aria-invalid={state.status === "error" || undefined}
-          aria-describedby={
-            state.status === "error"
-              ? "log-correo-ayuda login-error"
-              : "log-correo-ayuda"
-          }
-          required
-        />
-        <span id="log-correo-ayuda" className="hint">
-          El correo con el que te registraste.
-        </span>
-      </div>
-      <div className="field">
-        <label htmlFor="log-pass">Contraseña</label>
-        <input
-          id="log-pass"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          minLength={8}
-          aria-invalid={state.status === "error" || undefined}
-          aria-describedby={
-            state.status === "error"
-              ? "log-pass-ayuda login-error"
-              : "log-pass-ayuda"
-          }
-        />
-        <span id="log-pass-ayuda" className="hint">
-          Mínimo 8 caracteres.
-        </span>
-      </div>
-      <div className="btn-row">
-        <button className="btn btn-primary" type="submit" disabled={pending}>
-          {pending ? "Entrando…" : "Entrar"}
-        </button>
-        <Link className="btn btn-ghost" href="/recuperar">
-          ¿Olvidaste la contraseña?
-        </Link>
-      </div>
-    </form>
+        <input type="hidden" name="next" value={nextPath} />
+        {state.status === "error" && state.message ? (
+          <p id="login-error" className="error-text" role="alert" tabIndex={-1}>
+            {state.message}
+          </p>
+        ) : null}
+        <div className="field">
+          <label htmlFor="log-correo">Correo</label>
+          <input
+            id="log-correo"
+            name="email"
+            type="email"
+            autoComplete="username"
+            spellCheck={false}
+            aria-invalid={state.status === "error" || undefined}
+            aria-describedby={
+              state.status === "error"
+                ? "log-correo-ayuda login-error"
+                : "log-correo-ayuda"
+            }
+            required
+          />
+          <span id="log-correo-ayuda" className="hint">
+            El correo con el que te registraste.
+          </span>
+        </div>
+        <div className="field">
+          <label htmlFor="log-pass">Contraseña</label>
+          <input
+            id="log-pass"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            minLength={8}
+            aria-invalid={state.status === "error" || undefined}
+            aria-describedby={
+              state.status === "error"
+                ? "log-pass-ayuda login-error"
+                : "log-pass-ayuda"
+            }
+          />
+          <span id="log-pass-ayuda" className="hint">
+            Mínimo 8 caracteres.
+          </span>
+        </div>
+        <div className="btn-row">
+          <button className="btn btn-primary" type="submit" disabled={pending}>
+            {pending ? "Entrando…" : "Entrar"}
+          </button>
+          <Link className="btn btn-ghost" href="/recuperar">
+            ¿Olvidaste la contraseña?
+          </Link>
+        </div>
+      </form>
     </>
   );
 }
@@ -120,7 +121,7 @@ export function RegisterForm() {
           {state.message}
         </p>
       ) : null}
-      <div className={`field${errors.name ? " has-error" : ""}`}>
+      <div className={cx("field", errors.name && "has-error")}>
         <label htmlFor="reg-nombre">Nombre</label>
         <input
           id="reg-nombre"
@@ -132,7 +133,7 @@ export function RegisterForm() {
         />
         <ErrorText id="reg-nombre-error">{errors.name}</ErrorText>
       </div>
-      <div className={`field${errors.email ? " has-error" : ""}`}>
+      <div className={cx("field", errors.email && "has-error")}>
         <label htmlFor="reg-correo">Correo</label>
         <input
           id="reg-correo"
@@ -144,7 +145,7 @@ export function RegisterForm() {
         />
         <ErrorText id="reg-correo-error">{errors.email}</ErrorText>
       </div>
-      <div className={`field${errors.password ? " has-error" : ""}`}>
+      <div className={cx("field", errors.password && "has-error")}>
         <label htmlFor="reg-pass">Contraseña</label>
         <input
           id="reg-pass"

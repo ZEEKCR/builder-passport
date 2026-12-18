@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth/guards";
 import { experienceLevelLabel } from "@/lib/profiles/experience";
 import { getPublicProfile } from "@/lib/profiles/service";
 import { noindex } from "@/lib/seo/metadata";
+import { cx } from "@/lib/cx";
 import { getTeamOverviewByUsername } from "@/lib/teams/service";
 import { safeDecodeSegment } from "@/lib/validation";
 
@@ -56,7 +57,10 @@ export default async function Page({
                   {meta}
                 </p>
                 {profile.experienceLevel || profile.devBadge ? (
-                  <div className="passport-badges" style={{ marginTop: "0.75rem" }}>
+                  <div
+                    className="passport-badges"
+                    style={{ marginTop: "0.75rem" }}
+                  >
                     {profile.experienceLevel && !profile.devBadge ? (
                       <span className="badge badge-sent">
                         {experienceLevelLabel(profile.experienceLevel)}
@@ -67,7 +71,7 @@ export default async function Page({
                 ) : null}
               </div>
             </div>
-            <p className={`lead${profile.bio ? "" : " placeholder-text"}`}>
+            <p className={cx("lead", !profile.bio && "placeholder-text")}>
               {profile.bio ||
                 "La bio del participante aparece aquí (máximo 280 caracteres)."}
             </p>
@@ -119,7 +123,9 @@ export default async function Page({
                 Esta persona todavía no está en un equipo.
               </p>
             )}
-            <p className="hint">El correo no se muestra en el perfil público.</p>
+            <p className="hint">
+              El correo no se muestra en el perfil público.
+            </p>
           </aside>
         </div>
       </div>

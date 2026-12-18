@@ -63,6 +63,8 @@ export function SiteHeaderClient({ links }: { links: NavItem[] }) {
           </button>
           <nav id="nav-main" className="nav" aria-label="Principal">
             {links.map((item) => {
+              // El cierre de sesión se dibuja como formulario más abajo.
+              if (item.cta === "ghost" && item.href === "/login") return null;
               const className =
                 item.cta === "primary" ? "btn btn-primary btn-sm" : undefined;
               const link = (
@@ -86,7 +88,7 @@ export function SiteHeaderClient({ links }: { links: NavItem[] }) {
               }
               return <span key={item.href}>{link}</span>;
             })}
-            {links.some((item) => item.href === "/perfil") ? (
+            {links.some((item) => item.cta === "ghost") ? (
               <div className="nav-cta">
                 <form action={logoutAction}>
                   <button className="btn btn-ghost btn-sm" type="submit">

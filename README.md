@@ -63,22 +63,24 @@ local, la app la ignora y muestra un aviso en consola.
 
 ## Scripts
 
-| Comando                       | Qué hace                                           |
-| ----------------------------- | -------------------------------------------------- |
-| `pnpm dev`                    | Levanta la app y aplica migraciones locales.       |
-| `pnpm build` / `pnpm start`   | Build y servidor de producción.                    |
-| `pnpm lint` / `pnpm lint:fix` | ESLint.                                            |
-| `pnpm typecheck`              | Genera tipos de rutas y corre `tsc`.               |
-| `pnpm test`                   | Vitest (unitarias y de base con PGlite).           |
-| `pnpm format`                 | Prettier.                                          |
-| `pnpm db:generate`            | Genera una migración desde `src/lib/db/schema.ts`. |
-| `pnpm db:migrate:local`       | Aplica migraciones en PGlite.                      |
-| `pnpm db:migrate`             | Aplica migraciones en `DATABASE_URL` (Neon).       |
-| `pnpm db:seed`                | Crea el evento en PGlite local (idempotente).      |
-| `pnpm db:seed:remote`         | Crea el evento en Neon (`DATABASE_URL`).           |
-| `pnpm seed:admin`             | Crea o promueve el admin de `SEED_ADMIN_EMAIL`.    |
-| `pnpm seed:admin:remote`      | Lo mismo en Neon (`DATABASE_URL`).                 |
-| `pnpm db:studio`              | Drizzle Studio.                                    |
+| Comando                                  | Qué hace                                                   |
+| ---------------------------------------- | ---------------------------------------------------------- |
+| `pnpm dev`                               | Levanta la app y aplica migraciones locales.               |
+| `pnpm build` / `pnpm start`              | Build y servidor de producción.                            |
+| `pnpm lint` / `pnpm lint:fix`            | ESLint.                                                    |
+| `pnpm typecheck`                         | Genera tipos de rutas y corre `tsc`.                       |
+| `pnpm test`                              | Vitest (unitarias y de base con PGlite).                   |
+| `pnpm format`                            | Prettier.                                                  |
+| `pnpm db:generate`                       | Genera una migración desde `src/lib/db/schema.ts`.         |
+| `pnpm db:migrate:local`                  | Aplica migraciones en PGlite.                              |
+| `pnpm db:migrate`                        | Aplica migraciones en `DATABASE_URL` (Neon).               |
+| `pnpm db:seed`                           | Crea el evento en PGlite local (idempotente).              |
+| `pnpm db:seed:remote`                    | Crea el evento en Neon (`DATABASE_URL`).                   |
+| `pnpm db:seed:criteria`                  | Crea los criterios de calificación en PGlite.              |
+| `pnpm event:close-date <fecha\|ninguna>` | Cambia `submissions_close_at`. Correlo con la app apagada. |
+| `pnpm seed:admin`                        | Crea o promueve el admin de `SEED_ADMIN_EMAIL`.            |
+| `pnpm seed:admin:remote`                 | Lo mismo en Neon (`DATABASE_URL`).                         |
+| `pnpm db:studio`                         | Drizzle Studio.                                            |
 
 ### Migraciones
 
@@ -183,6 +185,21 @@ Campos del plan: `id`, `email`, `role` (`judge` o `admin`), `token` (único),
 - `accepted_at` queda en `null` hasta que la persona acepta.
 
 La pantalla para invitar y aceptar invitaciones es el issue #32.
+
+## Base de datos en el código
+
+- **Consultas:** van en `src/lib/db/queries/` (`types.ts`, `teams.ts`, `projects.ts`, `judging.ts`). Usan Drizzle, sin `sql` escrito a mano, y reciben `executor: DbExecutor = db` como último parámetro.
+- **Transacciones:** dentro de `db.transaction(async (tx) => …)` cada consulta recibe `tx`, nunca `db`. Con PGlite, usar `db` adentro cuelga el proceso.
+
+  ```ts
+  return db.transaction(async (tx) => {
+    await lockTeam(membership.teamId, tx);
+    const existing = await getProjectForTeam(membership.teamId, tx);
+    // …
+  });
+  ```
+
+- **Cierre del evento:** `isEventClosed(event)` (en `src/lib/events/service.ts`) es la regla única: cerrado si el estado es `closed` o si ya pasó `submissions_close_at`. `eventIsOpen()` la usa. No se compara la fecha a mano en otro lado.
 
 ## Pruebas
 

@@ -1,7 +1,9 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   index,
+  integer,
   pgEnum,
   pgTable,
   primaryKey,
@@ -34,6 +36,11 @@ export const eventStatusEnum = pgEnum("event_status", [
 export const teamMemberRoleEnum = pgEnum("team_member_role", [
   "lead",
   "member",
+]);
+
+export const projectStatusEnum = pgEnum("project_status", [
+  "draft",
+  "submitted",
 ]);
 
 export const consentTypeEnum = pgEnum("consent_type", ["share_with_sponsors"]);
@@ -180,6 +187,7 @@ export const events = pgTable(
     slug: text("slug").notNull(),
     startsAt: timestamptz("starts_at"),
     submissionsCloseAt: timestamptz("submissions_close_at"),
+    scoringClosedAt: timestamptz("scoring_closed_at"),
     status: eventStatusEnum("status").notNull().default("upcoming"),
     liveUrl: text("live_url"),
   },
@@ -227,6 +235,98 @@ export const teamMembers = pgTable(
 );
 
 /**
+ * Un proyecto por equipo. Nace en `draft` y pasa a `submitted` cuando el
+ * equipo lo envía antes del cierre.
+ */
+export const projects = pgTable(
+  "projects",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    teamId: uuid("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    name: text("name").notNull().default(""),
+    problem: text("problem").notNull().default(""),
+    solution: text("solution").notNull().default(""),
+    repoUrl: text("repo_url").notNull().default(""),
+    demoUrl: text("demo_url"),
+    videoUrl: text("video_url"),
+    slidesUrl: text("slides_url"),
+    status: projectStatusEnum("status").notNull().default("draft"),
+    submittedAt: timestamptz("submitted_at"),
+    updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("projects_team_id_unique").on(table.teamId),
+    index("projects_event_status_idx").on(table.eventId, table.status),
+  ],
+);
+
+/** Qué jueces califican qué evento. */
+export const judgeAssignments = pgTable(
+  "judge_assignments",
+  {
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.eventId, table.userId] }),
+    index("judge_assignments_user_id_idx").on(table.userId),
+  ],
+);
+
+/** Criterios de calificación del evento (Problema, Solución, etc.). */
+export const criteria = pgTable(
+  "criteria",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description"),
+    order: integer("order").notNull().default(0),
+  },
+  (table) => [index("criteria_event_order_idx").on(table.eventId, table.order)],
+);
+
+/** Nota de un juez a un proyecto en un criterio (1 a 5). */
+export const scores = pgTable(
+  "scores",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    judgeId: text("judge_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    criterionId: uuid("criterion_id")
+      .notNull()
+      .references(() => criteria.id, { onDelete: "cascade" }),
+    value: integer("value").notNull(),
+    comment: text("comment"),
+    updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("scores_project_judge_criterion_unique").on(
+      table.projectId,
+      table.judgeId,
+      table.criterionId,
+    ),
+    index("scores_project_id_idx").on(table.projectId),
+    check("scores_value_check", sql`${table.value} between 1 and 5`),
+  ],
+);
+
+/**
  * Invitaciones de jueces y admins (docs/PLAN.md). El token es único y vence a
  * los 7 días: si la app no manda `expires_at`, la base lo calcula igual.
  */
@@ -260,3 +360,8 @@ export type TeamMember = typeof teamMembers.$inferSelect;
 export type UserRole = (typeof userRoleEnum.enumValues)[number];
 export type Invitation = typeof invitations.$inferSelect;
 export type InvitationRole = (typeof invitationRoleEnum.enumValues)[number];
+export type Project = typeof projects.$inferSelect;
+export type ProjectStatus = (typeof projectStatusEnum.enumValues)[number];
+export type Criterion = typeof criteria.$inferSelect;
+export type Score = typeof scores.$inferSelect;
+export type JudgeAssignment = typeof judgeAssignments.$inferSelect;
