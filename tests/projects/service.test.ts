@@ -14,8 +14,8 @@ import {
   getProjectForTeam,
   getProjectForUser,
   getVisibleProject,
+  getVisibleProjects,
   listAdminProjects,
-  listVisibleProjects,
   ProjectError,
   projectReturnedToDraft,
   revertProjectToDraftIfTeamTooSmall,
@@ -493,21 +493,27 @@ describe("consulta del proyecto propio", () => {
 });
 
 describe("visibilidad de proyectos", () => {
-  it("el admin ve borradores y enviados", async () => {
+  it("el admin ve solo los enviados en la galería", async () => {
     const event = await createEvent();
     const [a, b] = await Promise.all([createUser(), createUser()]);
-    const uno = await withProject(event.id, "draft", [a.id]);
+    await withProject(event.id, "draft", [a.id]);
     const dos = await withProject(event.id, "submitted", [b.id]);
     const admin = await createUser({ role: "admin" });
 
-    const visible = await listVisibleProjects({
+    const visible = await getVisibleProjects({
       userId: admin.id,
       role: "admin",
     });
 
-    expect(visible.map((project) => project.id).sort()).toEqual(
-      [uno.project.id, dos.project.id].sort(),
-    );
+    expect(visible.map((project) => project.id)).toEqual([dos.project.id]);
+  });
+
+  it("el admin puede abrir el detalle de un borrador (lo enlaza /admin/proyectos)", async () => {
+    const event = await createEvent();
+    const [a] = await Promise.all([createUser()]);
+    const uno = await withProject(event.id, "draft", [a.id]);
+    const admin = await createUser({ role: "admin" });
+
     expect(
       await getVisibleProject(
         { userId: admin.id, role: "admin" },
@@ -524,14 +530,14 @@ describe("visibilidad de proyectos", () => {
     const juez = await createUser({ role: "judge" });
 
     expect(
-      await listVisibleProjects({ userId: juez.id, role: "judge" }),
+      await getVisibleProjects({ userId: juez.id, role: "judge" }),
     ).toEqual([]);
 
     await db
       .insert(judgeAssignments)
       .values({ eventId: event.id, userId: juez.id });
 
-    const visible = await listVisibleProjects({
+    const visible = await getVisibleProjects({
       userId: juez.id,
       role: "judge",
     });
@@ -554,7 +560,7 @@ describe("visibilidad de proyectos", () => {
     const propio = await withProject(event.id, "submitted", [a.id, b.id]);
     await withProject(event.id, "submitted", [c.id]);
 
-    const visible = await listVisibleProjects({
+    const visible = await getVisibleProjects({
       userId: a.id,
       role: "participant",
     });
@@ -578,12 +584,99 @@ describe("visibilidad de proyectos", () => {
       .set({ submissionsCloseAt: new Date(Date.now() - 1000) })
       .where(eq(events.id, event.id));
 
-    const visible = await listVisibleProjects({
+    const visible = await getVisibleProjects({
       userId: a.id,
       role: "participant",
     });
 
     expect(visible.map((project) => project.id).sort()).toEqual(
+      [propio.project.id, otro.project.id].sort(),
+    );
+  });
+
+  it("después del cierre un juez sin asignar ve los enviados", async () => {
+    const event = await createEvent({ closeAt: new Date(Date.now() - 1000) });
+    const [a, b] = await Promise.all([createUser(), createUser()]);
+    const borrador = await withProject(event.id, "draft", [a.id]);
+    const enviado = await withProject(event.id, "submitted", [b.id]);
+    const juez = await createUser({ role: "judge" });
+    const viewer = { userId: juez.id, role: "judge" as const };
+
+    const visible = await getVisibleProjects(viewer);
+
+    expect(visible.map((project) => project.id)).toEqual([enviado.project.id]);
+    expect(await getVisibleProject(viewer, enviado.project.id)).not.toBeNull();
+    expect(await getVisibleProject(viewer, borrador.project.id)).toBeNull();
+  });
+
+  it("un juez sin asignar no ve nada antes del cierre", async () => {
+    const event = await createEvent();
+    const [b] = await Promise.all([createUser()]);
+    await withProject(event.id, "submitted", [b.id]);
+    const juez = await createUser({ role: "judge" });
+
+    expect(
+      await getVisibleProjects({ userId: juez.id, role: "judge" }),
+    ).toEqual([]);
+  });
+
+  it("con estado closed y sin fecha la galería se abre a los participantes", async () => {
+    const event = await createEvent({ closeAt: null, status: "closed" });
+    const [participante, b, c] = await Promise.all([
+      createUser(),
+      createUser(),
+      createUser(),
+    ]);
+    const enviado = await withProject(event.id, "submitted", [b.id]);
+    await withProject(event.id, "draft", [c.id]);
+
+    const visible = await getVisibleProjects({
+      userId: participante.id,
+      role: "participant",
+    });
+
+    expect(visible.map((project) => project.id)).toEqual([enviado.project.id]);
+  });
+
+  it("después del cierre el participante no ve su propio borrador en la galería", async () => {
+    const event = await createEvent({ closeAt: new Date(Date.now() - 1000) });
+    const [a] = await Promise.all([createUser()]);
+    const propio = await withProject(event.id, "draft", [a.id]);
+    const viewer = { userId: a.id, role: "participant" as const };
+
+    expect(await getVisibleProjects(viewer)).toEqual([]);
+    expect(await getVisibleProject(viewer, propio.project.id)).toBeNull();
+  });
+
+  it("antes del cierre el participante ve su propio borrador", async () => {
+    const event = await createEvent();
+    const [a] = await Promise.all([createUser()]);
+    const propio = await withProject(event.id, "draft", [a.id]);
+
+    const visible = await getVisibleProjects({
+      userId: a.id,
+      role: "participant",
+    });
+
+    expect(visible.map((project) => project.id)).toEqual([propio.project.id]);
+  });
+
+  it("la galería cambia en el segundo exacto del cierre", async () => {
+    const closeAt = new Date(Date.now() + 60_000);
+    const event = await createEvent({ closeAt });
+    const [a, b] = await Promise.all([createUser(), createUser()]);
+    const propio = await withProject(event.id, "submitted", [a.id]);
+    const otro = await withProject(event.id, "submitted", [b.id]);
+    const viewer = { userId: a.id, role: "participant" as const };
+
+    const antes = await getVisibleProjects(
+      viewer,
+      new Date(closeAt.getTime() - 1),
+    );
+    expect(antes.map((project) => project.id)).toEqual([propio.project.id]);
+
+    const alCierre = await getVisibleProjects(viewer, closeAt);
+    expect(alCierre.map((project) => project.id).sort()).toEqual(
       [propio.project.id, otro.project.id].sort(),
     );
   });
@@ -594,7 +687,7 @@ describe("visibilidad de proyectos", () => {
     await team(event.id, "Archivado", [a.id], { archived: true });
 
     expect(
-      await listVisibleProjects({ userId: a.id, role: "participant" }),
+      await getVisibleProjects({ userId: a.id, role: "participant" }),
     ).toEqual([]);
   });
 
@@ -613,6 +706,16 @@ describe("visibilidad de proyectos", () => {
     expect(
       await canViewProject({ userId: "x", role: "judge" }, project, row),
     ).toBe(false);
+
+    const despuesDelCierre = new Date(row.submissionsCloseAt!.getTime() + 1);
+    expect(
+      await canViewProject(
+        { userId: "x", role: "judge" },
+        project,
+        row,
+        despuesDelCierre,
+      ),
+    ).toBe(true);
   });
 });
 

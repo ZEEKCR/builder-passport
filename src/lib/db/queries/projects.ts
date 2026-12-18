@@ -1,10 +1,48 @@
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { projects, type Project } from "@/lib/db/schema";
+import { projects, teams, type Project } from "@/lib/db/schema";
 import type { DbExecutor } from "./types";
 
 export type ProjectValues = typeof projects.$inferInsert;
+
+export type ProjectWithTeamName = { project: Project; teamName: string };
+
+/** Proyectos del evento con el nombre del equipo, los últimos enviados primero. */
+export async function listProjectsWithTeam(
+  filter: { eventId: string; status?: Project["status"]; teamId?: string },
+  executor: DbExecutor = db,
+): Promise<ProjectWithTeamName[]> {
+  return executor
+    .select({ project: projects, teamName: teams.name })
+    .from(projects)
+    .innerJoin(teams, eq(teams.id, projects.teamId))
+    .where(
+      and(
+        eq(projects.eventId, filter.eventId),
+        filter.status !== undefined
+          ? eq(projects.status, filter.status)
+          : undefined,
+        filter.teamId !== undefined
+          ? eq(projects.teamId, filter.teamId)
+          : undefined,
+      ),
+    )
+    .orderBy(desc(projects.submittedAt), desc(projects.updatedAt));
+}
+
+export async function getProjectWithTeam(
+  projectId: string,
+  executor: DbExecutor = db,
+): Promise<ProjectWithTeamName | null> {
+  const rows = await executor
+    .select({ project: projects, teamName: teams.name })
+    .from(projects)
+    .innerJoin(teams, eq(teams.id, projects.teamId))
+    .where(eq(projects.id, projectId))
+    .limit(1);
+  return rows[0] ?? null;
+}
 
 export async function getProjectForTeam(
   teamId: string,

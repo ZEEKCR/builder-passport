@@ -1,6 +1,7 @@
 import { and, asc, count, countDistinct, eq, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { isJudgeAssignedToEvent } from "@/lib/db/queries/judging";
 import {
   criteria,
   events,
@@ -37,23 +38,9 @@ export type JudgeProject = {
   scoredCount: number;
 };
 
-async function assignmentExists(judgeId: string, eventId: string) {
-  const [row] = await db
-    .select({ userId: judgeAssignments.userId })
-    .from(judgeAssignments)
-    .where(
-      and(
-        eq(judgeAssignments.userId, judgeId),
-        eq(judgeAssignments.eventId, eventId),
-      ),
-    )
-    .limit(1);
-  return Boolean(row);
-}
-
 export async function getJudgeProjects(judgeId: string) {
   const event = await getCurrentEvent();
-  if (!event || !(await assignmentExists(judgeId, event.id))) return [];
+  if (!event || !(await isJudgeAssignedToEvent(judgeId, event.id))) return [];
 
   const rows = await db
     .select({ project: projects, teamName: teams.name })
@@ -121,7 +108,9 @@ export async function getScoringProject(
     .where(eq(events.id, found.project.eventId))
     .limit(1);
   const event = eventRows[0];
-  if (!event || !(await assignmentExists(judgeId, event.id))) return null;
+  if (!event || !(await isJudgeAssignedToEvent(judgeId, event.id))) {
+    return null;
+  }
 
   return {
     project: found.project,

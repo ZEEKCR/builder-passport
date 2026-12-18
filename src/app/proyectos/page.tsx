@@ -1,14 +1,14 @@
 import Link from "next/link";
 
 import { requireUser } from "@/lib/auth/guards";
-import { listVisibleProjects } from "@/lib/projects/service";
+import { getVisibleProjects } from "@/lib/projects/service";
 
 export const metadata = { title: "Proyectos" };
 export const instant = false;
 
 export default async function ProjectsPage() {
   const session = await requireUser();
-  const projects = await listVisibleProjects({
+  const projects = await getVisibleProjects({
     userId: session.user.id,
     role: session.user.role,
   });
@@ -34,7 +34,9 @@ export default async function ProjectsPage() {
         <div className="list">
           {projects.map((project) => (
             <article className="list-row" key={project.id}>
-              <span className="badge badge-draft">
+              <span
+                className={`badge ${project.status === "submitted" ? "badge-sent" : "badge-draft"}`}
+              >
                 {project.status === "submitted" ? "Enviado" : "Borrador"}
               </span>
               <div>

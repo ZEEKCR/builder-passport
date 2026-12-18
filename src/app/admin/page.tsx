@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getAdminTotals } from "@/lib/admin/service";
 import { requireRole } from "@/lib/auth/guards";
 import type { Event } from "@/lib/db/schema";
-import { getCurrentEvent, isPastClose } from "@/lib/events/service";
+import { getCurrentEvent, isEventClosed } from "@/lib/events/service";
 import { noindex } from "@/lib/seo/metadata";
 
 export const metadata = { title: "Panel de admin", robots: noindex };
@@ -11,7 +11,7 @@ export const instant = false;
 
 /** Estado en español. Si ya pasó la fecha de cierre, cuenta como cerrado. */
 function eventStatus(event: Event): { label: string; className: string } {
-  if (event.status === "closed" || isPastClose(event)) {
+  if (isEventClosed(event)) {
     return { label: "Cerrado", className: "badge-closed" };
   }
   if (event.status === "upcoming") {

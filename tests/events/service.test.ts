@@ -4,6 +4,7 @@ import { createTeam } from "@/lib/teams/service";
 import {
   eventIsOpen,
   getCurrentEvent,
+  isEventClosed,
   isPastClose,
 } from "@/lib/events/service";
 import { parseCloseAt } from "../../scripts/close-date";
@@ -72,6 +73,51 @@ describe("cierre del evento sin fecha", () => {
 
     const current = await getCurrentEvent();
     expect(current?.id).toBe(withDate.id);
+  });
+});
+
+describe("isEventClosed", () => {
+  const closeAt = new Date("2026-12-20T18:00:00.000Z");
+
+  it("un evento abierto no está cerrado 1 ms antes del cierre", async () => {
+    const event = await createEvent({ closeAt });
+    const now = new Date(closeAt.getTime() - 1);
+
+    expect(isEventClosed(event, now)).toBe(false);
+    expect(eventIsOpen(event, now)).toBe(true);
+  });
+
+  it("en el segundo exacto del cierre ya está cerrado", async () => {
+    const event = await createEvent({ closeAt });
+
+    expect(isEventClosed(event, closeAt)).toBe(true);
+    expect(eventIsOpen(event, closeAt)).toBe(false);
+  });
+
+  it("1 ms después del cierre sigue cerrado", async () => {
+    const event = await createEvent({ closeAt });
+    const now = new Date(closeAt.getTime() + 1);
+
+    expect(isEventClosed(event, now)).toBe(true);
+  });
+
+  it("un evento con estado closed está cerrado aunque no tenga fecha", async () => {
+    const event = await createEvent({ closeAt: null, status: "closed" });
+
+    expect(isEventClosed(event)).toBe(true);
+  });
+
+  it("un evento upcoming sin fecha no está cerrado ni abierto", async () => {
+    const event = await createEvent({ closeAt: null, status: "upcoming" });
+
+    expect(isEventClosed(event)).toBe(false);
+    expect(eventIsOpen(event)).toBe(false);
+  });
+
+  it("un evento open sin fecha no está cerrado", async () => {
+    const event = await createEvent({ closeAt: null, status: "open" });
+
+    expect(isEventClosed(event)).toBe(false);
   });
 });
 

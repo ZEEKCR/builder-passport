@@ -1,4 +1,4 @@
-import { and, count, eq, isNull } from "drizzle-orm";
+import { and, count, eq, inArray, isNull } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { teamMembers, teams } from "@/lib/db/schema";
@@ -39,6 +39,21 @@ export async function countTeamMembers(
     .from(teamMembers)
     .where(eq(teamMembers.teamId, teamId));
   return Number(row.value);
+}
+
+/** Integrantes por equipo. Los equipos sin integrantes no aparecen en el mapa. */
+export async function countMembersByTeam(
+  teamIds: string[],
+  executor: DbExecutor = db,
+): Promise<Map<string, number>> {
+  if (teamIds.length === 0) return new Map();
+
+  const rows = await executor
+    .select({ teamId: teamMembers.teamId, value: count() })
+    .from(teamMembers)
+    .where(inArray(teamMembers.teamId, teamIds))
+    .groupBy(teamMembers.teamId);
+  return new Map(rows.map((row) => [row.teamId, Number(row.value)]));
 }
 
 /**

@@ -1,20 +1,24 @@
-import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { isJudgeAssignedToEvent } from "@/lib/db/queries/judging";
 import {
+  countMembersByTeam,
   countTeamMembers,
   getMembershipInEvent,
   lockTeam,
 } from "@/lib/db/queries/teams";
 import {
   getProjectForTeam,
+  getProjectWithTeam,
   insertProject,
+  listProjectsWithTeam,
   revertSubmittedProject,
   updateProject,
+  type ProjectWithTeamName,
 } from "@/lib/db/queries/projects";
 import type { DbExecutor } from "@/lib/db/queries/types";
 import {
-  judgeAssignments,
   projects,
   teamMembers,
   teams,
@@ -26,7 +30,7 @@ import {
   eventIsOpen,
   getCurrentEvent,
   getEventById,
-  isPastClose,
+  isEventClosed,
 } from "@/lib/events/service";
 import { TEAM_MIN_TO_SUBMIT } from "@/lib/teams/constants";
 import {
@@ -244,43 +248,49 @@ export function projectReturnedToDraft(
   return project?.status === "draft" && project.submittedAt !== null;
 }
 
-async function isJudgeAssigned(userId: string, eventId: string) {
-  const [row] = await db
-    .select({ userId: judgeAssignments.userId })
-    .from(judgeAssignments)
-    .where(
-      and(
-        eq(judgeAssignments.userId, userId),
-        eq(judgeAssignments.eventId, eventId),
-      ),
-    )
-    .limit(1);
-  return Boolean(row);
-}
-
 export type Viewer = {
   userId: string;
   role: "participant" | "judge" | "admin";
 };
 
-/** Reglas de visibilidad de la galería y el detalle (docs/PLAN.md). */
+/**
+ * Qué parte de la galería ve cada persona (docs/PLAN.md, "Galería"):
+ * - Después del cierre, todas las personas con sesión ven los enviados.
+ * - Antes del cierre: admins y jueces asignados ven los enviados; jueces sin
+ *   asignar, nada; participantes, solo el proyecto de su equipo.
+ */
+type GalleryScope = "submitted" | "own-team" | "none";
+
+async function galleryScope(
+  viewer: Viewer,
+  event: Event,
+  now: Date,
+): Promise<GalleryScope> {
+  if (isEventClosed(event, now)) return "submitted";
+  if (viewer.role === "admin") return "submitted";
+  if (viewer.role === "judge") {
+    return (await isJudgeAssignedToEvent(viewer.userId, event.id))
+      ? "submitted"
+      : "none";
+  }
+  return "own-team";
+}
+
+/**
+ * Reglas de visibilidad del detalle (docs/PLAN.md). El admin abre cualquier
+ * proyecto, borradores incluidos, porque /admin/proyectos enlaza a este detalle.
+ */
 export async function canViewProject(
   viewer: Viewer,
   project: Project,
   event: Event,
+  now: Date = new Date(),
 ): Promise<boolean> {
   if (viewer.role === "admin") return true;
 
-  if (viewer.role === "judge") {
-    return (
-      project.status === "submitted" &&
-      (await isJudgeAssigned(viewer.userId, event.id))
-    );
-  }
-
-  if (isPastClose(event)) {
-    return project.status === "submitted";
-  }
+  const scope = await galleryScope(viewer, event, now);
+  if (scope === "submitted") return project.status === "submitted";
+  if (scope === "none") return false;
 
   const membership = await getMembershipInEvent(viewer.userId, event.id);
   return membership?.teamId === project.teamId;
@@ -289,22 +299,14 @@ export async function canViewProject(
 export async function getVisibleProject(
   viewer: Viewer,
   projectId: string,
+  now: Date = new Date(),
 ): Promise<ProjectWithTeam | null> {
-  const rows = await db
-    .select({
-      project: projects,
-      teamName: teams.name,
-    })
-    .from(projects)
-    .innerJoin(teams, eq(teams.id, projects.teamId))
-    .where(eq(projects.id, projectId))
-    .limit(1);
-  const found = rows[0];
+  const found = await getProjectWithTeam(projectId);
   if (!found) return null;
 
   const event = await getEventById(found.project.eventId);
   if (!event) return null;
-  if (!(await canViewProject(viewer, found.project, event))) return null;
+  if (!(await canViewProject(viewer, found.project, event, now))) return null;
 
   return {
     ...found.project,
@@ -313,60 +315,34 @@ export async function getVisibleProject(
   };
 }
 
-export async function listVisibleProjects(
+/** Galería: proyectos que la persona puede ver según "Galería" del plan (#25, la usa #26). */
+export async function getVisibleProjects(
   viewer: Viewer,
+  now: Date = new Date(),
 ): Promise<ProjectWithTeam[]> {
   const event = await getCurrentEvent();
   if (!event) return [];
 
-  const base = db
-    .select({ project: projects, teamName: teams.name })
-    .from(projects)
-    .innerJoin(teams, eq(teams.id, projects.teamId));
-
-  let rows: { project: Project; teamName: string }[] = [];
-
-  if (viewer.role === "admin") {
-    rows = await base
-      .where(eq(projects.eventId, event.id))
-      .orderBy(desc(projects.submittedAt), desc(projects.updatedAt));
-  } else if (viewer.role === "judge") {
-    if (await isJudgeAssigned(viewer.userId, event.id)) {
-      rows = await base
-        .where(
-          and(eq(projects.eventId, event.id), eq(projects.status, "submitted")),
-        )
-        .orderBy(desc(projects.submittedAt), desc(projects.updatedAt));
-    }
-  } else if (isPastClose(event)) {
-    rows = await base
-      .where(
-        and(eq(projects.eventId, event.id), eq(projects.status, "submitted")),
-      )
-      .orderBy(desc(projects.submittedAt), desc(projects.updatedAt));
-  } else {
+  const scope = await galleryScope(viewer, event, now);
+  let rows: ProjectWithTeamName[] = [];
+  if (scope === "submitted") {
+    rows = await listProjectsWithTeam({
+      eventId: event.id,
+      status: "submitted",
+    });
+  } else if (scope === "own-team") {
     const membership = await getMembershipInEvent(viewer.userId, event.id);
     if (membership) {
-      rows = await base.where(eq(projects.teamId, membership.teamId)).limit(1);
+      rows = await listProjectsWithTeam({
+        eventId: event.id,
+        teamId: membership.teamId,
+      });
     }
   }
 
-  const memberCounts = rows.length
-    ? await db
-        .select({ teamId: teamMembers.teamId, value: count() })
-        .from(teamMembers)
-        .where(
-          inArray(
-            teamMembers.teamId,
-            rows.map((row) => row.project.teamId),
-          ),
-        )
-        .groupBy(teamMembers.teamId)
-    : [];
-  const counts = new Map(
-    memberCounts.map((row) => [row.teamId, Number(row.value)]),
+  const counts = await countMembersByTeam(
+    rows.map((row) => row.project.teamId),
   );
-
   return rows.map((row) => ({
     ...row.project,
     teamName: row.teamName,
