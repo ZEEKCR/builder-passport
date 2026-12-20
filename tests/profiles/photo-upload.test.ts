@@ -22,4 +22,10 @@ describe("subida de foto de perfil", () => {
       "La foto no puede pesar más de 2 MB.",
     );
   });
+
+  it("el input oculto de foto no hereda el ancho del selector visible", () => {
+    const css = readFileSync("src/app/globals.css", "utf8");
+    expect(css).toContain("width: 1px !important");
+    expect(css).toContain('input[type="file"]:not(.visually-hidden)');
+  });
 });

@@ -6,9 +6,7 @@
 
 ## Qué se hizo
 
-- Server Actions aceptan 4 MB. `/registro` y `/perfil` rechazan fotos de más de 2 MB o que no sean JPG, PNG o WebP.
-- Revisé a 360 px y escritorio, claro y oscuro: `/`, `/registro`, `/login`, `/recuperar`, `/restablecer/[token]`, `/perfil`, `/u/[username]`, `/equipo`, `/equipo/unirse/[codigo]`, `/buscar-equipo`, `/proyecto`, `/proyectos`, `/terminos` y `/privacidad`.
-- Subí contraste de bordes, foco visible, targets táctiles y etiquetas de error. El menú móvil ahora ocupa todo el ancho.
+- Server Actions aceptan 4 MB. `/registro` y `/perfil` rechazan fotos de más de 2 MB o que no sean JPG, PNG o WebP. Revisé a 360 px y escritorio las pantallas de participante. El input oculto de foto ya no ensancha `/registro`; también subí contraste, foco, targets y el menú móvil.
 
 ## Archivos y rutas principales
 
@@ -18,7 +16,10 @@
 
 - Límite de 4 MB por el overhead de multipart. El servidor también valida la foto.
 
+## Pendiente o problemas conocidos
+
+- No abrí issues `bug`. Siguen: galería vacía hasta `projects`, foto sin token de Blob, selector nativo en inglés.
+
 ## Qué necesitan saber los demás
 
 - Diego: toqué `next.config.ts` y `src/app/actions/auth.ts`. Pedir revisión.
-- No abrí issues `bug`. Siguen: galería vacía hasta `projects`, foto sin token de Blob, selector nativo en inglés.
