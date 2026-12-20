@@ -1,7 +1,11 @@
 import Link from "next/link";
 
 import { leaveTeamAction, removeMemberAction } from "@/app/equipo/actions";
-import { ConfirmSubmit, InviteCode, TeamNotice } from "@/app/equipo/invite-code";
+import {
+  ConfirmSubmit,
+  InviteCode,
+  TeamNotice,
+} from "@/app/equipo/invite-code";
 import { CreateTeamForm, JoinCodeForm } from "@/components/forms/team-forms";
 import { Alert, Avatar } from "@/components/ui";
 import { requireRole } from "@/lib/auth/guards";
@@ -24,7 +28,9 @@ export default async function Page() {
     return (
       <div className="page">
         <div className="wrap">
-          <p className="kicker">{event?.name ?? "Builder Challenge IID 2026"}</p>
+          <p className="kicker">
+            {event?.name ?? "Builder Challenge IID 2026"}
+          </p>
           <TeamNotice />
           <h1 className="page-title">Todavía no estás en un equipo</h1>
           <p className="lead">
@@ -58,7 +64,7 @@ export default async function Page() {
         <TeamNotice />
         <h1 className="page-title">{overview.team.name}</h1>
         <p
-          className={`lead${overview.team.description ? "" : " placeholder-text"}`}
+          className={`lead ${overview.team.description ? "" : "placeholder-text"}`}
         >
           {overview.team.description ||
             "Este equipo todavía no tiene descripción."}
@@ -81,7 +87,7 @@ export default async function Page() {
           {deliverySlots(count).map((slot, index) => (
             <span
               key={index}
-              className={`slot${slot === "filled" ? " is-filled" : ""}${slot === "needed" ? " is-needed" : ""}`}
+              className={`slot ${slot === "filled" ? "is-filled" : ""} ${slot === "needed" ? "is-needed" : ""}`}
             />
           ))}
         </div>

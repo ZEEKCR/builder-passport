@@ -84,9 +84,14 @@ export function Field({
   const fieldId = id ?? `field-${name}`;
   const isPassword = type === "password";
   const [visible, setVisible] = useState(false);
+  const hintId = hint ? `${fieldId}-hint` : undefined;
+  const errorId = error ? `${fieldId}-error` : undefined;
+  const describedBy = [errorId, !error ? hintId : undefined]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <div className={`field${error ? " has-error" : ""}`}>
+    <div className={`field ${error ? "has-error" : ""}`}>
       <label htmlFor={fieldId}>
         {label}
         {props.required ? <span className="req"> *</span> : null}
@@ -97,7 +102,7 @@ export function Field({
           name={name}
           type={isPassword && visible ? "text" : type}
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${fieldId}-error` : undefined}
+          aria-describedby={describedBy || undefined}
           {...props}
         />
         {isPassword ? (
@@ -140,7 +145,11 @@ export function Field({
           </button>
         ) : null}
       </div>
-      {hint && !error ? <span className="hint">{hint}</span> : null}
+      {hint && !error ? (
+        <span id={hintId} className="hint">
+          {hint}
+        </span>
+      ) : null}
       {error ? (
         <span id={`${fieldId}-error`} className="error-text">
           {error}

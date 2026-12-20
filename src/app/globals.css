@@ -161,9 +161,11 @@
   --surface: #ffffff;
   --muted: #5c5c5c;
   --line: rgba(22, 22, 22, 0.14);
-  --line-strong: rgba(22, 22, 22, 0.28);
+  /* 52 % de negro sobre papel: el borde de campos llega a 3:1 (AA de UI). */
+  --line-strong: rgba(22, 22, 22, 0.52);
   --error: #9b1c1c;
   --error-bg: #f8eaea;
+  --ok-text: #047857;
   --radius: 2px;
   --font-sans:
     var(--font-geist), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -201,6 +203,7 @@
   --line-strong: rgba(247, 247, 247, 0.4);
   --error: #ff8a80; /* #9B1C1C no llega a AA sobre negro; este tono sí (7,93:1) */
   --error-bg: #3a1818;
+  --ok-text: #01e576;
   --focus: var(--green); /* el violeta #6335ED sobre negro es 2,81:1, no AA */
   --accent-line: var(--green);
 }
@@ -485,10 +488,20 @@ a {
   }
   .site-header.is-open .nav {
     display: flex;
+    border-bottom-color: var(--line-strong);
+  }
+  .nav span,
+  .nav .nav-cta {
+    display: block;
+    width: 100%;
   }
   .nav a {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 2.75rem;
     padding: 0.75rem 0;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-strong);
   }
   .nav a[aria-current="page"] {
     border-bottom-color: var(--accent-line);
@@ -1052,6 +1065,9 @@ a.list-row:hover .list-title {
 .slot.is-needed {
   background: var(--violet);
 }
+[data-theme="dark"] .slot.is-needed {
+  background: var(--green);
+}
 
 /* Project form / checklist */
 .check-list {
@@ -1131,6 +1147,9 @@ a.list-row:hover .list-title {
 }
 .site-footer a {
   color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
 }
 
 /* Hub */
@@ -1229,14 +1248,17 @@ a.list-row:hover .list-title {
 }
 .visually-hidden {
   position: absolute !important;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  width: 1px !important;
+  height: 1px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1299,17 +1321,19 @@ img.avatar.avatar-lg {
 
 /* Componentes de Diego (wizard, pasaporte, FAQ, criterios) sobre los tokens del prototipo. */
 /* Selector de archivos con la misma línea visual de los botones. */
-input[type="file"] {
+input[type="file"]:not(.visually-hidden) {
   font-size: 0.875rem;
   width: 100%;
   max-width: 100%;
   min-width: 0;
+  min-height: 2.75rem;
 }
 input[type="file"]::file-selector-button {
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 500;
   margin-right: 0.75rem;
+  min-height: 2.75rem;
   padding: 0.4rem 0.75rem;
   background: transparent;
   color: var(--ink);
@@ -1936,8 +1960,13 @@ input[type="file"]::file-selector-button:hover {
 .photo-picker {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 1rem;
   margin-top: 0.5rem;
+}
+.photo-picker:focus-within .btn {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
 }
 .photo-preview {
   flex-shrink: 0;
@@ -1968,7 +1997,7 @@ input[type="file"]::file-selector-button:hover {
   align-items: flex-start;
   gap: 0.8rem;
   padding: 0.95rem 1rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: 12px;
   background: var(--surface);
   cursor: pointer;
@@ -1979,10 +2008,19 @@ input[type="file"]::file-selector-button:hover {
 .level-card:hover {
   border-color: var(--line-strong);
 }
+.level-card:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
 .level-card.is-selected {
   border-color: var(--violet);
   background: rgba(99, 53, 237, 0.08);
   box-shadow: inset 0 0 0 1px var(--violet);
+}
+[data-theme="dark"] .level-card.is-selected {
+  border-color: var(--green);
+  background: rgba(1, 229, 118, 0.1);
+  box-shadow: inset 0 0 0 1px var(--green);
 }
 .level-radio {
   position: relative;
@@ -1996,12 +2034,18 @@ input[type="file"]::file-selector-button:hover {
 .level-card.is-selected .level-radio {
   border-color: var(--violet);
 }
+[data-theme="dark"] .level-card.is-selected .level-radio {
+  border-color: var(--green);
+}
 .level-card.is-selected .level-radio::after {
   content: "";
   position: absolute;
   inset: 0.2rem;
   border-radius: 50%;
   background: var(--violet);
+}
+[data-theme="dark"] .level-card.is-selected .level-radio::after {
+  background: var(--green);
 }
 .level-name {
   display: block;
@@ -2048,13 +2092,14 @@ input[type="file"]::file-selector-button:hover {
   font-size: 0.75rem;
 }
 .quiz-status.ok {
-  color: var(--green);
+  color: var(--ok-text);
 }
 .quiz-status.bad {
   color: var(--error);
 }
 .stack-groups {
   max-height: 21rem;
+  overflow-x: hidden;
   overflow-y: auto;
   padding-right: 0.25rem;
 }
@@ -2171,8 +2216,8 @@ input[type="file"]::file-selector-button:hover {
 
 /* La insignia se lee mejor junto a los badges. */
 .dev-badge {
-  width: 2.35rem;
-  height: 2.35rem;
+  width: 2.75rem;
+  height: 2.75rem;
 }
 .dev-badge-code {
   font-size: 0.6rem;
@@ -2277,6 +2322,10 @@ button.dev-badge {
   border-color: var(--violet);
   background: var(--violet);
 }
+[data-theme="dark"] .quiz-dot.is-current {
+  border-color: var(--green);
+  background: var(--green);
+}
 .quiz-question {
   animation: quiz-question-in 0.2s ease-out;
 }
@@ -2294,8 +2343,8 @@ button.dev-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.3rem;
-  height: 1.3rem;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   border: 1px solid var(--line-strong);
   border-radius: 50%;
@@ -2494,7 +2543,7 @@ button.dev-badge {
   list-style: disc;
 }
 .legal-page li::marker {
-  color: var(--green);
+  color: var(--ink);
 }
 .legal-page strong {
   color: var(--ink);
@@ -2609,4 +2658,8 @@ main > .wrap {
 .assign-form .error-text {
   flex-basis: 100%;
   margin: 0;
+}
+
+.login-google {
+  width: 100%;
 }

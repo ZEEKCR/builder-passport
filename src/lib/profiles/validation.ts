@@ -95,6 +95,7 @@ export function bioError(value: string): string | null {
 
 export const PHOTO_MAX_BYTES = 2 * 1024 * 1024;
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export const PHOTO_ACCEPT = PHOTO_TYPES.join(",");
 
 export function photoError(file: {
   size: number;
@@ -105,4 +106,12 @@ export function photoError(file: {
   if (!PHOTO_TYPES.includes(file.type as (typeof PHOTO_TYPES)[number]))
     return "La foto tiene que ser JPG, PNG o WebP.";
   return null;
+}
+
+/** Foto opcional del registro: vacía está bien; si hay archivo, se valida. */
+export function optionalPhotoError(
+  value: FormDataEntryValue | null,
+): string | null {
+  if (!(value instanceof File) || value.size === 0) return null;
+  return photoError(value);
 }

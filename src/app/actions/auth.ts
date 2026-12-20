@@ -25,7 +25,7 @@ import {
   isDevQuizCorrect,
   type ExperienceLevel,
 } from "@/lib/profiles/experience";
-import { parseSkills } from "@/lib/profiles/validation";
+import { optionalPhotoError, parseSkills } from "@/lib/profiles/validation";
 import { normalizeUsername, usernameError } from "@/lib/profiles/validation";
 
 const emailSchema = z.email("Escribí un correo válido.");
@@ -145,6 +145,15 @@ export async function registerAction(
       hello: parsed.data.devHello,
     });
   const skills = parseSkills(parsed.data.skills ?? "");
+
+  const photoProblem = optionalPhotoError(formData.get("photo"));
+  if (photoProblem) {
+    return {
+      status: "error",
+      message: photoProblem,
+      fieldErrors: { photo: photoProblem },
+    };
+  }
 
   let userId: string;
   try {
@@ -358,6 +367,15 @@ export async function completeOnboardingAction(
       hello: parsed.data.devHello,
     });
   const skills = parseSkills(parsed.data.skills ?? "");
+
+  const photoProblem = optionalPhotoError(formData.get("photo"));
+  if (photoProblem) {
+    return {
+      status: "error",
+      message: photoProblem,
+      fieldErrors: { photo: photoProblem },
+    };
+  }
 
   try {
     await createProfileForUser({

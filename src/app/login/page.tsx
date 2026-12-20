@@ -35,7 +35,9 @@ export default async function Page({
         ) : null}
         <LoginForm
           nextPath={nextPath}
-          googleEnabled={Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)}
+          googleEnabled={Boolean(
+            env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET,
+          )}
         />
         <p className="hint" style={{ marginTop: "1.25rem" }}>
           ¿No tenés cuenta? <Link href="/registro">Creá tu perfil</Link>.
