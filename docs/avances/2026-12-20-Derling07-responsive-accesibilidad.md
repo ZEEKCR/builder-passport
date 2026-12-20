@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-20
 - **Autor:** Derling Torres (`Derling07`)
-- **Issue:** #20 · **PR:** por abrir
+- **Issue:** #20 · **PR:** #65
 
 ## Qué se hizo
 
