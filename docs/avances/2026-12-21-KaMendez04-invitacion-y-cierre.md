@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-21
 - **Autor:** Katheryn Méndez (`KaMendez04`)
-- **Issue:** #32 y #34 (revisión del #62) · **PR:** pendiente
+- **Issue:** #32 y #34 (revisión del #62) · **PR:** #67
 
 ## Qué se hizo
 
