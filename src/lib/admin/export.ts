@@ -9,7 +9,11 @@ import {
   scores,
   users,
 } from "@/lib/db/schema";
-import { getProjectAverages } from "@/lib/judging/service";
+import {
+  getCriteria,
+  getProjectAverages,
+  getProjectCriteriaAverages,
+} from "@/lib/judging/service";
 import {
   listAdminProjects,
   listParticipantEmailsForProject,
@@ -50,14 +54,35 @@ export function toCsv(rows: (string | number | null | undefined)[][]): string {
   return BOM + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
 }
 
+const COSTA_RICA = "America/Costa_Rica";
+
 /** Fecha de hoy en Costa Rica, como 2026-12-15. */
 export function exportDate(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Costa_Rica",
+    timeZone: COSTA_RICA,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).format(now);
+}
+
+/**
+ * Fecha y hora en Costa Rica, como `2026-12-10 06:00`. Formato estable para
+ * Excel: se puede ordenar y no depende de la zona del servidor (UTC).
+ */
+export function exportDateTime(date: Date): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: COSTA_RICA,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const value = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? "";
+  return `${value("year")}-${value("month")}-${value("day")} ${value("hour")}:${value("minute")}`;
 }
 
 export function exportFileName(
@@ -65,8 +90,16 @@ export function exportFileName(
   onlyConsent: boolean,
   now = new Date(),
 ): string {
-  const suffix = onlyConsent ? "-con-consentimiento" : "";
+  // Las notas de jueces no filtran por consentimiento: el nombre no debe
+  // decir "con-consentimiento" aunque la casilla de /admin/exportar esté marcada.
+  const suffix = onlyConsent && kind !== "notas" ? "-con-consentimiento" : "";
   return `${kind}${suffix}-${exportDate(now)}.csv`;
+}
+
+/** Promedio listo para CSV: vacío si no hay nota, si no con hasta 2 decimales. */
+function csvAverage(value: number | null | undefined): string {
+  if (value === null || value === undefined || Number.isNaN(value)) return "";
+  return Number.isInteger(value) ? String(value) : value.toFixed(2);
 }
 
 type ExportOptions = { onlyConsent?: boolean };
@@ -198,7 +231,7 @@ export async function teamsCsv(
   ]);
 }
 
-/** Proyectos con sus integrantes, links y promedio de jueces (#35). */
+/** Proyectos con integrantes, links, promedio y una columna por criterio (#35). */
 export async function projectsCsv(
   eventId: string | null,
   { onlyConsent = false }: ExportOptions = {},
@@ -209,6 +242,14 @@ export async function projectsCsv(
   const averages = new Map(
     (await getProjectAverages(eventId)).map((row) => [
       row.projectId,
+      row.average,
+    ]),
+  );
+  const eventCriteria = await getCriteria(eventId);
+  const criteriaAverages = await getProjectCriteriaAverages(eventId);
+  const averageByProjectCriterion = new Map(
+    criteriaAverages.map((row) => [
+      `${row.projectId}:${row.criterionId}`,
       row.average,
     ]),
   );
@@ -230,6 +271,13 @@ export async function projectsCsv(
     ]),
   );
 
+  // Plan B: una columna por criterio, en el orden oficial. Si no hay criterios
+  // cargados, se deja la columna vacía "Notas" para anotar a mano.
+  const criterionHeaders =
+    eventCriteria.length > 0
+      ? eventCriteria.map((criterion) => criterion.name)
+      : ["Notas"];
+
   return toCsv([
     [
       "Proyecto",
@@ -244,7 +292,7 @@ export async function projectsCsv(
       "Estado",
       "Fecha de envío",
       "Promedio",
-      "Notas",
+      ...criterionHeaders,
     ],
     ...rows.map((row) => [
       row.project.name,
@@ -257,9 +305,17 @@ export async function projectsCsv(
       row.project.videoUrl,
       row.project.slidesUrl,
       row.project.status === "submitted" ? "Enviado" : "Borrador",
-      row.project.submittedAt ? row.project.submittedAt.toISOString() : "",
-      averages.get(row.project.id) ?? "",
-      "",
+      row.project.submittedAt ? exportDateTime(row.project.submittedAt) : "",
+      csvAverage(averages.get(row.project.id)),
+      ...(eventCriteria.length > 0
+        ? eventCriteria.map((criterion) =>
+            csvAverage(
+              averageByProjectCriterion.get(
+                `${row.project.id}:${criterion.id}`,
+              ),
+            ),
+          )
+        : [""]),
     ]),
   ]);
 }
