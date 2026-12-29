@@ -64,6 +64,7 @@ function authErrorMessage(error: unknown): string {
 
     switch (code) {
       case "USER_ALREADY_EXISTS":
+      case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
       case "EMAIL_ALREADY_EXISTS":
         return "Ya existe una cuenta con ese correo. Probá iniciar sesión.";
       case "INVALID_EMAIL_OR_PASSWORD":
@@ -158,7 +159,18 @@ export async function registerAction(
     });
     userId = result.user.id;
   } catch (error) {
-    return { status: "error", message: authErrorMessage(error) };
+    const message = authErrorMessage(error);
+    if (
+      error instanceof APIError &&
+      [
+        "USER_ALREADY_EXISTS",
+        "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL",
+        "EMAIL_ALREADY_EXISTS",
+      ].includes(error.body?.code ?? "")
+    ) {
+      return { status: "error", message, fieldErrors: { email: message } };
+    }
+    return { status: "error", message };
   }
 
   try {
