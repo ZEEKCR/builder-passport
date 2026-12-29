@@ -88,7 +88,7 @@ export function SiteHeaderClient({ links }: { links: NavItem[] }) {
               }
               return <span key={item.href}>{link}</span>;
             })}
-            {links.some((item) => item.cta === "ghost") ? (
+            {links.some((item) => item.href === "/perfil") ? (
               <div className="nav-cta">
                 <form action={logoutAction}>
                   <button className="btn btn-ghost btn-sm" type="submit">
