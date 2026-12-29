@@ -11,6 +11,7 @@ import {
 
 import { db } from "@/lib/db";
 import { isUniqueViolation } from "@/lib/db/errors";
+import { getMembershipInEvent } from "@/lib/db/queries/teams";
 import {
   events,
   profiles,
@@ -22,9 +23,10 @@ import {
 } from "@/lib/db/schema";
 import { eventIsOpen, getCurrentEvent } from "@/lib/events/service";
 import { normalizeUsername } from "@/lib/profiles/validation";
+import { revertProjectToDraftIfTeamTooSmall } from "@/lib/projects/service";
+import { TEAM_MAX_MEMBERS } from "./constants";
 
-export const TEAM_MAX_MEMBERS = 6;
-export const TEAM_MIN_TO_SUBMIT = 3;
+export { TEAM_MAX_MEMBERS, TEAM_MIN_TO_SUBMIT } from "./constants";
 export const INVITE_CODE_LENGTH = 8;
 
 const INVITE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -107,16 +109,6 @@ async function getUserRole(userId: string) {
     .where(eq(users.id, userId))
     .limit(1);
   return rows[0]?.role ?? null;
-}
-
-async function getMembershipInEvent(userId: string, eventId: string) {
-  const rows = await db
-    .select({ teamId: teamMembers.teamId, role: teamMembers.role })
-    .from(teamMembers)
-    .innerJoin(teams, eq(teams.id, teamMembers.teamId))
-    .where(and(eq(teamMembers.userId, userId), eq(teams.eventId, eventId)))
-    .limit(1);
-  return rows[0] ?? null;
 }
 
 async function getEvent(eventId: string): Promise<Event | null> {
@@ -292,7 +284,6 @@ export async function joinTeam(actorId: string, code: string): Promise<Team> {
     });
   });
 
-  await syncProjectStatusAfterMembershipChange(team.id);
   return team;
 }
 
@@ -321,6 +312,7 @@ export async function leaveTeam(actorId: string): Promise<void> {
           eq(teamMembers.userId, actorId),
         ),
       );
+    await revertProjectToDraftIfTeamTooSmall(membership.team.id, tx);
 
     const remaining = await tx
       .select({ userId: teamMembers.userId, role: teamMembers.role })
@@ -349,8 +341,6 @@ export async function leaveTeam(actorId: string): Promise<void> {
         );
     }
   });
-
-  await syncProjectStatusAfterMembershipChange(membership.team.id);
 }
 
 /** Solo el lead puede sacar miembros y regenerar el código. */
@@ -399,16 +389,17 @@ export async function removeMember(
     throw new TeamError("not_member", "Esa persona no está en tu equipo.");
   }
 
-  await db
-    .delete(teamMembers)
-    .where(
-      and(
-        eq(teamMembers.teamId, membership.team.id),
-        eq(teamMembers.userId, targetUserId),
-      ),
-    );
-
-  await syncProjectStatusAfterMembershipChange(membership.team.id);
+  await db.transaction(async (tx) => {
+    await tx
+      .delete(teamMembers)
+      .where(
+        and(
+          eq(teamMembers.teamId, membership.team.id),
+          eq(teamMembers.userId, targetUserId),
+        ),
+      );
+    await revertProjectToDraftIfTeamTooSmall(membership.team.id, tx);
+  });
 }
 
 export async function regenerateInviteCode(actorId: string): Promise<string> {
@@ -534,49 +525,6 @@ export async function listLookingForTeam(
     .innerJoin(users, eq(users.id, profiles.userId))
     .where(and(...filters))
     .orderBy(asc(profiles.username));
-}
-
-/**
- * Regla 12: si un equipo con proyecto enviado baja de 3 miembros, el proyecto
- * vuelve a `draft`. La tabla `projects` es de José Julián (#22); hasta que
- * exista, esta sincronización no hace nada.
- */
-export async function syncProjectStatusAfterMembershipChange(
-  teamId: string,
-): Promise<void> {
-  try {
-    const [memberCount] = await db
-      .select({ value: count() })
-      .from(teamMembers)
-      .where(eq(teamMembers.teamId, teamId));
-
-    if (Number(memberCount.value) >= TEAM_MIN_TO_SUBMIT) return;
-
-    const tableCheck = await db.execute(
-      sql`select to_regclass('public.projects') as regclass`,
-    );
-    const row = (
-      tableCheck as unknown as { rows?: { regclass: string | null }[] }
-    ).rows?.[0];
-    if (!row?.regclass) return;
-
-    await db.execute(
-      sql`update projects
-          set status = 'draft', updated_at = now()
-          where team_id = ${teamId} and status = 'submitted'`,
-    );
-  } catch (error) {
-    // Nunca se bloquea una operación de equipos por un problema de sincronización.
-    console.error("No se pudo sincronizar el estado del proyecto:", error);
-  }
-}
-
-export async function countTeamMembers(teamId: string): Promise<number> {
-  const [row] = await db
-    .select({ value: count() })
-    .from(teamMembers)
-    .where(eq(teamMembers.teamId, teamId));
-  return Number(row.value);
 }
 
 export async function getTeamMembers(teamId: string) {

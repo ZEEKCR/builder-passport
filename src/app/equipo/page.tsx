@@ -9,6 +9,7 @@ import {
 import { CreateTeamForm, JoinCodeForm } from "@/components/forms/team-forms";
 import { Alert, Avatar } from "@/components/ui";
 import { requireRole } from "@/lib/auth/guards";
+import { cx } from "@/lib/cx";
 import { noindex } from "@/lib/seo/metadata";
 import { getCurrentEvent } from "@/lib/events/service";
 import { deliveryMessage, deliverySlots } from "@/lib/team";
@@ -64,7 +65,10 @@ export default async function Page() {
         <TeamNotice />
         <h1 className="page-title">{overview.team.name}</h1>
         <p
-          className={`lead ${overview.team.description ? "" : "placeholder-text"}`}
+          className={cx(
+            "lead",
+            !overview.team.description && "placeholder-text",
+          )}
         >
           {overview.team.description ||
             "Este equipo todavía no tiene descripción."}
@@ -87,7 +91,11 @@ export default async function Page() {
           {deliverySlots(count).map((slot, index) => (
             <span
               key={index}
-              className={`slot ${slot === "filled" ? "is-filled" : ""} ${slot === "needed" ? "is-needed" : ""}`}
+              className={cx(
+                "slot",
+                slot === "filled" && "is-filled",
+                slot === "needed" && "is-needed",
+              )}
             />
           ))}
         </div>

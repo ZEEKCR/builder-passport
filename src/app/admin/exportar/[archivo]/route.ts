@@ -2,6 +2,8 @@ import {
   exportFileName,
   isExportKind,
   participantsCsv,
+  projectsCsv,
+  scoresCsv,
   teamsCsv,
 } from "@/lib/admin/export";
 import { getSession } from "@/lib/auth/guards";
@@ -31,7 +33,11 @@ export async function GET(
   const csv =
     archivo === "participantes"
       ? await participantsCsv(eventId, { onlyConsent })
-      : await teamsCsv(eventId, { onlyConsent });
+      : archivo === "equipos"
+        ? await teamsCsv(eventId, { onlyConsent })
+        : archivo === "proyectos"
+          ? await projectsCsv(eventId, { onlyConsent })
+          : await scoresCsv(eventId);
 
   return new Response(csv, {
     headers: {

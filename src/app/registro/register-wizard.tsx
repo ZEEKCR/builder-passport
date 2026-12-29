@@ -19,6 +19,7 @@ import { DevBadge } from "@/components/dev-badge";
 import { GoogleIcon } from "@/components/google-icon";
 import { SubmitButton } from "@/components/submit-button";
 import { idleState } from "@/lib/forms";
+import { cx } from "@/lib/cx";
 import {
   DEV_QUESTIONS,
   EXPERIENCE_LEVELS,
@@ -587,9 +588,10 @@ export function RegisterWizard({
             {EXPERIENCE_LEVELS.map((level) => (
               <label
                 key={level.value}
-                className={`level-card ${
-                  values.experience === level.value ? "is-selected" : ""
-                }`}
+                className={cx(
+                  "level-card",
+                  values.experience === level.value && "is-selected",
+                )}
                 onClick={(event) => {
                   if (
                     level.value === "expert" &&
@@ -632,13 +634,11 @@ export function RegisterWizard({
                   {DEV_QUESTIONS.map((question, index) => (
                     <span
                       key={question.id}
-                      className={`quiz-dot ${
-                        index < correctCount
-                          ? "is-done"
-                          : index === currentIndex
-                            ? "is-current"
-                            : ""
-                      }`}
+                      className={cx(
+                        "quiz-dot",
+                        index < correctCount && "is-done",
+                        index === currentIndex && "is-current",
+                      )}
                     />
                   ))}
                 </span>
@@ -655,9 +655,7 @@ export function RegisterWizard({
                   <div className="field quiz-field">
                     <div className="quiz-question-head">
                       {currentIndex === 0 ? (
-                        <span
-                          className={`info-tip ${infoOpen ? "is-open" : ""}`}
-                        >
+                        <span className={cx("info-tip", infoOpen && "is-open")}>
                           <button
                             type="button"
                             className="info-tip-button"
@@ -770,7 +768,7 @@ export function RegisterWizard({
                       <button
                         key={skill}
                         type="button"
-                        className={`stack-chip ${selected ? "is-selected" : ""}`}
+                        className={cx("stack-chip", selected && "is-selected")}
                         aria-pressed={selected}
                         onClick={() => toggleSkill(skill)}
                       >

@@ -8,7 +8,7 @@ import { getSession } from "@/lib/auth/guards";
 import {
   eventIsOpen,
   getCurrentEvent,
-  isPastClose,
+  isEventClosed,
 } from "@/lib/events/service";
 import { buildFaq } from "@/lib/seo/faq";
 import { zeek } from "@/lib/seo/site";
@@ -62,9 +62,7 @@ export default async function HomePage() {
   await connection();
   const [session, event] = await Promise.all([getSession(), getCurrentEvent()]);
   const open = event ? eventIsOpen(event) : false;
-  const closed = event
-    ? isPastClose(event) || event.status === "closed"
-    : false;
+  const closed = event ? isEventClosed(event) : false;
   const upcoming = event?.status === "upcoming" && !closed;
   const start = event?.startsAt ?? null;
   const close = event?.submissionsCloseAt ?? null;

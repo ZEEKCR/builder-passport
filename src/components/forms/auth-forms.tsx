@@ -12,6 +12,7 @@ import {
 } from "@/app/actions/auth";
 import { GoogleIcon } from "@/components/google-icon";
 import { ErrorText, fieldErrorProps } from "@/components/ui";
+import { cx } from "@/lib/cx";
 import { idleState } from "@/lib/forms";
 import { DEV_QUESTIONS, EXPERIENCE_LEVELS } from "@/lib/profiles/experience";
 
@@ -120,7 +121,7 @@ export function RegisterForm() {
           {state.message}
         </p>
       ) : null}
-      <div className={`field ${errors.name ? "has-error" : ""}`}>
+      <div className={cx("field", errors.name && "has-error")}>
         <label htmlFor="reg-nombre">Nombre</label>
         <input
           id="reg-nombre"
@@ -132,7 +133,7 @@ export function RegisterForm() {
         />
         <ErrorText id="reg-nombre-error">{errors.name}</ErrorText>
       </div>
-      <div className={`field ${errors.email ? "has-error" : ""}`}>
+      <div className={cx("field", errors.email && "has-error")}>
         <label htmlFor="reg-correo">Correo</label>
         <input
           id="reg-correo"
@@ -144,7 +145,7 @@ export function RegisterForm() {
         />
         <ErrorText id="reg-correo-error">{errors.email}</ErrorText>
       </div>
-      <div className={`field ${errors.password ? "has-error" : ""}`}>
+      <div className={cx("field", errors.password && "has-error")}>
         <label htmlFor="reg-pass">Contraseña</label>
         <input
           id="reg-pass"

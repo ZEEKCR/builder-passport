@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth/guards";
 import { experienceLevelLabel } from "@/lib/profiles/experience";
 import { getPublicProfile } from "@/lib/profiles/service";
 import { noindex } from "@/lib/seo/metadata";
+import { cx } from "@/lib/cx";
 import { getTeamOverviewByUsername } from "@/lib/teams/service";
 import { safeDecodeSegment } from "@/lib/validation";
 
@@ -70,7 +71,7 @@ export default async function Page({
                 ) : null}
               </div>
             </div>
-            <p className={`lead ${profile.bio ? "" : "placeholder-text"}`}>
+            <p className={cx("lead", !profile.bio && "placeholder-text")}>
               {profile.bio ||
                 "La bio del participante aparece aquí (máximo 280 caracteres)."}
             </p>

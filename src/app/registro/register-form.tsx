@@ -67,6 +67,8 @@ export function RegisterForm() {
   );
 }
 
+import { cx } from "@/lib/cx";
+
 export function Field({
   label,
   name,
@@ -91,7 +93,7 @@ export function Field({
     .join(" ");
 
   return (
-    <div className={`field ${error ? "has-error" : ""}`}>
+    <div className={cx("field", error && "has-error")}>
       <label htmlFor={fieldId}>
         {label}
         {props.required ? <span className="req"> *</span> : null}

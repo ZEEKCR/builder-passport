@@ -15,6 +15,7 @@ import {
   uploadPhotoAction,
 } from "@/app/perfil/actions";
 import { Avatar, ErrorText, fieldErrorProps } from "@/components/ui";
+import { cx } from "@/lib/cx";
 import { idleState } from "@/lib/forms";
 import { PHOTO_ACCEPT, photoError } from "@/lib/profiles/validation";
 
@@ -119,7 +120,7 @@ export function ProfileForm({
               El nombre sale de tu cuenta y no se cambia desde este formulario.
             </span>
           </div>
-          <div className={`field ${errors.username ? "has-error" : ""}`}>
+          <div className={cx("field", errors.username && "has-error")}>
             <label htmlFor="p-user">Usuario</label>
             <input
               id="p-user"
@@ -134,7 +135,7 @@ export function ProfileForm({
             <span className="hint">Único. Se usa en la URL pública.</span>
             <ErrorText id="p-user-error">{errors.username}</ErrorText>
           </div>
-          <div className={`field ${errors.bio ? "has-error" : ""}`}>
+          <div className={cx("field", errors.bio && "has-error")}>
             <label htmlFor="p-bio">Bio</label>
             <textarea
               id="p-bio"
@@ -179,7 +180,7 @@ export function ProfileForm({
               Lista de habilidades, según el perfil del plan.
             </span>
           </div>
-          <div className={`field ${errors.githubUrl ? "has-error" : ""}`}>
+          <div className={cx("field", errors.githubUrl && "has-error")}>
             <label htmlFor="p-gh">GitHub</label>
             <input
               id="p-gh"
@@ -191,7 +192,7 @@ export function ProfileForm({
             />
             <ErrorText id="p-gh-error">{errors.githubUrl}</ErrorText>
           </div>
-          <div className={`field ${errors.linkedinUrl ? "has-error" : ""}`}>
+          <div className={cx("field", errors.linkedinUrl && "has-error")}>
             <label htmlFor="p-li">LinkedIn</label>
             <input
               id="p-li"
@@ -203,7 +204,7 @@ export function ProfileForm({
             />
             <ErrorText id="p-li-error">{errors.linkedinUrl}</ErrorText>
           </div>
-          <div className={`field ${errors.portfolioUrl ? "has-error" : ""}`}>
+          <div className={cx("field", errors.portfolioUrl && "has-error")}>
             <label htmlFor="p-port">Portafolio</label>
             <input
               id="p-port"
