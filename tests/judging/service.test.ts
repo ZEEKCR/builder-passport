@@ -401,3 +401,102 @@ describe("lista de jueces del admin", () => {
     expect(byId.get(sinAsignar.id)?.assigned).toBe(false);
   });
 });
+
+describe("dos jueces", () => {
+  it("cada juez ve solo sus propias notas", async () => {
+    const event = await createEvent();
+    const [problema] = await withCriteria(event.id);
+    const { project } = await submitProject(event.id);
+    const juezA = await judge(event.id);
+    const juezB = await judge(event.id);
+
+    await saveScores(juezA.id, project.id, [
+      { criterionId: problema.id, value: 2, comment: "" },
+    ]);
+    await saveScores(juezB.id, project.id, [
+      { criterionId: problema.id, value: 5, comment: "" },
+    ]);
+
+    const dataA = await getScoringProject(juezA.id, project.id);
+    const dataB = await getScoringProject(juezB.id, project.id);
+
+    expect(dataA?.scores).toHaveLength(1);
+    expect(dataA?.scores[0]).toMatchObject({ value: 2, judgeId: juezA.id });
+    expect(dataB?.scores).toHaveLength(1);
+    expect(dataB?.scores[0]).toMatchObject({ value: 5, judgeId: juezB.id });
+  });
+
+  it("la nota de un juez no pisa la de otro", async () => {
+    const event = await createEvent();
+    const [problema] = await withCriteria(event.id);
+    const { project } = await submitProject(event.id);
+    const juezA = await judge(event.id);
+    const juezB = await judge(event.id);
+
+    await saveScores(juezA.id, project.id, [
+      { criterionId: problema.id, value: 3, comment: "" },
+    ]);
+    await saveScores(juezB.id, project.id, [
+      { criterionId: problema.id, value: 5, comment: "" },
+    ]);
+    await saveScores(juezA.id, project.id, [
+      { criterionId: problema.id, value: 4, comment: "" },
+    ]);
+
+    const rows = await db
+      .select()
+      .from(scores)
+      .where(eq(scores.projectId, project.id));
+    expect(rows).toHaveLength(2);
+    expect(rows.find((row) => row.judgeId === juezA.id)?.value).toBe(4);
+    expect(rows.find((row) => row.judgeId === juezB.id)?.value).toBe(5);
+  });
+
+  it("un participante no puede ver ni guardar notas", async () => {
+    const event = await createEvent();
+    const [problema] = await withCriteria(event.id);
+    const { project } = await submitProject(event.id);
+    await judge(event.id);
+    const participante = await createUser();
+
+    expect(await getScoringProject(participante.id, project.id)).toBeNull();
+    await expect(
+      saveScores(participante.id, project.id, [
+        { criterionId: problema.id, value: 4, comment: "" },
+      ]),
+    ).rejects.toMatchObject({ code: "not_assigned" });
+  });
+
+  it("después del cierre ningún juez cambia sus notas y las anteriores quedan", async () => {
+    const event = await createEvent();
+    const [problema] = await withCriteria(event.id);
+    const { project } = await submitProject(event.id);
+    const juezA = await judge(event.id);
+    const admin = await createUser({ role: "admin" });
+
+    await saveScores(juezA.id, project.id, [
+      { criterionId: problema.id, value: 3, comment: "" },
+    ]);
+    await closeScoring(event.id, admin.id);
+
+    await expect(
+      saveScores(juezA.id, project.id, [
+        { criterionId: problema.id, value: 5, comment: "" },
+      ]),
+    ).rejects.toMatchObject({ code: "closed" });
+
+    const [row] = await db
+      .select()
+      .from(scores)
+      .where(eq(scores.projectId, project.id));
+    expect(row.value).toBe(3);
+  });
+
+  it("no devuelve nada si el proyecto no existe", async () => {
+    const event = await createEvent();
+    await withCriteria(event.id);
+    const juez = await judge(event.id);
+
+    expect(await getScoringProject(juez.id, crypto.randomUUID())).toBeNull();
+  });
+});

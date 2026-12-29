@@ -746,6 +746,12 @@ textarea:user-invalid,
 .badge-draft {
   background: var(--surface);
 }
+/* Proyecto en borrador: le falta enviarse, así que resalta un poco más que badge-draft. */
+.badge-pending {
+  border: 1px dashed var(--accent-line);
+  background: color-mix(in srgb, var(--violet) 10%, var(--surface));
+  color: var(--ink);
+}
 .badge-closed {
   color: var(--muted);
 }
@@ -806,6 +812,23 @@ textarea:user-invalid,
   background: var(--green);
   border-color: var(--green);
   color: var(--on-green);
+}
+/* Aviso: se distingue del texto de la página sin alarmar como un error. */
+.alert-warning {
+  border-left: 4px solid var(--accent-line);
+  background: color-mix(in srgb, var(--violet) 8%, var(--surface));
+  color: var(--ink);
+}
+.alert-warning strong {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.alert-warning .alert-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex-shrink: 0;
+  color: var(--accent-line);
 }
 
 .chips {

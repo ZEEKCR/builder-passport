@@ -9,8 +9,8 @@ import {
   scores,
   users,
 } from "@/lib/db/schema";
+import { listCriteria } from "@/lib/db/queries/judging";
 import {
-  getCriteria,
   getProjectAverages,
   getProjectCriteriaAverages,
 } from "@/lib/judging/service";
@@ -245,7 +245,7 @@ export async function projectsCsv(
       row.average,
     ]),
   );
-  const eventCriteria = await getCriteria(eventId);
+  const eventCriteria = await listCriteria(eventId);
   const criteriaAverages = await getProjectCriteriaAverages(eventId);
   const averageByProjectCriterion = new Map(
     criteriaAverages.map((row) => [

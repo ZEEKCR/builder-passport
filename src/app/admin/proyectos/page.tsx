@@ -89,7 +89,7 @@ export default async function AdminProjectsPage() {
                       <td>{memberCount}</td>
                       <td>
                         <span
-                          className={`badge ${project.status === "submitted" ? "badge-sent" : "badge-draft"}`}
+                          className={`badge ${project.status === "submitted" ? "badge-sent" : "badge-pending"}`}
                         >
                           {project.status === "submitted"
                             ? "Enviado"

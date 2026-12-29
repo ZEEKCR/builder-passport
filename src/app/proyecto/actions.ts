@@ -48,10 +48,18 @@ export async function projectAction(
     slidesUrl: formField(formData, "slidesUrl"),
   };
 
+  let message: string;
   try {
-    await saveProject(user.id, event.id, input);
+    // El envío guarda y envía en un solo paso: si falla, no se escribe nada.
     if (intent === "submit") {
-      await submitProject(user.id, event.id);
+      await submitProject(user.id, event.id, input);
+      message = "Proyecto enviado. Podés seguir editándolo hasta el cierre.";
+    } else {
+      const saved = await saveProject(user.id, event.id, input);
+      message =
+        saved.status === "submitted"
+          ? "Cambios guardados."
+          : "Borrador guardado.";
     }
   } catch (error) {
     return projectError(error);
@@ -61,11 +69,5 @@ export async function projectAction(
   revalidatePath("/proyectos");
   revalidatePath("/admin/proyectos");
 
-  return {
-    status: "success",
-    message:
-      intent === "submit"
-        ? "Proyecto enviado. Podés seguir editándolo hasta el cierre."
-        : "Borrador guardado.",
-  };
+  return { status: "success", message };
 }

@@ -58,11 +58,13 @@ export function ProjectForm({
   hasTeam,
   canSubmit,
   closed,
+  submitted,
 }: {
   project: ProjectFormValues;
   hasTeam: boolean;
   canSubmit: boolean;
   closed: boolean;
+  submitted: boolean;
 }) {
   const [state, action] = useActionState(projectAction, idleState);
 
@@ -169,7 +171,7 @@ export function ProjectForm({
             value="save"
             variant="secondary"
           >
-            Guardar borrador
+            {submitted ? "Guardar cambios" : "Guardar borrador"}
           </SubmitButton>
           <SubmitButton
             pendingText="Enviando…"

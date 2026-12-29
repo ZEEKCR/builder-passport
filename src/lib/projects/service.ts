@@ -1,9 +1,24 @@
-import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { isJudgeAssignedToEvent } from "@/lib/db/queries/judging";
 import {
-  events,
-  judgeAssignments,
+  countMembersByTeam,
+  countTeamMembers,
+  getMembershipInEvent,
+  lockTeam,
+} from "@/lib/db/queries/teams";
+import {
+  getProjectForTeam,
+  getProjectWithTeam,
+  insertProject,
+  listProjectsWithTeam,
+  revertSubmittedProject,
+  updateProject,
+  type ProjectWithTeamName,
+} from "@/lib/db/queries/projects";
+import type { DbExecutor } from "@/lib/db/queries/types";
+import {
   projects,
   teamMembers,
   teams,
@@ -14,9 +29,18 @@ import {
 import {
   eventIsOpen,
   getCurrentEvent,
-  isPastClose,
+  getEventById,
+  isEventClosed,
 } from "@/lib/events/service";
-import { submitErrors, validateProjectInput } from "./validation";
+import { TEAM_MIN_TO_SUBMIT } from "@/lib/teams/constants";
+import {
+  requiredFieldErrors,
+  submitErrors,
+  validateProjectInput,
+  type ProjectInput,
+} from "./validation";
+
+export { getProjectForTeam };
 
 export type ProjectErrorCode =
   | "not_member"
@@ -44,56 +68,17 @@ export type ProjectWithTeam = Project & {
   memberCount: number;
 };
 
-async function membershipInEvent(userId: string, eventId: string) {
-  const rows = await db
-    .select({
-      teamId: teams.id,
-      teamName: teams.name,
-      eventId: teams.eventId,
-      role: teamMembers.role,
-    })
-    .from(teamMembers)
-    .innerJoin(teams, eq(teams.id, teamMembers.teamId))
-    .where(
-      and(
-        eq(teamMembers.userId, userId),
-        eq(teams.eventId, eventId),
-        isNull(teams.archivedAt),
-      ),
-    )
-    .limit(1);
-  return rows[0] ?? null;
-}
-
-export async function getTeamMemberCount(teamId: string): Promise<number> {
-  const [row] = await db
-    .select({ value: count() })
-    .from(teamMembers)
-    .where(eq(teamMembers.teamId, teamId));
-  return Number(row.value);
-}
-
-export async function getProjectForTeam(
-  teamId: string,
-): Promise<Project | null> {
-  const rows = await db
-    .select()
-    .from(projects)
-    .where(eq(projects.teamId, teamId))
-    .limit(1);
-  return rows[0] ?? null;
-}
-
 export async function getProjectForUser(userId: string): Promise<{
   project: Project | null;
   teamId: string;
   teamName: string;
   event: Event;
+  memberCount: number;
 } | null> {
   const event = await getCurrentEvent();
   if (!event) return null;
 
-  const membership = await membershipInEvent(userId, event.id);
+  const membership = await getMembershipInEvent(userId, event.id);
   if (!membership) return null;
 
   return {
@@ -101,19 +86,35 @@ export async function getProjectForUser(userId: string): Promise<{
     teamId: membership.teamId,
     teamName: membership.teamName,
     event,
+    memberCount: await countTeamMembers(membership.teamId),
+  };
+}
+
+/** Campos del formulario listos para escribir en `projects`. */
+function projectValues(data: ProjectInput) {
+  return {
+    name: data.name,
+    problem: data.problem,
+    solution: data.solution,
+    repoUrl: data.repoUrl,
+    demoUrl: data.demoUrl || null,
+    videoUrl: data.videoUrl || null,
+    slidesUrl: data.slidesUrl || null,
+    updatedAt: new Date(),
   };
 }
 
 /**
- * Guarda o actualiza el borrador. Un equipo tiene un solo proyecto; si todavía
- * no existe, se crea en `draft`.
+ * Guarda o actualiza el proyecto sin cambiar su estado. Un equipo tiene un solo
+ * proyecto; si todavía no existe, se crea en `draft`. Un `draft` acepta campos
+ * vacíos, pero un `submitted` tiene que seguir cumpliendo los requisitos.
  */
 export async function saveProject(
   actorId: string,
   eventId: string,
-  input: Parameters<typeof validateProjectInput>[0],
+  input: ProjectInput,
 ): Promise<Project> {
-  const membership = await membershipInEvent(actorId, eventId);
+  const membership = await getMembershipInEvent(actorId, eventId);
   if (!membership) {
     throw new ProjectError(
       "not_member",
@@ -121,9 +122,7 @@ export async function saveProject(
     );
   }
 
-  const event = (
-    await db.select().from(events).where(eq(events.id, eventId)).limit(1)
-  )[0];
+  const event = await getEventById(eventId);
   if (!event) throw new ProjectError("not_found", "No encontramos el evento.");
   if (!eventIsOpen(event)) {
     throw new ProjectError(
@@ -141,48 +140,42 @@ export async function saveProject(
     );
   }
 
-  const existing = await getProjectForTeam(membership.teamId);
-  if (existing?.status === "submitted" && !eventIsOpen(event)) {
-    throw new ProjectError("closed", "Las entregas ya cerraron.");
-  }
+  const values = projectValues(validation.data);
+  return db.transaction(async (tx) => {
+    // Bloquea el equipo para que nadie envíe mientras se lee y se escribe el borrador.
+    await lockTeam(membership.teamId, tx);
+    const existing = await getProjectForTeam(membership.teamId, tx);
+    if (existing?.status === "submitted") {
+      // El tamaño del equipo no se revisa aquí: lo maneja la regla 12 del plan.
+      const errors = requiredFieldErrors(validation.data);
+      if (Object.keys(errors).length > 0) {
+        throw new ProjectError(
+          "invalid_input",
+          "Tu proyecto ya está enviado: completá los campos marcados para guardar los cambios.",
+          errors,
+        );
+      }
+    }
 
-  const values = {
-    name: validation.data.name,
-    problem: validation.data.problem,
-    solution: validation.data.solution,
-    repoUrl: validation.data.repoUrl,
-    demoUrl: validation.data.demoUrl || null,
-    videoUrl: validation.data.videoUrl || null,
-    slidesUrl: validation.data.slidesUrl || null,
-    updatedAt: new Date(),
-  };
-
-  if (existing) {
-    const [updated] = await db
-      .update(projects)
-      .set(values)
-      .where(eq(projects.id, existing.id))
-      .returning();
-    return updated;
-  }
-
-  const [created] = await db
-    .insert(projects)
-    .values({
-      ...values,
-      teamId: membership.teamId,
-      eventId,
-      status: "draft",
-    })
-    .returning();
-  return created;
+    if (existing) return updateProject(existing.id, values, tx);
+    return insertProject(
+      { ...values, teamId: membership.teamId, eventId, status: "draft" },
+      tx,
+    );
+  });
 }
 
+/**
+ * Guarda los datos del formulario y envía el proyecto en un solo paso. Valida
+ * todo antes de escribir: si algo falla, la base queda igual. Si el equipo
+ * todavía no tenía proyecto, se crea ya enviado.
+ */
 export async function submitProject(
   actorId: string,
   eventId: string,
+  input: ProjectInput,
 ): Promise<Project> {
-  const membership = await membershipInEvent(actorId, eventId);
+  const membership = await getMembershipInEvent(actorId, eventId);
   if (!membership) {
     throw new ProjectError(
       "not_member",
@@ -190,9 +183,7 @@ export async function submitProject(
     );
   }
 
-  const event = (
-    await db.select().from(events).where(eq(events.id, eventId)).limit(1)
-  )[0];
+  const event = await getEventById(eventId);
   if (!event) throw new ProjectError("not_found", "No encontramos el evento.");
   if (!eventIsOpen(event)) {
     throw new ProjectError(
@@ -201,54 +192,60 @@ export async function submitProject(
     );
   }
 
-  const project = await getProjectForTeam(membership.teamId);
-  if (!project) {
-    throw new ProjectError(
-      "not_found",
-      "Todavía no guardaste un borrador del proyecto.",
-    );
-  }
-
-  const memberCount = await getTeamMemberCount(membership.teamId);
-  const errors = submitErrors({
-    name: project.name,
-    problem: project.problem,
-    solution: project.solution,
-    repoUrl: project.repoUrl,
-    memberCount,
-  });
-  if (Object.keys(errors).length > 0) {
+  const validation = validateProjectInput(input);
+  if (!validation.ok) {
     throw new ProjectError(
       "invalid_input",
-      "Faltan requisitos para enviar.",
-      errors,
+      "Revisá los campos marcados.",
+      validation.fieldErrors,
     );
   }
 
-  const [updated] = await db
-    .update(projects)
-    .set({
-      status: "submitted",
+  return db.transaction(async (tx) => {
+    // Contar dentro de la transacción: si alguien sale justo ahora, no se envía con 2.
+    await lockTeam(membership.teamId, tx);
+    const memberCount = await countTeamMembers(membership.teamId, tx);
+    const errors = submitErrors({ ...validation.data, memberCount });
+    if (Object.keys(errors).length > 0) {
+      throw new ProjectError(
+        "invalid_input",
+        "Faltan requisitos para enviar.",
+        errors,
+      );
+    }
+
+    const values = {
+      ...projectValues(validation.data),
+      status: "submitted" as const,
       submittedAt: new Date(),
-      updatedAt: new Date(),
-    })
-    .where(eq(projects.id, project.id))
-    .returning();
-  return updated;
+    };
+    const existing = await getProjectForTeam(membership.teamId, tx);
+    if (existing) return updateProject(existing.id, values, tx);
+    return insertProject({ ...values, teamId: membership.teamId, eventId }, tx);
+  });
 }
 
-async function isJudgeAssigned(userId: string, eventId: string) {
-  const [row] = await db
-    .select({ userId: judgeAssignments.userId })
-    .from(judgeAssignments)
-    .where(
-      and(
-        eq(judgeAssignments.userId, userId),
-        eq(judgeAssignments.eventId, eventId),
-      ),
-    )
-    .limit(1);
-  return Boolean(row);
+/**
+ * Regla 12 de docs/PLAN.md: si el equipo queda con menos de TEAM_MIN_TO_SUBMIT
+ * integrantes, su proyecto enviado vuelve a `draft`. Llamala dentro de la misma
+ * transacción que cambia los integrantes, pasando `tx`: así, si algo falla, no se
+ * saca a nadie ni el proyecto cambia. Devuelve true si el proyecto volvió a borrador.
+ */
+export async function revertProjectToDraftIfTeamTooSmall(
+  teamId: string,
+  executor: DbExecutor = db,
+): Promise<boolean> {
+  await lockTeam(teamId, executor);
+  const memberCount = await countTeamMembers(teamId, executor);
+  if (memberCount >= TEAM_MIN_TO_SUBMIT) return false;
+  return revertSubmittedProject(teamId, executor);
+}
+
+/** Un `draft` con `submitted_at` ya se había enviado: volvió a borrador por la regla 12. */
+export function projectReturnedToDraft(
+  project: Pick<Project, "status" | "submittedAt"> | null,
+): boolean {
+  return project?.status === "draft" && project.submittedAt !== null;
 }
 
 export type Viewer = {
@@ -256,115 +253,96 @@ export type Viewer = {
   role: "participant" | "judge" | "admin";
 };
 
-/** Reglas de visibilidad de la galería y el detalle (docs/PLAN.md). */
+/**
+ * Qué parte de la galería ve cada persona (docs/PLAN.md, "Galería"):
+ * - Después del cierre, todas las personas con sesión ven los enviados.
+ * - Antes del cierre: admins y jueces asignados ven los enviados; jueces sin
+ *   asignar, nada; participantes, solo el proyecto de su equipo.
+ */
+type GalleryScope = "submitted" | "own-team" | "none";
+
+async function galleryScope(
+  viewer: Viewer,
+  event: Event,
+  now: Date,
+): Promise<GalleryScope> {
+  if (isEventClosed(event, now)) return "submitted";
+  if (viewer.role === "admin") return "submitted";
+  if (viewer.role === "judge") {
+    return (await isJudgeAssignedToEvent(viewer.userId, event.id))
+      ? "submitted"
+      : "none";
+  }
+  return "own-team";
+}
+
+/**
+ * Reglas de visibilidad del detalle (docs/PLAN.md). El admin abre cualquier
+ * proyecto, borradores incluidos, porque /admin/proyectos enlaza a este detalle.
+ */
 export async function canViewProject(
   viewer: Viewer,
   project: Project,
   event: Event,
+  now: Date = new Date(),
 ): Promise<boolean> {
   if (viewer.role === "admin") return true;
 
-  if (viewer.role === "judge") {
-    return (
-      project.status === "submitted" &&
-      (await isJudgeAssigned(viewer.userId, event.id))
-    );
-  }
+  const scope = await galleryScope(viewer, event, now);
+  if (scope === "submitted") return project.status === "submitted";
+  if (scope === "none") return false;
 
-  if (isPastClose(event)) {
-    return project.status === "submitted";
-  }
-
-  const membership = await membershipInEvent(viewer.userId, event.id);
+  const membership = await getMembershipInEvent(viewer.userId, event.id);
   return membership?.teamId === project.teamId;
 }
 
 export async function getVisibleProject(
   viewer: Viewer,
   projectId: string,
+  now: Date = new Date(),
 ): Promise<ProjectWithTeam | null> {
-  const rows = await db
-    .select({
-      project: projects,
-      teamName: teams.name,
-    })
-    .from(projects)
-    .innerJoin(teams, eq(teams.id, projects.teamId))
-    .where(eq(projects.id, projectId))
-    .limit(1);
-  const found = rows[0];
+  const found = await getProjectWithTeam(projectId);
   if (!found) return null;
 
-  const eventRows = await db
-    .select()
-    .from(events)
-    .where(eq(events.id, found.project.eventId))
-    .limit(1);
-  const event = eventRows[0];
+  const event = await getEventById(found.project.eventId);
   if (!event) return null;
-  if (!(await canViewProject(viewer, found.project, event))) return null;
+  if (!(await canViewProject(viewer, found.project, event, now))) return null;
 
   return {
     ...found.project,
     teamName: found.teamName,
-    memberCount: await getTeamMemberCount(found.project.teamId),
+    memberCount: await countTeamMembers(found.project.teamId),
   };
 }
 
-export async function listVisibleProjects(
+/** Galería: proyectos que la persona puede ver según "Galería" del plan (#25, la usa #26). */
+export async function getVisibleProjects(
   viewer: Viewer,
+  now: Date = new Date(),
 ): Promise<ProjectWithTeam[]> {
   const event = await getCurrentEvent();
   if (!event) return [];
 
-  const base = db
-    .select({ project: projects, teamName: teams.name })
-    .from(projects)
-    .innerJoin(teams, eq(teams.id, projects.teamId));
-
-  let rows: { project: Project; teamName: string }[] = [];
-
-  if (viewer.role === "admin") {
-    rows = await base
-      .where(eq(projects.eventId, event.id))
-      .orderBy(desc(projects.submittedAt), desc(projects.updatedAt));
-  } else if (viewer.role === "judge") {
-    if (await isJudgeAssigned(viewer.userId, event.id)) {
-      rows = await base
-        .where(
-          and(eq(projects.eventId, event.id), eq(projects.status, "submitted")),
-        )
-        .orderBy(desc(projects.submittedAt), desc(projects.updatedAt));
-    }
-  } else if (isPastClose(event)) {
-    rows = await base
-      .where(
-        and(eq(projects.eventId, event.id), eq(projects.status, "submitted")),
-      )
-      .orderBy(desc(projects.submittedAt), desc(projects.updatedAt));
-  } else {
-    const membership = await membershipInEvent(viewer.userId, event.id);
+  const scope = await galleryScope(viewer, event, now);
+  let rows: ProjectWithTeamName[] = [];
+  if (scope === "submitted") {
+    rows = await listProjectsWithTeam({
+      eventId: event.id,
+      status: "submitted",
+    });
+  } else if (scope === "own-team") {
+    const membership = await getMembershipInEvent(viewer.userId, event.id);
     if (membership) {
-      rows = await base.where(eq(projects.teamId, membership.teamId)).limit(1);
+      rows = await listProjectsWithTeam({
+        eventId: event.id,
+        teamId: membership.teamId,
+      });
     }
   }
 
-  const memberCounts = rows.length
-    ? await db
-        .select({ teamId: teamMembers.teamId, value: count() })
-        .from(teamMembers)
-        .where(
-          inArray(
-            teamMembers.teamId,
-            rows.map((row) => row.project.teamId),
-          ),
-        )
-        .groupBy(teamMembers.teamId)
-    : [];
-  const counts = new Map(
-    memberCounts.map((row) => [row.teamId, Number(row.value)]),
+  const counts = await countMembersByTeam(
+    rows.map((row) => row.project.teamId),
   );
-
   return rows.map((row) => ({
     ...row.project,
     teamName: row.teamName,

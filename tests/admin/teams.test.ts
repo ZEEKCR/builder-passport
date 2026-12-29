@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
@@ -287,11 +287,32 @@ describe("asignar y mover personas", () => {
 
     await assignToTeam(c.id, destino.id);
 
-    const result = await db.execute(
-      sql`select status from projects where team_id = ${origen.id}`,
-    );
-    const rows = (result as unknown as { rows: { status: string }[] }).rows;
-    expect(rows[0].status).toBe("draft");
+    const [project] = await db
+      .select({ status: projects.status })
+      .from(projects)
+      .where(eq(projects.teamId, origen.id));
+    expect(project.status).toBe("draft");
+  });
+
+  it("si el equipo de origen tiene 4 y el enviado sigue submitted al mover a uno", async () => {
+    const event = await createEvent();
+    const [a, b, c, d, e] = await people(5);
+    const origen = await team(event.id, "Origen", [a.id, b.id, c.id, d.id]);
+    const destino = await team(event.id, "Destino", [e.id]);
+    await db.insert(projects).values({
+      teamId: origen.id,
+      eventId: event.id,
+      name: "Proyecto enviado",
+      status: "submitted",
+    });
+
+    await assignToTeam(d.id, destino.id);
+
+    const [project] = await db
+      .select({ status: projects.status })
+      .from(projects)
+      .where(eq(projects.teamId, origen.id));
+    expect(project.status).toBe("submitted");
   });
 
   it("la lista de quienes buscan equipo excluye a quien ya tiene y a jueces", async () => {

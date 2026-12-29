@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ProjectLinks } from "@/components/project-links";
 import { requireRole } from "@/lib/auth/guards";
 import { getScoringProject, scoringIsOpen } from "@/lib/judging/service";
 import { noindex } from "@/lib/seo/metadata";
@@ -34,18 +35,7 @@ export default async function ScoreProjectPage({
         <div className="card">
           <h2>Solución</h2>
           <p>{data.project.solution}</p>
-          <div className="stack">
-            {data.project.repoUrl ? (
-              <a href={data.project.repoUrl} rel="noreferrer noopener">
-                Repositorio
-              </a>
-            ) : null}
-            {data.project.demoUrl ? (
-              <a href={data.project.demoUrl} rel="noreferrer noopener">
-                Demo
-              </a>
-            ) : null}
-          </div>
+          <ProjectLinks project={data.project} />
         </div>
 
         <div>

@@ -2,7 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { db } from "@/lib/db";
-import { events, teamMembers, teams } from "@/lib/db/schema";
+import { events, projects, teamMembers, teams } from "@/lib/db/schema";
 import {
   createTeam,
   getTeamOverview,
@@ -52,6 +52,28 @@ async function teamWithMembers(count: number) {
   }
 
   return { lead, team, members };
+}
+
+async function insertProject(
+  teamId: string,
+  eventId: string,
+  status: "draft" | "submitted",
+) {
+  const [project] = await db
+    .insert(projects)
+    .values({
+      teamId,
+      eventId,
+      name: "Proyecto",
+      status,
+      submittedAt: status === "submitted" ? new Date() : null,
+    })
+    .returning();
+  return project;
+}
+
+function projectsOf(teamId: string) {
+  return db.select().from(projects).where(eq(projects.teamId, teamId));
 }
 
 describe("crear equipo", () => {
@@ -266,19 +288,44 @@ describe("salir y administrar", () => {
 describe("reglas de proyecto y lista de búsqueda", () => {
   it("si el equipo baja de 3, el proyecto enviado vuelve a draft", async () => {
     const { team, members } = await teamWithMembers(3);
-
-    await test.client.query(
-      "insert into projects (team_id, event_id, name, status) values ($1, $2, $3, 'submitted')",
-      [team.id, team.eventId, "Proyecto enviado"],
-    );
+    await insertProject(team.id, team.eventId, "submitted");
 
     await removeMember(members[0].id, members[2].id);
 
-    const result = await test.client.query<{ status: string }>(
-      "select status from projects where team_id = $1",
-      [team.id],
-    );
-    expect(result.rows[0]?.status).toBe("draft");
+    const [project] = await projectsOf(team.id);
+    expect(project.status).toBe("draft");
+    expect(project.submittedAt).not.toBeNull();
+  });
+
+  it("si sale un integrante y el equipo queda con 2, el enviado vuelve a draft", async () => {
+    const { team, members } = await teamWithMembers(3);
+    await insertProject(team.id, team.eventId, "submitted");
+
+    await leaveTeam(members[2].id);
+
+    const [project] = await projectsOf(team.id);
+    expect(project.status).toBe("draft");
+  });
+
+  it("si el equipo tiene 4 y baja a 3, el proyecto enviado sigue submitted", async () => {
+    const { team, members } = await teamWithMembers(4);
+    await insertProject(team.id, team.eventId, "submitted");
+
+    await removeMember(members[0].id, members[3].id);
+
+    const [project] = await projectsOf(team.id);
+    expect(project.status).toBe("submitted");
+  });
+
+  it("un borrador que baja de 3 a 2 sigue draft sin submitted_at", async () => {
+    const { team, members } = await teamWithMembers(3);
+    await insertProject(team.id, team.eventId, "draft");
+
+    await removeMember(members[0].id, members[2].id);
+
+    const [project] = await projectsOf(team.id);
+    expect(project.status).toBe("draft");
+    expect(project.submittedAt).toBeNull();
   });
 
   it("lista solo a quienes buscan equipo y no tienen uno", async () => {
