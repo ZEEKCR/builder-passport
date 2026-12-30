@@ -61,7 +61,6 @@ export function JoinCodeForm() {
           id="t-code"
           name="code"
           type="text"
-          maxLength={8}
           required
           placeholder="8 caracteres"
           autoComplete="off"
