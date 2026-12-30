@@ -17,9 +17,11 @@ export function CreateTeamForm() {
     <form className="card" action={action}>
       <h2>Creá un equipo</h2>
       {state.status === "error" && state.message ? (
-        <ErrorText id="t-nombre-error">{state.message}</ErrorText>
+        <p id="t-nombre-error" className="error-text" role="alert">
+          {state.message}
+        </p>
       ) : null}
-      <div className="field">
+      <div className={`field ${state.status === "error" ? "has-error" : ""}`}>
         <label htmlFor="t-nombre">Nombre del equipo</label>
         <input
           id="t-nombre"
@@ -92,11 +94,16 @@ export function JoinLinkForm({ code }: { code: string }) {
     <form action={action} style={{ marginTop: "1.25rem" }}>
       <input type="hidden" name="code" value={code} />
       {state.status === "error" && state.message ? (
-        <p className="error-text" role="alert">
+        <p id="unirse-error" className="error-text" role="alert">
           {state.message}
         </p>
       ) : null}
-      <button className="btn btn-primary" type="submit" disabled={pending}>
+      <button
+        className="btn btn-primary"
+        type="submit"
+        disabled={pending}
+        aria-describedby={state.status === "error" ? "unirse-error" : undefined}
+      >
         {pending ? "Uniéndome…" : "Unirme a este equipo"}
       </button>
       <Link className="btn btn-ghost" href="/equipo">

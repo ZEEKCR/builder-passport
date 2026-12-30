@@ -115,6 +115,7 @@ export function InviteCode({
           type="button"
           className="btn btn-secondary btn-sm"
           onClick={copy}
+          aria-live="polite"
         >
           {copied ? "Copiado" : "Copiá el link"}
         </button>

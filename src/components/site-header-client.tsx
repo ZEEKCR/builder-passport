@@ -57,6 +57,7 @@ export function SiteHeaderClient({ links }: { links: NavItem[] }) {
             type="button"
             aria-expanded={open}
             aria-controls="nav-main"
+            aria-label={open ? "Cerrar menú" : "Abrir menú"}
             onClick={() => setOpen((value) => !value)}
           >
             {open ? "Cerrar" : "Menú"}

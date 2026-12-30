@@ -32,7 +32,7 @@ export function LoginForm({
     <>
       <form action={googleSignInAction}>
         <button
-          className="btn btn-secondary"
+          className="btn btn-secondary login-google"
           type="submit"
           disabled={!googleEnabled}
           title={
@@ -219,8 +219,9 @@ export function RecoverForm() {
     <form action={action}>
       {state.message ? (
         <p
+          id="recuperar-status"
           className={state.status === "error" ? "error-text" : "hint"}
-          role="status"
+          role={state.status === "error" ? "alert" : "status"}
         >
           {state.message}
         </p>
@@ -233,6 +234,10 @@ export function RecoverForm() {
           type="email"
           autoComplete="email"
           required
+          aria-invalid={state.status === "error" || undefined}
+          aria-describedby={
+            state.status === "error" ? "recuperar-status" : undefined
+          }
         />
       </div>
       <div className="btn-row">
@@ -256,7 +261,7 @@ export function ResetForm({ token }: { token: string }) {
     <form action={action}>
       <input type="hidden" name="token" value={token} />
       {state.status === "error" && state.message ? (
-        <p className="error-text" role="alert">
+        <p id="restablecer-error" className="error-text" role="alert">
           {state.message}
         </p>
       ) : null}
@@ -269,6 +274,10 @@ export function ResetForm({ token }: { token: string }) {
           autoComplete="new-password"
           minLength={8}
           required
+          aria-invalid={state.status === "error" || undefined}
+          aria-describedby={
+            state.status === "error" ? "restablecer-error" : undefined
+          }
         />
       </div>
       <div className="field">
@@ -280,6 +289,10 @@ export function ResetForm({ token }: { token: string }) {
           autoComplete="new-password"
           minLength={8}
           required
+          aria-invalid={state.status === "error" || undefined}
+          aria-describedby={
+            state.status === "error" ? "restablecer-error" : undefined
+          }
         />
       </div>
       <button className="btn btn-primary" type="submit" disabled={pending}>

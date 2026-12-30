@@ -2,7 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState } from "react";
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 
 import {
   completeOnboardingAction,
@@ -23,6 +29,7 @@ import {
   type DevQuestionId,
 } from "@/lib/profiles/experience";
 import { MAX_STACK, STACK_GROUPS } from "@/lib/profiles/stack";
+import { PHOTO_ACCEPT, photoError } from "@/lib/profiles/validation";
 import { Field } from "./register-form";
 
 const STEPS = [
@@ -133,6 +140,8 @@ export function RegisterWizard({
   const [stackQuery, setStackQuery] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [photoIssue, setPhotoIssue] = useState<string | null>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const [quizOpen, setQuizOpen] = useState(true);
   const [infoOpen, setInfoOpen] = useState(false);
   const wizardRef = useRef<HTMLDivElement>(null);
@@ -174,7 +183,7 @@ export function RegisterWizard({
       const stepFor = (key: string) => {
         if (key === "email" || key === "password" || key === "username")
           return 0;
-        if (key === "name") return 1;
+        if (key === "name" || key === "photo") return 1;
         if (key === "bio") return 2;
         if (key === "experience" || key.startsWith("dev")) return 3;
         return 4;
@@ -182,7 +191,13 @@ export function RegisterWizard({
       const target = Math.min(...keys.map(stepFor));
       setStep(target);
       const field = keys.find((key) => stepFor(key) === target) ?? keys[0];
-      setFocusId(field === "bio" ? "bio" : `field-${field}`);
+      setFocusId(
+        field === "bio"
+          ? "bio"
+          : field === "photo"
+            ? "photo"
+            : `field-${field}`,
+      );
     }
   }
 
@@ -210,6 +225,19 @@ export function RegisterWizard({
         return;
       }
     }
+    if (step === 1 && next > step) {
+      const file = photoInputRef.current?.files?.[0];
+      if (file) {
+        const issue = photoError(file);
+        if (issue) {
+          setPhotoIssue(issue);
+          window.requestAnimationFrame(() => photoInputRef.current?.focus());
+          return;
+        }
+      } else if (photoIssue) {
+        setPhotoIssue(null);
+      }
+    }
     setStepClientErrors({});
     setStep(Math.min(STEPS.length - 1, Math.max(0, next)));
     wizardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -227,8 +255,33 @@ export function RegisterWizard({
 
   function onPhotoChange(file: File | null) {
     if (preview) URL.revokeObjectURL(preview);
+    if (!file) {
+      setPhoto(null);
+      setPreview(null);
+      setPhotoIssue(null);
+      return;
+    }
+    const issue = photoError(file);
+    if (issue) {
+      setPhoto(null);
+      setPreview(null);
+      setPhotoIssue(issue);
+      return;
+    }
+    setPhotoIssue(null);
     setPhoto(file);
-    setPreview(file ? URL.createObjectURL(file) : null);
+    setPreview(URL.createObjectURL(file));
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    const file = photoInputRef.current?.files?.[0] ?? photo;
+    if (!file) return;
+    const issue = photoError(file);
+    if (!issue) return;
+    event.preventDefault();
+    setPhotoIssue(issue);
+    setStep(1);
+    window.requestAnimationFrame(() => photoInputRef.current?.focus());
   }
 
   const filteredGroups = STACK_GROUPS.map((group) => ({
@@ -322,6 +375,7 @@ export function RegisterWizard({
 
       <form
         action={action}
+        onSubmit={onSubmit}
         className="wizard-card"
         style={{
           backdropFilter: "blur(20px) saturate(140%)",
@@ -374,23 +428,35 @@ export function RegisterWizard({
             />
             <div>
               <p className="list-title">Foto de perfil (opcional)</p>
-              <p className="hint">
+              <p className="hint" id="photo-hint">
                 JPG, PNG o WebP · máximo 2 MB. Podés cambiarla después.
               </p>
               <label className="btn btn-secondary btn-sm" htmlFor="photo">
                 Elegir foto
               </label>
               <input
+                ref={photoInputRef}
                 id="photo"
                 type="file"
                 name="photo"
-                accept="image/jpeg,image/png,image/webp"
+                accept={PHOTO_ACCEPT}
                 className="visually-hidden"
+                aria-invalid={Boolean(photoIssue || state.fieldErrors?.photo)}
+                aria-describedby={
+                  photoIssue || state.fieldErrors?.photo
+                    ? "photo-hint photo-error"
+                    : "photo-hint"
+                }
                 onChange={(event) =>
                   onPhotoChange(event.target.files?.[0] ?? null)
                 }
               />
               {photo ? <span className="hint">{photo.name}</span> : null}
+              {photoIssue || state.fieldErrors?.photo ? (
+                <span id="photo-error" className="error-text" role="alert">
+                  {photoIssue || state.fieldErrors?.photo}
+                </span>
+              ) : null}
               {photo && !photoUploadEnabled ? (
                 <span className="error-text">
                   La foto no se va a guardar: la subida todavía no está
@@ -498,12 +564,18 @@ export function RegisterWizard({
               placeholder="Ejemplo: construyo productos con IA y me gusta resolver problemas de comunidad."
               value={values.bio}
               onChange={(event) => setField("bio", event.target.value)}
+              aria-invalid={Boolean(state.fieldErrors?.bio)}
+              aria-describedby={
+                state.fieldErrors?.bio ? "bio-hint bio-error" : "bio-hint"
+              }
             />
-            <span className="hint">
+            <span className="hint" id="bio-hint">
               Respuesta corta · {values.bio.length}/280 caracteres.
             </span>
             {state.fieldErrors?.bio ? (
-              <span className="error-text">{state.fieldErrors.bio}</span>
+              <span id="bio-error" className="error-text">
+                {state.fieldErrors.bio}
+              </span>
             ) : null}
           </div>
         </div>
@@ -550,7 +622,9 @@ export function RegisterWizard({
             ))}
           </div>
           {state.fieldErrors?.experience ? (
-            <span className="error-text">{state.fieldErrors.experience}</span>
+            <span id="experience-error" className="error-text" role="alert">
+              {state.fieldErrors.experience}
+            </span>
           ) : null}
 
           {values.experience === "expert" && quizOpen ? (
@@ -606,6 +680,22 @@ export function RegisterWizard({
                         type="text"
                         placeholder={currentQuestion.placeholder}
                         value={answers[currentQuestion.id]}
+                        aria-invalid={
+                          answers[currentQuestion.id].trim().length >= 2 &&
+                          !isDevAnswerCorrect(
+                            currentQuestion.id,
+                            answers[currentQuestion.id],
+                          )
+                        }
+                        aria-describedby={
+                          answers[currentQuestion.id].trim().length >= 2 &&
+                          !isDevAnswerCorrect(
+                            currentQuestion.id,
+                            answers[currentQuestion.id],
+                          )
+                            ? `dev-${currentQuestion.id}-error`
+                            : undefined
+                        }
                         onChange={(event) => {
                           setInfoOpen(false);
                           setAnswers((current) => ({
@@ -620,7 +710,12 @@ export function RegisterWizard({
                       currentQuestion.id,
                       answers[currentQuestion.id],
                     ) ? (
-                      <span className="error-text">Casi. Probá otra vez.</span>
+                      <span
+                        id={`dev-${currentQuestion.id}-error`}
+                        className="error-text"
+                      >
+                        Casi. Probá otra vez.
+                      </span>
                     ) : null}
                   </div>
                 </div>

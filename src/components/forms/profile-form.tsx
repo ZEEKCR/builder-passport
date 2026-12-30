@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect } from "react";
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 
 import {
   updateConsentAction,
@@ -11,6 +17,7 @@ import {
 import { Avatar, ErrorText, fieldErrorProps } from "@/components/ui";
 import { cx } from "@/lib/cx";
 import { idleState } from "@/lib/forms";
+import { PHOTO_ACCEPT, photoError } from "@/lib/profiles/validation";
 
 export type ProfileFormValues = {
   name: string;
@@ -46,6 +53,8 @@ export function ProfileForm({
     updateConsentAction,
     idleState,
   );
+  const [photoIssue, setPhotoIssue] = useState<string | null>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const errors = profileState.fieldErrors ?? {};
   useEffect(() => {
     if (profileState.status !== "error") return;
@@ -61,6 +70,28 @@ export function ProfileForm({
     const target = field ? ids[field] : "perfil-error";
     document.getElementById(target)?.focus();
   }, [profileState]);
+
+  function onPhotoChange(file: File | null) {
+    if (!file) {
+      setPhotoIssue("Elegí una imagen.");
+      return;
+    }
+    const issue = photoError(file);
+    if (issue) {
+      setPhotoIssue(issue);
+      return;
+    }
+    setPhotoIssue(null);
+  }
+
+  function onPhotoSubmit(event: FormEvent<HTMLFormElement>) {
+    const file = photoInputRef.current?.files?.[0] ?? null;
+    const issue = file ? photoError(file) : "Elegí una imagen.";
+    if (!issue) return;
+    event.preventDefault();
+    setPhotoIssue(issue);
+    photoInputRef.current?.focus();
+  }
 
   return (
     <>
@@ -187,27 +218,42 @@ export function ProfileForm({
           </div>
         </form>
         <div>
-          <form action={photoAction} className="card">
+          <form action={photoAction} className="card" onSubmit={onPhotoSubmit}>
             <Avatar large photo={values.photoUrl} />
             {photoState.message ? (
               <p
+                id="p-foto-status"
                 className={
                   photoState.status === "error" ? "error-text" : "hint"
                 }
+                role={photoState.status === "error" ? "alert" : "status"}
               >
                 {photoState.message}
               </p>
             ) : null}
-            <div className="field" style={{ marginTop: "1rem" }}>
+            <div
+              className={`field ${photoIssue ? "has-error" : ""}`}
+              style={{ marginTop: "1rem" }}
+            >
               <label htmlFor="p-foto">Foto de perfil</label>
               <input
+                ref={photoInputRef}
                 id="p-foto"
                 name="photo"
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
-                required
+                accept={PHOTO_ACCEPT}
+                aria-invalid={Boolean(photoIssue)}
+                aria-describedby={
+                  photoIssue ? "p-foto-hint p-foto-error" : "p-foto-hint"
+                }
+                onChange={(event) =>
+                  onPhotoChange(event.target.files?.[0] ?? null)
+                }
               />
-              <span className="hint">JPG, PNG o WebP · máximo 2 MB.</span>
+              <span className="hint" id="p-foto-hint">
+                JPG, PNG o WebP · máximo 2 MB.
+              </span>
+              <ErrorText id="p-foto-error">{photoIssue}</ErrorText>
               {photoEnabled ? null : (
                 <span className="hint">
                   La subida de fotos todavía no está configurada. El resto del
@@ -242,6 +288,7 @@ export function ProfileForm({
                 className={
                   consentState.status === "error" ? "error-text" : "hint"
                 }
+                role={consentState.status === "error" ? "alert" : "status"}
               >
                 {consentState.message}
               </p>
