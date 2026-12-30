@@ -4,7 +4,7 @@ import { useActionState } from "react";
 
 import { SubmitButton } from "@/components/submit-button";
 import { idleState } from "@/lib/forms";
-import { acceptInvitationAction } from "./actions";
+import { acceptInvitationAction, type AcceptInvitationState } from "./actions";
 
 export function AcceptInvitationForm({
   token,
@@ -13,7 +13,10 @@ export function AcceptInvitationForm({
   token: string;
   existingUser: boolean;
 }) {
-  const [state, action] = useActionState(acceptInvitationAction, idleState);
+  const [state, action] = useActionState<AcceptInvitationState, FormData>(
+    acceptInvitationAction,
+    idleState,
+  );
 
   return (
     <form action={action}>
@@ -29,7 +32,14 @@ export function AcceptInvitationForm({
         <>
           <div className="field">
             <label htmlFor="invite-name">Nombre</label>
-            <input id="invite-name" name="name" required autoComplete="name" />
+            <input
+              id="invite-name"
+              name="name"
+              type="text"
+              required
+              autoComplete="name"
+              defaultValue={state.values?.name}
+            />
             {state.fieldErrors?.name ? (
               <span className="error-text">{state.fieldErrors.name}</span>
             ) : null}

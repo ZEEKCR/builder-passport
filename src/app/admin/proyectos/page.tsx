@@ -9,7 +9,7 @@ import {
 } from "@/lib/judging/service";
 import { listAdminProjects } from "@/lib/projects/service";
 import { noindex } from "@/lib/seo/metadata";
-import { closeScoringAction } from "./actions";
+import { CloseScoringForm } from "./close-scoring-form";
 
 export const metadata = { title: "Proyectos · Admin", robots: noindex };
 export const instant = false;
@@ -51,13 +51,7 @@ export default async function AdminProjectsPage() {
         </span>
       </div>
 
-      {scoringIsOpen(event) ? (
-        <form action={closeScoringAction} style={{ marginBottom: "1.5rem" }}>
-          <button className="btn btn-secondary" type="submit">
-            Cerrar calificación
-          </button>
-        </form>
-      ) : null}
+      {scoringIsOpen(event) ? <CloseScoringForm /> : null}
 
       {projects.length === 0 ? (
         <p className="card">Todavía no hay proyectos.</p>

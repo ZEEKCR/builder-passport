@@ -14,6 +14,7 @@ export default async function Page({
     next?: string;
     error?: string;
     restablecida?: string;
+    invitacion?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -26,6 +27,11 @@ export default async function Page({
         {params.restablecida ? (
           <p className="hint" role="status">
             Contraseña actualizada. Ya podés entrar.
+          </p>
+        ) : null}
+        {params.invitacion ? (
+          <p className="hint" role="status">
+            Invitación aceptada. Entrá con tu correo y contraseña.
           </p>
         ) : null}
         {params.error === "google" ? (
