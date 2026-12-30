@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 
 import { getInvitation } from "@/lib/invitations/service";
 import { noindex } from "@/lib/seo/metadata";
@@ -10,6 +11,7 @@ export const instant = false;
 export default async function InvitationPage({
   params,
 }: PageProps<"/invitacion/[token]">) {
+  await connection();
   const { token } = await params;
   const found = await getInvitation(token);
 
