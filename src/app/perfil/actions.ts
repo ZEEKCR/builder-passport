@@ -49,9 +49,15 @@ export async function updateProfileAction(
   });
 
   if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const field = String(issue.path[0] ?? "form");
+      fieldErrors[field] ??= issue.message;
+    }
     return {
       status: "error",
-      message: parsed.error.issues[0]?.message ?? "Revisá los datos.",
+      message: "Revisá los campos marcados.",
+      fieldErrors,
     };
   }
 
