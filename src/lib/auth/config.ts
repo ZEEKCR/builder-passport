@@ -9,6 +9,64 @@ import { sendMail } from "@/lib/mail";
 
 export const authBasePath = "/api/auth";
 
+type RateLimitEntry = {
+  count: number;
+  lastRequest: number;
+  expiresAt: number;
+};
+
+type RateLimitStore = Map<string, RateLimitEntry>;
+
+/**
+ * En Next, el route handler de auth y las server actions pueden vivir en
+ * bundles separados. Guardar el contador en `globalThis` hace que ambos
+ * compartan el mismo rate limit por IP dentro del proceso.
+ */
+function sharedRateLimitStore(): RateLimitStore {
+  const globalStore = globalThis as unknown as {
+    __builderPassportRateLimit?: RateLimitStore;
+  };
+  return (globalStore.__builderPassportRateLimit ??= new Map());
+}
+
+function sharedRateLimitStorage() {
+  return {
+    async consume(key: string, rule: { window: number; max: number }) {
+      const store = sharedRateLimitStore();
+      const now = Date.now();
+      for (const [entryKey, entry] of store) {
+        if (now >= entry.expiresAt) store.delete(entryKey);
+      }
+
+      const windowMs = rule.window * 1000;
+      const entry = store.get(key);
+      if (!entry || now - entry.lastRequest >= windowMs) {
+        store.set(key, {
+          count: 1,
+          lastRequest: now,
+          expiresAt: now + windowMs,
+        });
+        return { allowed: true, retryAfter: null as number | null };
+      }
+
+      if (entry.count >= rule.max) {
+        return {
+          allowed: false,
+          retryAfter: Math.max(
+            1,
+            Math.ceil((entry.lastRequest + windowMs - now) / 1000),
+          ),
+        };
+      }
+
+      entry.count += 1;
+      entry.lastRequest = now;
+      entry.expiresAt = now + windowMs;
+      return { allowed: true, retryAfter: null as number | null };
+    },
+  };
+}
+
 type CreateAuthOptions = {
   /** En pruebas no hay contexto de Next, así que se desactiva el plugin. */
   nextCookies?: boolean;
@@ -81,6 +139,7 @@ export function createAuth(
     },
     rateLimit: {
       enabled: options.rateLimit ?? true,
+      customStorage: sharedRateLimitStorage(),
       window: 60,
       max: 20,
       customRules: {

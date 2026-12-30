@@ -52,7 +52,7 @@ export function LoginForm({
       <p className="hint">o con correo y contraseña</p>
       <form action={action}>
         <input type="hidden" name="next" value={nextPath} />
-        {state.status === "error" && state.message ? (
+        {!pending && state.status === "error" && state.message ? (
           <p id="login-error" className="error-text" role="alert" tabIndex={-1}>
             {state.message}
           </p>
