@@ -67,24 +67,42 @@ export async function joinTeamFromLinkAction(
   return joinTeamAction(_previous, formData);
 }
 
-export async function leaveTeamAction(): Promise<void> {
+export async function leaveTeamAction(): Promise<ActionState> {
   const { user } = await requireRole("participant");
-  await leaveTeam(user.id);
+  try {
+    await leaveTeam(user.id);
+  } catch (error) {
+    return { status: "error", message: teamErrorMessage(error) };
+  }
   revalidatePath("/equipo");
   redirect("/equipo");
 }
 
-export async function removeMemberAction(formData: FormData): Promise<void> {
+export async function removeMemberAction(
+  formData: FormData,
+): Promise<ActionState> {
   const { user } = await requireRole("participant");
   const targetUserId = formField(formData, "targetUserId");
-  if (!targetUserId) return;
+  if (!targetUserId) {
+    return { status: "error", message: "Elegí a quién sacar del equipo." };
+  }
 
-  await removeMember(user.id, targetUserId);
+  try {
+    await removeMember(user.id, targetUserId);
+  } catch (error) {
+    return { status: "error", message: teamErrorMessage(error) };
+  }
   revalidatePath("/equipo");
+  return { status: "success", message: "Integrante sacado del equipo." };
 }
 
-export async function regenerateCodeAction(): Promise<void> {
+export async function regenerateCodeAction(): Promise<ActionState> {
   const { user } = await requireRole("participant");
-  await regenerateInviteCode(user.id);
+  try {
+    await regenerateInviteCode(user.id);
+  } catch (error) {
+    return { status: "error", message: teamErrorMessage(error) };
+  }
   revalidatePath("/equipo");
+  return { status: "success", message: "Código regenerado." };
 }

@@ -1,6 +1,11 @@
 "use client";
 
-import { useSyncExternalStore, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useSyncExternalStore,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 
 import { regenerateCodeAction } from "@/app/equipo/actions";
 
@@ -57,7 +62,7 @@ export function ConfirmSubmit({
   notice,
   children,
 }: {
-  action: (formData: FormData) => void | Promise<void>;
+  action: (formData: FormData) => unknown;
   confirmText: string;
   notice: keyof typeof NOTICES;
   children: ReactNode;
@@ -71,7 +76,12 @@ export function ConfirmSubmit({
   }
 
   return (
-    <form action={action} onSubmit={onSubmit}>
+    <form
+      action={async (formData) => {
+        await action(formData);
+      }}
+      onSubmit={onSubmit}
+    >
       {children}
     </form>
   );
@@ -106,7 +116,12 @@ export function InviteCode({
         <code>{code}</code>
       </div>
       <div className="btn-row">
-        <button type="button" className="btn btn-secondary btn-sm" onClick={copy}>
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={copy}
+          aria-live="polite"
+        >
           {copied ? "Copiado" : "Copiá el link"}
         </button>
         {canRegenerate ? (

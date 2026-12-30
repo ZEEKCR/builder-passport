@@ -38,15 +38,15 @@ export default async function Page() {
           excepto el correo. El consentimiento se puede cambiar cuando quieras.
         </p>
         <div style={{ marginBottom: "1.5rem" }}>
-        <PassportCard
-          name={user.name}
-          username={profile.username}
-          photoUrl={profile.photoUrl}
-          bio={profile.bio}
-          skills={profile.skills}
-          experienceLevel={profile.experienceLevel}
-          devBadge={profile.devBadge}
-        />
+          <PassportCard
+            name={user.name}
+            username={profile.username}
+            photoUrl={profile.photoUrl}
+            bio={profile.bio}
+            skills={profile.skills}
+            experienceLevel={profile.experienceLevel}
+            devBadge={profile.devBadge}
+          />
         </div>
         <ProfileForm
           photoEnabled={photoUploadEnabled}

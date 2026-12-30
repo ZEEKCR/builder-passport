@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: {
     agentUpgrade: false,
+    // 2 MB de foto + campos del formulario y overhead de multipart.
+    serverActions: {
+      bodySizeLimit: "4mb",
+    },
   },
   turbopack: {
     rules: {

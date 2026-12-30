@@ -18,8 +18,22 @@ export type Database = NodePgDatabase<typeof schema>;
 
 export { localDataDir, migrationsFolder } from "./constants";
 
-let instance: Database | undefined;
-let pool: Pool | undefined;
+type DbState = {
+  instance?: Database;
+  pool?: Pool;
+  client?: PGlite;
+};
+
+/**
+ * Turbopack puede cargar el route handler de Better Auth y las páginas como
+ * módulos separados. Guardar la instancia en `globalThis` asegura una sola
+ * conexión PGlite por proceso: si no, cada módulo abre la misma carpeta y la
+ * base se corrompe al cerrar el servidor.
+ */
+const globalForDb = globalThis as unknown as {
+  __builderPassportDb?: DbState;
+};
+const state: DbState = (globalForDb.__builderPassportDb ??= {});
 
 /**
  * Local (`development` y `test`) SIEMPRE usa PGlite en `.data/pglite`.
@@ -27,7 +41,7 @@ let pool: Pool | undefined;
  * accidente desde la máquina de un desarrollador.
  */
 export function getDb(): Database {
-  if (instance) return instance;
+  if (state.instance) return state.instance;
 
   if (env.NODE_ENV !== "production") {
     if (env.DATABASE_URL) {
@@ -38,23 +52,25 @@ export function getDb(): Database {
     }
 
     mkdirSync(dirname(localDataDir), { recursive: true });
-    const client = new PGlite(localDataDir);
-    instance = drizzlePglite(client, { schema }) as unknown as Database;
-    return instance;
+    state.client = new PGlite(localDataDir);
+    state.instance = drizzlePglite(state.client, {
+      schema,
+    }) as unknown as Database;
+    return state.instance;
   }
 
   if (!env.DATABASE_URL) {
     throw new Error("DATABASE_URL es obligatoria en producción");
   }
 
-  pool = new Pool({
+  state.pool = new Pool({
     connectionString: env.DATABASE_URL,
     max: 1,
     // Neon y la mayoría de poolers no aceptan prepared statements.
     application_name: "builder-passport",
   });
-  instance = drizzleNode(pool, { schema }) as unknown as Database;
-  return instance;
+  state.instance = drizzleNode(state.pool, { schema }) as unknown as Database;
+  return state.instance;
 }
 
 /**
@@ -69,18 +85,24 @@ export const db: Database = new Proxy({} as Database, {
 });
 
 export async function closeDb(): Promise<void> {
-  if (pool) {
-    await pool.end();
-    pool = undefined;
+  if (state.pool) {
+    await state.pool.end();
+    state.pool = undefined;
   }
-  instance = undefined;
+  if (state.client) {
+    await state.client.close();
+    state.client = undefined;
+  }
+  state.instance = undefined;
 }
 
 /**
  * Solo para pruebas: permite inyectar una base PGlite en memoria.
  */
 export function setDbForTests(database: Database | undefined): void {
-  instance = database;
+  state.instance = database;
+  state.pool = undefined;
+  state.client = undefined;
 }
 
 export { schema };

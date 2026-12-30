@@ -34,11 +34,13 @@ export default async function Page({
   ]
     .filter(Boolean)
     .join(" · ");
-  const links = [
-    ["GitHub", profile.githubUrl],
-    ["LinkedIn", profile.linkedinUrl],
-    ["Portafolio", profile.portfolioUrl],
-  ] as const;
+  const links = (
+    [
+      ["GitHub", profile.githubUrl],
+      ["LinkedIn", profile.linkedinUrl],
+      ["Portafolio", profile.portfolioUrl],
+    ] as const
+  ).filter(([, href]) => Boolean(href));
 
   return (
     <div className="page">
@@ -56,7 +58,10 @@ export default async function Page({
                   {meta}
                 </p>
                 {profile.experienceLevel || profile.devBadge ? (
-                  <div className="passport-badges" style={{ marginTop: "0.75rem" }}>
+                  <div
+                    className="passport-badges"
+                    style={{ marginTop: "0.75rem" }}
+                  >
                     {profile.experienceLevel && !profile.devBadge ? (
                       <span className="badge badge-sent">
                         {experienceLevelLabel(profile.experienceLevel)}
@@ -67,10 +72,7 @@ export default async function Page({
                 ) : null}
               </div>
             </div>
-            <p className={`lead${profile.bio ? "" : " placeholder-text"}`}>
-              {profile.bio ||
-                "La bio del participante aparece aquí (máximo 280 caracteres)."}
-            </p>
+            {profile.bio ? <p className="lead">{profile.bio}</p> : null}
             <div className="chips" style={{ marginBottom: "1.5rem" }}>
               {(profile.skills.length > 0
                 ? profile.skills
@@ -81,20 +83,18 @@ export default async function Page({
                 </span>
               ))}
             </div>
-            <p>
-              {links.map(([label, href], index) => (
-                <span key={label}>
-                  {index > 0 ? " · " : null}
-                  {href ? (
-                    <a href={href} rel="noreferrer noopener">
+            {links.length > 0 ? (
+              <p>
+                {links.map(([label, href], index) => (
+                  <span key={label}>
+                    {index > 0 ? " · " : null}
+                    <a href={href ?? undefined} rel="noreferrer noopener">
                       {label}
                     </a>
-                  ) : (
-                    <span className="placeholder-text">{label}</span>
-                  )}
-                </span>
-              ))}
-            </p>
+                  </span>
+                ))}
+              </p>
+            ) : null}
           </div>
           <aside className="card">
             <p className="kicker">Estado</p>
@@ -119,7 +119,9 @@ export default async function Page({
                 Esta persona todavía no está en un equipo.
               </p>
             )}
-            <p className="hint">El correo no se muestra en el perfil público.</p>
+            <p className="hint">
+              El correo no se muestra en el perfil público.
+            </p>
           </aside>
         </div>
       </div>

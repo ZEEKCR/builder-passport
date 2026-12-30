@@ -14,6 +14,7 @@ export default async function Page({
     next?: string;
     error?: string;
     restablecida?: string;
+    invitacion?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -28,6 +29,11 @@ export default async function Page({
             Contraseña actualizada. Ya podés entrar.
           </p>
         ) : null}
+        {params.invitacion ? (
+          <p className="hint" role="status">
+            Invitación aceptada. Entrá con tu correo y contraseña.
+          </p>
+        ) : null}
         {params.error === "google" ? (
           <p className="error-text" role="alert">
             No pudimos entrar con Google. Probá con correo y contraseña.
@@ -35,7 +41,9 @@ export default async function Page({
         ) : null}
         <LoginForm
           nextPath={nextPath}
-          googleEnabled={Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)}
+          googleEnabled={Boolean(
+            env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET,
+          )}
         />
         <p className="hint" style={{ marginTop: "1.25rem" }}>
           ¿No tenés cuenta? <Link href="/registro">Creá tu perfil</Link>.

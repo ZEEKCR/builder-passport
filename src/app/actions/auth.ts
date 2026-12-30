@@ -2,12 +2,19 @@
 
 import { APIError } from "better-auth/api";
 import { eq } from "drizzle-orm";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { auth } from "@/lib/auth";
 import { getSession } from "@/lib/auth/guards";
+import {
+  getSetCookieHeaders,
+  isAuthRequestError,
+  parseSetCookie,
+  postAuthEndpoint,
+  type AuthRequestError,
+} from "@/lib/auth/http";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { env } from "@/lib/env";
@@ -25,7 +32,7 @@ import {
   isDevQuizCorrect,
   type ExperienceLevel,
 } from "@/lib/profiles/experience";
-import { parseSkills } from "@/lib/profiles/validation";
+import { optionalPhotoError, parseSkills } from "@/lib/profiles/validation";
 import { normalizeUsername, usernameError } from "@/lib/profiles/validation";
 
 const emailSchema = z.email("Escribí un correo válido.");
@@ -58,29 +65,90 @@ const registerSchema = z.object({
   devHello: z.string().optional(),
 });
 
-function authErrorMessage(error: unknown): string {
-  if (error instanceof APIError) {
-    const code = error.body?.code;
+const TOO_MANY_REQUESTS_MESSAGE =
+  "Demasiados intentos. Esperá un minuto y volvé a intentar.";
 
-    switch (code) {
-      case "USER_ALREADY_EXISTS":
-      case "EMAIL_ALREADY_EXISTS":
-        return "Ya existe una cuenta con ese correo. Probá iniciar sesión.";
-      case "INVALID_EMAIL_OR_PASSWORD":
-      case "INVALID_CREDENTIALS":
-        return "Correo o contraseña incorrectos.";
-      case "PASSWORD_TOO_SHORT":
-        return "La contraseña debe tener al menos 8 caracteres.";
-      case "TOO_MANY_REQUESTS":
-        return "Demasiados intentos. Esperá un minuto y volvé a intentar.";
-      case "INVALID_TOKEN":
-        return "El link venció o ya se usó. Pedí uno nuevo.";
-      default:
-        return error.message || "No pudimos completar la operación.";
+function authErrorMessage(error: unknown): string {
+  if (isAuthRequestError(error)) {
+    if (error.status === 429 || error.code === "TOO_MANY_REQUESTS") {
+      return TOO_MANY_REQUESTS_MESSAGE;
     }
+    return authCodeMessage(
+      error.code,
+      error.message || "No pudimos completar la operación.",
+    );
+  }
+  if (error instanceof APIError) {
+    if (error.status === "TOO_MANY_REQUESTS") {
+      return TOO_MANY_REQUESTS_MESSAGE;
+    }
+    return authCodeMessage(
+      error.body?.code,
+      error.message || "No pudimos completar la operación.",
+    );
   }
 
   return "No pudimos completar la operación. Intentá de nuevo.";
+}
+
+function authCodeMessage(code: string | undefined, fallback: string): string {
+  switch (code) {
+    case "USER_ALREADY_EXISTS":
+    case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
+    case "EMAIL_ALREADY_EXISTS":
+      return "Ya existe una cuenta con ese correo. Probá iniciar sesión.";
+    case "INVALID_EMAIL_OR_PASSWORD":
+    case "INVALID_CREDENTIALS":
+      return "Correo o contraseña incorrectos.";
+    case "PASSWORD_TOO_SHORT":
+      return "La contraseña debe tener al menos 8 caracteres.";
+    case "TOO_MANY_REQUESTS":
+      return TOO_MANY_REQUESTS_MESSAGE;
+    case "INVALID_TOKEN":
+      return "El link venció o ya se usó. Pedí uno nuevo.";
+    default:
+      return fallback;
+  }
+}
+
+function isDuplicateEmailError(error: AuthRequestError): boolean {
+  return [
+    "USER_ALREADY_EXISTS",
+    "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL",
+    "EMAIL_ALREADY_EXISTS",
+  ].includes(error.code ?? "");
+}
+
+async function forwardAuthCookies(responseHeaders: Headers) {
+  const setCookies = getSetCookieHeaders(responseHeaders);
+  if (setCookies.length === 0) return;
+  const store = await cookies();
+  for (const header of setCookies) {
+    const cookie = parseSetCookie(header);
+    if (!cookie) continue;
+    // `cookies().set` vuelve a codificar el valor; Better Auth ya lo manda
+    // codificado en Set-Cookie, así que se decodifica una vez antes de pasarlo.
+    let value = cookie.value;
+    try {
+      value = decodeURIComponent(cookie.value);
+    } catch {
+      // Si no venía codificado, se usa tal cual.
+    }
+    store.set(cookie.name, value, cookie.options);
+  }
+}
+
+function authRequest(path: string, body: Record<string, unknown>) {
+  return headers().then((incoming) =>
+    postAuthEndpoint(
+      auth,
+      env.APP_URL,
+      path,
+      body,
+      incoming,
+      forwardAuthCookies,
+    ),
+  );
 }
 
 export async function registerAction(
@@ -146,20 +214,34 @@ export async function registerAction(
     });
   const skills = parseSkills(parsed.data.skills ?? "");
 
-  let userId: string;
-  try {
-    const result = await auth.api.signUpEmail({
-      body: {
-        name: parsed.data.name,
-        email: parsed.data.email,
-        password: parsed.data.password,
-      },
-      headers: await headers(),
-    });
-    userId = result.user.id;
-  } catch (error) {
-    return { status: "error", message: authErrorMessage(error) };
+  const photoProblem = optionalPhotoError(formData.get("photo"));
+  if (photoProblem) {
+    return {
+      status: "error",
+      message: photoProblem,
+      fieldErrors: { photo: photoProblem },
+    };
   }
+
+  const result = await authRequest("/sign-up/email", {
+    name: parsed.data.name,
+    email: parsed.data.email,
+    password: parsed.data.password,
+  });
+  if (!result.ok) {
+    const message = authErrorMessage(result.error);
+    return isDuplicateEmailError(result.error)
+      ? { status: "error", message, fieldErrors: { email: message } }
+      : { status: "error", message };
+  }
+  const createdUser = result.data?.user as { id?: unknown } | undefined;
+  if (typeof createdUser?.id !== "string") {
+    return {
+      status: "error",
+      message: "No pudimos crear la cuenta. Intentá de nuevo.",
+    };
+  }
+  const userId = createdUser.id;
 
   try {
     await createProfileForUser({
@@ -222,13 +304,12 @@ export async function loginAction(
     };
   }
 
-  try {
-    await auth.api.signInEmail({
-      body: { email: parsed.data.email, password: parsed.data.password },
-      headers: await headers(),
-    });
-  } catch (error) {
-    return { status: "error", message: authErrorMessage(error) };
+  const result = await authRequest("/sign-in/email", {
+    email: parsed.data.email,
+    password: parsed.data.password,
+  });
+  if (!result.ok) {
+    return { status: "error", message: authErrorMessage(result.error) };
   }
 
   const destination = nextValue ? safeNextPath(nextValue) : "/perfil";
@@ -359,6 +440,15 @@ export async function completeOnboardingAction(
     });
   const skills = parseSkills(parsed.data.skills ?? "");
 
+  const photoProblem = optionalPhotoError(formData.get("photo"));
+  if (photoProblem) {
+    return {
+      status: "error",
+      message: photoProblem,
+      fieldErrors: { photo: photoProblem },
+    };
+  }
+
   try {
     await createProfileForUser({
       userId: session.user.id,
@@ -410,18 +500,18 @@ export async function requestPasswordResetAction(
     return { status: "error", message: "Escribí un correo válido." };
   }
 
-  try {
-    await auth.api.requestPasswordReset({
-      body: {
-        email: parsed.data,
-        redirectTo: `${env.APP_URL}/restablecer`,
-      },
-      headers: await headers(),
-    });
-  } catch {
-    // No revelamos si el correo existe o no.
+  const result = await authRequest("/request-password-reset", {
+    email: parsed.data,
+    redirectTo: `${env.APP_URL}/restablecer`,
+  });
+  if (!result.ok && result.error.status === 429) {
+    return {
+      status: "error",
+      message: TOO_MANY_REQUESTS_MESSAGE,
+    };
   }
 
+  // No revelamos si el correo existe o no.
   return {
     status: "success",
     message:
@@ -453,13 +543,12 @@ export async function resetPasswordAction(
     };
   }
 
-  try {
-    await auth.api.resetPassword({
-      body: { token, newPassword: password },
-      headers: await headers(),
-    });
-  } catch (error) {
-    return { status: "error", message: authErrorMessage(error) };
+  const result = await authRequest("/reset-password", {
+    token,
+    newPassword: password,
+  });
+  if (!result.ok) {
+    return { status: "error", message: authErrorMessage(result.error) };
   }
 
   redirect("/login?restablecida=1");
