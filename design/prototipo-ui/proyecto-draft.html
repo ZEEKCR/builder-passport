@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es-CR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi proyecto · borrador · Builder Passport · ZEEK</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("zeek-theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <style>html{background:#F7F7F7}html[data-theme="dark"]{background:#161616}</style>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+  <div class="header-inner">
+    <a class="logo-link" href="inicio-sesion.html"><img class="logo-light" src="img/logo-horizontal-ink.svg" alt="ZEEK" width="148" height="56"><img class="logo-dark" src="img/logo-horizontal-verde.svg" alt="" width="148" height="56"></a>
+    <div class="header-end">
+    <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Cambiar a modo oscuro">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.2 6.2 4.8 4.8M19.2 19.2l-1.4-1.4M6.2 17.8 4.8 19.2M19.2 4.8l-1.4 1.4"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16.5 13.5A7 7 0 1 1 10.5 7 5.5 5.5 0 0 0 16.5 13.5z"></path>
+      </svg>
+    </button>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-main">Menú</button>
+    <nav id="nav-main" class="nav" aria-label="Principal"><a href="inicio-sesion.html">Inicio</a><a href="proyecto-draft.html" aria-current="page">Mi proyecto</a><a href="equipo-completo.html">Mi equipo</a><a href="galeria.html">Proyectos</a><a href="buscar-equipo.html">Buscar equipo</a><a href="perfil.html">Perfil</a><p class="nav-cta"><a class="btn btn-ghost btn-sm" href="inicio.html">Cerrar sesión</a></p></nav>
+    </div>
+  </div>
+</header>
+  <main id="contenido" class="page">
+    
+<div class="wrap">
+  <p class="kicker">Mi proyecto · <span class="badge badge-draft">Borrador</span></p>
+  <h1 class="page-title">Nombre del proyecto</h1>
+  <p class="lead">Equipo <a href="equipo-completo.html">Nombre del equipo</a>. Cualquier integrante puede editar. Para enviar hacen falta nombre, problema, solución, una URL válida del repositorio y un equipo de 3 a 6 personas.</p>
+  
+<div class="countdown" data-countdown data-ended-label="Las entregas ya cerraron.">
+  <div><strong data-unit="d">—</strong><span>días</span></div>
+  <div><strong data-unit="h">—</strong><span>horas</span></div>
+  <div><strong data-unit="m">—</strong><span>minutos</span></div>
+  <div><strong data-unit="s">—</strong><span>segundos</span></div>
+</div>
+<p class="kicker" data-countdown-status>Cierre de entregas: 11 de diciembre de 2026, 23:59, hora de Costa Rica.</p>
+
+  <div class="split split-main">
+    <form data-demo method="post" action="#">
+      <div class="field">
+        <label for="pr-nombre">Nombre del proyecto <span class="req">*</span></label>
+        <input id="pr-nombre" name="name" type="text" placeholder="Nombre del proyecto" required>
+      </div>
+      <div class="field">
+        <label for="pr-prob">Problema <span class="req">*</span></label>
+        <textarea id="pr-prob" name="problem" required placeholder="El problema que ataca el proyecto."></textarea>
+      </div>
+      <div class="field">
+        <label for="pr-sol">Solución <span class="req">*</span></label>
+        <textarea id="pr-sol" name="solution" required placeholder="La solución propuesta."></textarea>
+      </div>
+      <div class="field has-error">
+        <label for="pr-repo">URL del repositorio <span class="req">*</span></label>
+        <input id="pr-repo" name="repo_url" type="url" value="" aria-invalid="true" aria-describedby="pr-repo-err" placeholder="https://">
+        <p class="error-text" id="pr-repo-err">Falta una URL válida del repositorio. Sin esto no se puede enviar.</p>
+      </div>
+      <div class="field">
+        <label for="pr-demo">Demo</label>
+        <input id="pr-demo" name="demo_url" type="url" placeholder="https://">
+      </div>
+      <div class="field">
+        <label for="pr-video">Video (YouTube, Loom o Drive)</label>
+        <input id="pr-video" name="video_url" type="url" placeholder="https://">
+        <span class="hint">No se suben videos a la plataforma, solo el link.</span>
+      </div>
+      <div class="field">
+        <label for="pr-slides">Diapositivas</label>
+        <input id="pr-slides" name="slides_url" type="url" placeholder="https://">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" type="submit">Guardar borrador</button>
+        <button class="btn btn-primary" type="button" disabled>Enviar</button>
+      </div>
+      <p class="hint">El botón Enviar se activa cuando el equipo tiene de 3 a 6 personas y están el nombre, el problema, la solución y el repositorio.</p>
+    </form>
+    <aside>
+      <div class="card">
+        <p class="kicker">Para enviar falta</p>
+        <ul class="check-list">
+          <li><span class="mark mark-no" aria-hidden="true">—</span> Nombre</li>
+          <li><span class="mark mark-no" aria-hidden="true">—</span> Problema</li>
+          <li><span class="mark mark-no" aria-hidden="true">—</span> Solución</li>
+          <li><span class="mark mark-no" aria-hidden="true">—</span> Repositorio con URL válida</li>
+          <li><span class="mark mark-yes" aria-hidden="true">ok</span> Equipo de 3 a 6</li>
+        </ul>
+        <p class="hint">Demo, video y diapositivas son opcionales, pero entran en el criterio de Presentación (pitch, demo, video y slides).</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Builder Passport · ZEEK · Prototipo de diseño. Sin datos de participantes reales; lo que se ve en listas y perfiles es un placeholder.</p>
+    <p><a href="index.html">Índice de pantallas</a></p>
+  </div>
+</footer>
+<script src="script.js"></script>
+
+</body>
+</html>

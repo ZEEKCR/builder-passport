@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es-CR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Índice de pantallas · Builder Passport · ZEEK</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("zeek-theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <style>html{background:#F7F7F7}html[data-theme="dark"]{background:#161616}</style>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+  <div class="header-inner">
+    <a class="logo-link" href="index.html"><img class="logo-light" src="img/logo-horizontal-ink.svg" alt="ZEEK" width="148" height="56"><img class="logo-dark" src="img/logo-horizontal-verde.svg" alt="" width="148" height="56"></a>
+    <div class="header-end">
+    <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Cambiar a modo oscuro">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.2 6.2 4.8 4.8M19.2 19.2l-1.4-1.4M6.2 17.8 4.8 19.2M19.2 4.8l-1.4 1.4"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16.5 13.5A7 7 0 1 1 10.5 7 5.5 5.5 0 0 0 16.5 13.5z"></path>
+      </svg>
+    </button>
+    </div>
+  </div>
+</header>
+  <main id="contenido" class="page">
+    
+<div class="wrap">
+  <p class="kicker">Prototipo de diseño · computadora y móvil</p>
+  <h1 class="page-title">Builder Passport</h1>
+  <p class="lead">Pantallas de participante para el Builder Challenge IID 2026, según el plan del repositorio y el brandbook de ZEEK. No hay datos inventados: nombres, equipos y proyectos se muestran como placeholders. Textos en voseo de Costa Rica. Tipografías del plan: Geist e IBM Plex Mono.</p>
+  <h2 class="kicker">Sistema visual</h2>
+  <ul class="hub-list">
+    <li><a href="sistema-visual.html"><span class="hub-name">Componentes y tokens</span><span class="hub-path">sistema-visual.html</span></a></li>
+  </ul>
+  <h2 class="kicker" style="margin-top:2rem">Sin sesión</h2>
+  <ul class="hub-list">
+    <li><a href="inicio.html"><span class="hub-name">Inicio</span><span class="hub-path">/ · inicio.html</span></a></li>
+    <li><a href="registro.html"><span class="hub-name">Registro</span><span class="hub-path">/registro</span></a></li>
+    <li><a href="login.html"><span class="hub-name">Iniciar sesión</span><span class="hub-path">/login</span></a></li>
+    <li><a href="recuperar.html"><span class="hub-name">Recuperar contraseña</span><span class="hub-path">/recuperar</span></a></li>
+    <li><a href="restablecer.html"><span class="hub-name">Restablecer contraseña</span><span class="hub-path">/restablecer/[token]</span></a></li>
+  </ul>
+  <h2 class="kicker" style="margin-top:2rem">Con sesión</h2>
+  <ul class="hub-list">
+    <li><a href="inicio-sesion.html"><span class="hub-name">Inicio con sesión</span><span class="hub-path">/ (con cuenta)</span></a></li>
+    <li><a href="perfil.html"><span class="hub-name">Mi perfil</span><span class="hub-path">/perfil</span></a></li>
+    <li><a href="perfil-publico.html"><span class="hub-name">Perfil público</span><span class="hub-path">/u/[username]</span></a></li>
+    <li><a href="equipo-vacio.html"><span class="hub-name">Mi equipo · vacío</span><span class="hub-path">/equipo</span></a></li>
+    <li><a href="equipo-incompleto.html"><span class="hub-name">Mi equipo · 2 de 6 (falta 1 para entregar)</span><span class="hub-path">/equipo</span></a></li>
+    <li><a href="equipo-completo.html"><span class="hub-name">Mi equipo · 3 de 6 (ya puede entregar)</span><span class="hub-path">/equipo</span></a></li>
+    <li><a href="equipo-cierre.html"><span class="hub-name">Mi equipo · después del cierre (solo lectura)</span><span class="hub-path">/equipo</span></a></li>
+    <li><a href="unirse.html"><span class="hub-name">Unirse con código</span><span class="hub-path">/equipo/unirse/[código]</span></a></li>
+    <li><a href="buscar-equipo.html"><span class="hub-name">Personas que buscan equipo</span><span class="hub-path">/buscar-equipo</span></a></li>
+    <li><a href="proyecto-draft.html"><span class="hub-name">Mi proyecto · borrador</span><span class="hub-path">/proyecto</span></a></li>
+    <li><a href="proyecto-enviado.html"><span class="hub-name">Mi proyecto · enviado</span><span class="hub-path">/proyecto</span></a></li>
+    <li><a href="galeria.html"><span class="hub-name">Galería de proyectos</span><span class="hub-path">/proyectos (después del cierre)</span></a></li>
+    <li><a href="proyecto-detalle.html"><span class="hub-name">Detalle de proyecto</span><span class="hub-path">/proyectos/[id]</span></a></li>
+  </ul>
+</div>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Builder Passport · ZEEK · Prototipo de diseño. Sin datos de participantes reales; lo que se ve en listas y perfiles es un placeholder.</p>
+    <p><a href="index.html">Índice de pantallas</a></p>
+  </div>
+</footer>
+<script src="script.js"></script>
+
+</body>
+</html>

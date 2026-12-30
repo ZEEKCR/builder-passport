@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es-CR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inicio · Builder Passport · ZEEK</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("zeek-theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <style>html{background:#F7F7F7}html[data-theme="dark"]{background:#161616}</style>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+  <div class="header-inner">
+    <a class="logo-link" href="inicio.html"><img class="logo-light" src="img/logo-horizontal-ink.svg" alt="ZEEK" width="148" height="56"><img class="logo-dark" src="img/logo-horizontal-verde.svg" alt="" width="148" height="56"></a>
+    <div class="header-end">
+    <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Cambiar a modo oscuro">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.2 6.2 4.8 4.8M19.2 19.2l-1.4-1.4M6.2 17.8 4.8 19.2M19.2 4.8l-1.4 1.4"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16.5 13.5A7 7 0 1 1 10.5 7 5.5 5.5 0 0 0 16.5 13.5z"></path>
+      </svg>
+    </button>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-main">Menú</button>
+    <nav id="nav-main" class="nav" aria-label="Principal"><a href="inicio.html" aria-current="page">Inicio</a><a href="login.html">Iniciar sesión</a><p class="nav-cta"><a class="btn btn-primary btn-sm" href="registro.html">Creá tu perfil</a></p></nav>
+    </div>
+  </div>
+</header>
+  <main id="contenido" class="">
+    
+<section class="hero">
+  <div class="hero-rail" aria-hidden="true"></div>
+  <div class="wrap hero-inner">
+    <p class="kicker">Builder Challenge IID 2026 <span class="badge badge-open">Abierto</span></p>
+    <h1>The future is built together.</h1>
+    <p class="lead">El Builder Passport es la plataforma del Builder Challenge del Innovation &amp; Impact Day: creá tu perfil, formá un equipo de 3 a 6 personas y entregá el proyecto antes del 11 de diciembre.</p>
+    <div class="btn-row">
+      <a class="btn btn-primary" href="registro.html">Creá tu perfil</a>
+      <a class="btn btn-secondary" href="login.html">Iniciá sesión</a>
+    </div>
+    <div class="dates">
+      <div>
+        <p class="label">Inicio del challenge</p>
+        <strong>2 de diciembre de 2026</strong>
+      </div>
+      <div>
+        <p class="label">Cierre de entregas</p>
+        <strong>11 de diciembre, 23:59</strong>
+        <p class="hint" style="margin:0.25rem 0 0">Hora de Costa Rica</p>
+      </div>
+      <div>
+        <p class="label">Demo Day</p>
+        <strong>12 de diciembre de 2026</strong>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <h2>Cómo participa tu equipo</h2>
+    <div class="steps">
+      <div class="step">
+        <p class="num">1</p>
+        <h3>Creá tu perfil</h3>
+        <p>Registro con correo y contraseña. En el perfil se editan los datos y, si aplica, se activa «busco equipo».</p>
+      </div>
+      <div class="step">
+        <p class="num">2</p>
+        <h3>Formá un equipo de 3 a 6</h3>
+        <p>Creá uno y compartí el código, o uníte con un link. Un equipo de 1 o 2 puede existir mientras se arma; para entregar hacen falta al menos tres personas.</p>
+      </div>
+      <div class="step">
+        <p class="num">3</p>
+        <h3>Entregá el proyecto</h3>
+        <p>Nombre, problema, solución y una URL válida del repositorio. Los jueces califican por criterios después del cierre.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section" style="border-bottom:0">
+  <div class="wrap">
+    <h2>Qué pide la entrega</h2>
+    <p class="lead">Nombre, problema, solución y una URL válida del repositorio. El video, la demo y las diapositivas van como links (YouTube, Loom o Drive); no se suben videos a la plataforma. Los criterios de calificación son: Problema, Solución, Ejecución técnica, Impacto y Presentación.</p>
+  </div>
+</section>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Builder Passport · ZEEK · Prototipo de diseño. Sin datos de participantes reales; lo que se ve en listas y perfiles es un placeholder.</p>
+    <p><a href="index.html">Índice de pantallas</a></p>
+  </div>
+</footer>
+<script src="script.js"></script>
+
+</body>
+</html>

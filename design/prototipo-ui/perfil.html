@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es-CR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi perfil · Builder Passport · ZEEK</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("zeek-theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <style>html{background:#F7F7F7}html[data-theme="dark"]{background:#161616}</style>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+  <div class="header-inner">
+    <a class="logo-link" href="inicio-sesion.html"><img class="logo-light" src="img/logo-horizontal-ink.svg" alt="ZEEK" width="148" height="56"><img class="logo-dark" src="img/logo-horizontal-verde.svg" alt="" width="148" height="56"></a>
+    <div class="header-end">
+    <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Cambiar a modo oscuro">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.2 6.2 4.8 4.8M19.2 19.2l-1.4-1.4M6.2 17.8 4.8 19.2M19.2 4.8l-1.4 1.4"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16.5 13.5A7 7 0 1 1 10.5 7 5.5 5.5 0 0 0 16.5 13.5z"></path>
+      </svg>
+    </button>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-main">Menú</button>
+    <nav id="nav-main" class="nav" aria-label="Principal"><a href="inicio-sesion.html">Inicio</a><a href="proyecto-draft.html">Mi proyecto</a><a href="equipo-completo.html">Mi equipo</a><a href="galeria.html">Proyectos</a><a href="buscar-equipo.html">Buscar equipo</a><a href="perfil.html" aria-current="page">Perfil</a><p class="nav-cta"><a class="btn btn-ghost btn-sm" href="inicio.html">Cerrar sesión</a></p></nav>
+    </div>
+  </div>
+</header>
+  <main id="contenido" class="page">
+    
+<div class="wrap">
+  <p class="kicker">Tu cuenta</p>
+  <h1 class="page-title">Mi perfil</h1>
+  <p class="lead">Esto se ve en <a href="perfil-publico.html">/u/[username]</a>, excepto el correo. El consentimiento se puede cambiar cuando quieras.</p>
+  <form data-demo method="post" action="#">
+    <div class="split split-main">
+      <div>
+        <div class="field">
+          <label for="p-nombre">Nombre</label>
+          <input id="p-nombre" name="name" type="text" placeholder="Nombre del participante" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="p-user">Usuario</label>
+          <input id="p-user" name="username" type="text" placeholder="usuario" autocomplete="username">
+          <span class="hint">Único. Se usa en la URL pública.</span>
+        </div>
+        <div class="field">
+          <label for="p-bio">Bio</label>
+          <textarea id="p-bio" name="bio" maxlength="280" placeholder="Máximo 280 caracteres."></textarea>
+        </div>
+        <div class="field">
+          <label for="p-ciudad">Ciudad</label>
+          <input id="p-ciudad" name="city" type="text" placeholder="Ciudad">
+        </div>
+        <div class="field">
+          <label for="p-org">Organización</label>
+          <input id="p-org" name="organization" type="text" placeholder="Organización">
+        </div>
+        <div class="field">
+          <label for="p-skills">Habilidades</label>
+          <input id="p-skills" name="skills" type="text" placeholder="Habilidad, habilidad">
+          <span class="hint">Lista de habilidades, según el perfil del plan.</span>
+        </div>
+        <div class="field">
+          <label for="p-gh">GitHub</label>
+          <input id="p-gh" name="github_url" type="url" placeholder="https://">
+        </div>
+        <div class="field">
+          <label for="p-li">LinkedIn</label>
+          <input id="p-li" name="linkedin_url" type="url" placeholder="https://">
+        </div>
+        <div class="field">
+          <label for="p-port">Portafolio</label>
+          <input id="p-port" name="portfolio_url" type="url" placeholder="https://">
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <span class="avatar avatar-lg avatar-empty" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="3.2"/><path d="M5 19.2c0-3.3 3.1-5.7 7-5.7s7 2.4 7 5.7v.8H5v-.8z"/></svg></span>
+          <div class="field" style="margin-top:1rem">
+            <label for="p-foto">Foto de perfil</label>
+            <input id="p-foto" name="photo" type="text" value="" placeholder="JPG, PNG o WebP · máximo 2 MB">
+            <span class="hint">En el producto este campo es un selector de archivo. Si no hay foto, se muestra una silueta.</span>
+          </div>
+        </div>
+        <div class="check">
+          <input id="p-looking" name="looking_for_team" type="checkbox">
+          <label for="p-looking">Busco equipo. Mi perfil aparece en la lista de personas disponibles.</label>
+        </div>
+        <div class="check">
+          <input id="p-consent" name="consent" type="checkbox">
+          <label for="p-consent">Acepto compartir mis datos de perfil con patrocinadores del challenge.</label>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="submit">Guardá los cambios</button>
+      <a class="btn btn-ghost" href="perfil-publico.html">Ver perfil público</a>
+    </div>
+  </form>
+</div>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Builder Passport · ZEEK · Prototipo de diseño. Sin datos de participantes reales; lo que se ve en listas y perfiles es un placeholder.</p>
+    <p><a href="index.html">Índice de pantallas</a></p>
+  </div>
+</footer>
+<script src="script.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es-CR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi equipo · Builder Passport · ZEEK</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("zeek-theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <style>html{background:#F7F7F7}html[data-theme="dark"]{background:#161616}</style>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+  <div class="header-inner">
+    <a class="logo-link" href="inicio-sesion.html"><img class="logo-light" src="img/logo-horizontal-ink.svg" alt="ZEEK" width="148" height="56"><img class="logo-dark" src="img/logo-horizontal-verde.svg" alt="" width="148" height="56"></a>
+    <div class="header-end">
+    <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Cambiar a modo oscuro">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.2 6.2 4.8 4.8M19.2 19.2l-1.4-1.4M6.2 17.8 4.8 19.2M19.2 4.8l-1.4 1.4"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16.5 13.5A7 7 0 1 1 10.5 7 5.5 5.5 0 0 0 16.5 13.5z"></path>
+      </svg>
+    </button>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-main">Menú</button>
+    <nav id="nav-main" class="nav" aria-label="Principal"><a href="inicio-sesion.html">Inicio</a><a href="proyecto-draft.html">Mi proyecto</a><a href="equipo-completo.html" aria-current="page">Mi equipo</a><a href="galeria.html">Proyectos</a><a href="buscar-equipo.html">Buscar equipo</a><a href="perfil.html">Perfil</a><p class="nav-cta"><a class="btn btn-ghost btn-sm" href="inicio.html">Cerrar sesión</a></p></nav>
+    </div>
+  </div>
+</header>
+  <main id="contenido" class="page">
+    
+<div class="wrap">
+  <p class="kicker">Mi equipo</p>
+  <h1 class="page-title">Nombre del equipo</h1>
+  <p class="lead placeholder-text">La descripción del equipo aparece aquí.</p>
+  <div class="alert alert-ok"><strong>Este equipo ya puede entregar.</strong> Son 3 de 6 integrantes, el mínimo que pide el plan.</div>
+  <p class="meter">Integrantes: 3 de 6</p>
+  <div class="slots" aria-hidden="true">
+    <span class="slot is-filled"></span><span class="slot is-filled"></span>
+    <span class="slot is-filled"></span>
+    <span class="slot"></span><span class="slot"></span><span class="slot"></span>
+  </div>
+  <div class="code-box">
+    <div>
+      <p class="kicker" style="margin:0 0 0.25rem">Código de invitación</p>
+      <code>XXXXXXXX</code>
+    </div>
+    <button class="btn btn-secondary btn-sm" type="button" data-copy="/equipo/unirse/XXXXXXXX">Copiá el link</button>
+    <button class="btn btn-ghost btn-sm" type="button">Regenerar código</button>
+  </div>
+  <div class="list">
+        <div class="member">
+          <span class="avatar avatar-empty" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="3.2"/><path d="M5 19.2c0-3.3 3.1-5.7 7-5.7s7 2.4 7 5.7v.8H5v-.8z"/></svg></span>
+          <div class="who">
+            <strong><a href="perfil-publico.html">Nombre del participante</a></strong>
+            <span>@usuario · Lead</span>
+          </div>
+          <div class="actions"><span class="badge">Lead</span></div>
+        </div>
+
+        <div class="member">
+          <span class="avatar avatar-empty" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="3.2"/><path d="M5 19.2c0-3.3 3.1-5.7 7-5.7s7 2.4 7 5.7v.8H5v-.8z"/></svg></span>
+          <div class="who">
+            <strong><a href="perfil-publico.html">Nombre del participante</a></strong>
+            <span>@usuario · Integrante</span>
+          </div>
+          <div class="actions"><button class="btn btn-danger btn-sm" type="button">Sacar del equipo</button></div>
+        </div>
+
+        <div class="member">
+          <span class="avatar avatar-empty" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="3.2"/><path d="M5 19.2c0-3.3 3.1-5.7 7-5.7s7 2.4 7 5.7v.8H5v-.8z"/></svg></span>
+          <div class="who">
+            <strong><a href="perfil-publico.html">Nombre del participante</a></strong>
+            <span>@usuario · Integrante</span>
+          </div>
+          <div class="actions"><button class="btn btn-danger btn-sm" type="button">Sacar del equipo</button></div>
+        </div></div>
+  <div class="btn-row" style="margin-top:1.5rem">
+    <a class="btn btn-primary" href="proyecto-draft.html">Ir al proyecto</a>
+    <button class="btn btn-danger" type="button">Salí del equipo</button>
+  </div>
+</div>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Builder Passport · ZEEK · Prototipo de diseño. Sin datos de participantes reales; lo que se ve en listas y perfiles es un placeholder.</p>
+    <p><a href="index.html">Índice de pantallas</a></p>
+  </div>
+</footer>
+<script src="script.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es-CR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistema visual · Builder Passport · ZEEK</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("zeek-theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <style>html{background:#F7F7F7}html[data-theme="dark"]{background:#161616}</style>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+  <div class="header-inner">
+    <a class="logo-link" href="index.html"><img class="logo-light" src="img/logo-horizontal-ink.svg" alt="ZEEK" width="148" height="56"><img class="logo-dark" src="img/logo-horizontal-verde.svg" alt="" width="148" height="56"></a>
+    <div class="header-end">
+    <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Cambiar a modo oscuro">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.2 6.2 4.8 4.8M19.2 19.2l-1.4-1.4M6.2 17.8 4.8 19.2M19.2 4.8l-1.4 1.4"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16.5 13.5A7 7 0 1 1 10.5 7 5.5 5.5 0 0 0 16.5 13.5z"></path>
+      </svg>
+    </button>
+    </div>
+  </div>
+</header>
+  <main id="contenido" class="page">
+    
+<div class="wrap">
+  <p class="kicker">Issues #14 y #21</p>
+  <h1 class="page-title">Sistema visual</h1>
+  <p class="lead">Tema claro por defecto, con cambio a modo oscuro (negro #161616 y texto #F7F7F7) desde el botón del encabezado. El violeta es relleno de acción, con texto #F7F7F7 (6,01:1). El verde es logro o relleno, siempre con texto #161616 (10,75:1); nunca como texto sobre blanco (1,57:1). En oscuro, el violeta no se usa como texto (2,81:1 sobre negro); los acentos de texto, el foco y la línea de la página activa pasan al verde (10,75:1). Colores y degradado salen del brandbook y del plan.</p>
+
+  <div class="guide-block">
+    <h2>Color</h2>
+    <div class="swatch-row">
+      <div class="swatch"><div class="chip-color" style="background:#F7F7F7"></div><strong>Papel</strong><br><code>--paper #F7F7F7</code></div>
+      <div class="swatch"><div class="chip-color" style="background:#161616"></div><strong>Tinta</strong><br><code>--ink #161616</code></div>
+      <div class="swatch"><div class="chip-color" style="background:#6335ED"></div><strong>Violeta</strong><br><code>--violet #6335ED</code></div>
+      <div class="swatch"><div class="chip-color" style="background:#01E576"></div><strong>Verde</strong><br><code>--green #01E576</code></div>
+      <div class="swatch"><div class="chip-color" style="background:#FFFFFF;border:1px solid #ddd"></div><strong>Superficie</strong><br><code>--surface #FFFFFF</code></div>
+      <div class="swatch"><div class="chip-color" style="background:#5C5C5C"></div><strong>Secundario</strong><br><code>--muted #5C5C5C</code></div>
+    </div>
+    <p>En modo oscuro, <code>--paper</code> pasa a #161616 y <code>--ink</code> a #F7F7F7. El texto secundario usa el 60 % de #F7F7F7 sobre negro (tono oficial del brandbook, 6,67:1). Las líneas usan 20 % y 40 %. El botón de arriba guarda la elección en el navegador y, la primera vez, sigue la preferencia del sistema.</p>
+    <p>Degradado de apoyo (verde → violeta), no reemplaza al logo ni va detrás de texto:</p>
+    <div class="chip-color" style="height:12px;background:linear-gradient(90deg,#01E576,#6335ED);border:0;margin:0.75rem 0 0"></div>
+  </div>
+
+  <div class="guide-block type-sample">
+    <h2>Tipografía</h2>
+    <p class="xxl">Geist, para la interfaz y los títulos.</p>
+    <p style="font-family:var(--font-mono);margin:0 0 1rem">IBM Plex Mono, para etiquetas, fechas, códigos y datos. 11 dic 23:59 · @usuario · código de 8 caracteres</p>
+    <p class="brand-word" lang="en">ZEEK</p>
+    <p class="hint">ZEEK Regular solo se usa en el wordmark (aquí como muestra). No tiene ñ ni tildes, no va en la interfaz.</p>
+  </div>
+
+  <div class="guide-block">
+    <h2>Botones</h2>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Creá tu perfil</button>
+      <button class="btn btn-secondary" type="button">Unite a un equipo</button>
+      <button class="btn btn-success" type="button">Proyecto enviado</button>
+      <button class="btn btn-danger" type="button">Salí del equipo</button>
+      <button class="btn btn-ghost" type="button">Cancelar</button>
+      <button class="btn btn-primary" type="button" disabled>No disponible</button>
+    </div>
+    <p class="hint">Primario: texto #F7F7F7 sobre violeta (6,44:1). Éxito: texto #161616 sobre verde (10,75:1). Nunca blanco sobre verde.</p>
+  </div>
+
+  <div class="guide-block">
+    <h2>Campos</h2>
+    <div class="split split-2">
+      <div>
+        <div class="field">
+          <label for="g-nombre">Nombre</label>
+          <input id="g-nombre" type="text" placeholder="Nombre del participante" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="g-bio">Bio</label>
+          <textarea id="g-bio" maxlength="280" placeholder="Máximo 280 caracteres."></textarea>
+          <span class="hint">Máximo 280 caracteres, según el plan.</span>
+        </div>
+        <div class="field">
+          <label for="g-ciudad">Ciudad</label>
+          <input id="g-ciudad" type="text" placeholder="Ciudad">
+        </div>
+        <div class="check">
+          <input id="g-check" type="checkbox">
+          <label for="g-check">Acepto compartir mis datos con patrocinadores del challenge.</label>
+        </div>
+      </div>
+      <div>
+        <div class="field has-error">
+          <label for="g-mail">Correo</label>
+          <input id="g-mail" type="email" value="" aria-invalid="true" aria-describedby="g-mail-err" placeholder="correo@dominio.com">
+          <p class="error-text" id="g-mail-err">Escribí un correo válido.</p>
+        </div>
+        <div class="alert alert-error" role="alert"><strong>No se pudo iniciar sesión.</strong> El correo o la contraseña no coinciden.</div>
+        <div class="alert alert-ok"><strong>Cambios guardados.</strong> Tu perfil público ya está actualizado.</div>
+        <div class="alert alert-info"><strong>Falta una persona.</strong> Para enviar el proyecto el equipo tiene que tener entre 3 y 6 integrantes.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="guide-block">
+    <h2>Tarjetas, insignias y avatares</h2>
+    <div class="btn-row" style="margin-bottom:1rem">
+      <span class="badge badge-open">Abierto</span>
+      <span class="badge badge-draft">Borrador</span>
+      <span class="badge badge-sent">Enviado</span>
+      <span class="badge badge-closed">Cerrado</span>
+      <span class="avatar avatar-empty" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="3.2"/><path d="M5 19.2c0-3.3 3.1-5.7 7-5.7s7 2.4 7 5.7v.8H5v-.8z"/></svg></span>
+    </div>
+    <div class="card" style="max-width:28rem">
+      <p class="kicker">Equipo</p>
+      <p class="list-title">Nombre del equipo</p>
+      <p class="list-sub">3 de 6 integrantes. Ya pueden entregar.</p>
+      <div class="chips"><span class="chip">Habilidad</span></div>
+    </div>
+  </div>
+
+  <div class="guide-block">
+    <h2>Navegación según sesión y rol</h2>
+    <p>Visitante: Inicio, Iniciar sesión, Creá tu perfil. Participante: Inicio, Mi proyecto, Mi equipo, Proyectos, Buscar equipo, Perfil, Cerrar sesión. Juez y admin usan otras rutas (<code>/jueces</code>, <code>/admin</code>); un participante que entre ahí ve un 404, según el plan.</p>
+    <p class="kicker" style="margin-top:1.25rem">Visitante</p>
+    <div class="card">Inicio · Iniciar sesión · <strong>Creá tu perfil</strong></div>
+    <p class="kicker" style="margin-top:1.25rem">Participante</p>
+    <div class="card">Inicio · Mi proyecto · Mi equipo · Proyectos · Buscar equipo · Perfil · Cerrar sesión</div>
+    <p class="kicker" style="margin-top:1.25rem">Juez (referencia; esas pantallas no son de este prototipo)</p>
+    <div class="card">Inicio · Proyectos por calificar · Cerrar sesión</div>
+  </div>
+
+  <div class="guide-block">
+    <h2>Logos oficiales</h2>
+    <div class="split split-2">
+      <div>
+        <p class="kicker">Horizontal, tinta sobre papel</p>
+        <img src="img/logo-horizontal-ink.svg" alt="Logo horizontal ZEEK, negro sobre claro" width="280" height="100" style="height:56px;width:auto">
+      </div>
+      <div>
+        <p class="kicker">Horizontal, verde sobre negro (versión oficial para fondo oscuro)</p>
+        <div class="logo-on-dark">
+          <img src="img/logo-horizontal-verde.svg" alt="Logo horizontal ZEEK, verde sobre negro" width="280" height="100" style="height:56px;width:auto">
+        </div>
+      </div>
+    </div>
+    <p class="kicker" style="margin-top:1.5rem">Isotipo</p>
+    <img src="img/isotipo-ink.svg" alt="Isotipo ZEEK" width="80" height="104" style="height:72px;width:auto">
+  </div>
+
+  <p><a href="index.html">Volver al índice</a></p>
+</div>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Builder Passport · ZEEK · Prototipo de diseño. Sin datos de participantes reales; lo que se ve en listas y perfiles es un placeholder.</p>
+    <p><a href="index.html">Índice de pantallas</a></p>
+  </div>
+</footer>
+<script src="script.js"></script>
+
+</body>
+</html>

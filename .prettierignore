@@ -1,0 +1,24 @@
+node_modules
+.next
+out
+build
+coverage
+.data
+pnpm-lock.yaml
+drizzle/meta
+next-env.d.ts
+.vercel
+
+# Documentos del equipo: no se reformatean para no ensuciar el diff.
+AGENTS.md
+docs/PLAN.md
+docs/avances/README.md
+
+# Reportes de QA subidos tal cual: Prettier alteraría tablas y datos de prueba.
+docs/qa/08-reportes-y-evaluaciones/REGISTRO-BUGS-ERRORES-BUILDER-PASSPORT.md
+docs/qa/08-reportes-y-evaluaciones/VALORACION-PRUEBAS-E-HISTORIAS-USUARIO-2026-12-26.md
+docs/qa/08-reportes-y-evaluaciones/DOCUMENTO-EVALUACION-PRUEBAS-2026-12-26.md
+docs/qa/08-reportes-y-evaluaciones/DOCUMENTO-EJECUCION-PRUEBAS-2026-12-26.md
+
+# Prototipo de diseño estático (se conserva tal cual).
+design/
