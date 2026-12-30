@@ -231,7 +231,11 @@ export async function registerAction(
   if (!result.ok) {
     const message = authErrorMessage(result.error);
     return isDuplicateEmailError(result.error)
-      ? { status: "error", message, fieldErrors: { email: message } }
+      ? {
+          status: "error",
+          message: "Revisá los campos marcados.",
+          fieldErrors: { email: message },
+        }
       : { status: "error", message };
   }
   const createdUser = result.data?.user as { id?: unknown } | undefined;

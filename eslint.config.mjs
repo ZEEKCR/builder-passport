@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Prototipo de diseño estático (referencia, no código de la app).
     "design/**",
+    // Salida generada al correr la suite E2E local.
+    "tests/e2e/resultados/**",
   ]),
 ]);
 

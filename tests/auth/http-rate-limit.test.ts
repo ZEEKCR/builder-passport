@@ -148,6 +148,40 @@ describe("acciones de auth pasan por el rate limit HTTP", () => {
     }
   });
 
+  it("dos instancias de auth comparten el límite (bundles separados)", async () => {
+    const anotherAuth = createAuth(test.db, {
+      nextCookies: false,
+      rateLimit: true,
+      onResetPassword: async () => undefined,
+    });
+    const headers = new Headers({ "x-forwarded-for": nextIp() });
+    for (let i = 0; i < 3; i += 1) {
+      const result = await postAuthEndpoint(
+        auth,
+        BASE_URL,
+        "/request-password-reset",
+        {
+          email: `separado-${ipCounter}@example.com`,
+          redirectTo: `${BASE_URL}/restablecer`,
+        },
+        headers,
+      );
+      expect(result.ok).toBe(true);
+    }
+    const blocked = await postAuthEndpoint(
+      anotherAuth,
+      BASE_URL,
+      "/request-password-reset",
+      {
+        email: `separado-${ipCounter}@example.com`,
+        redirectTo: `${BASE_URL}/restablecer`,
+      },
+      headers,
+    );
+    expect(blocked.ok).toBe(false);
+    if (!blocked.ok) expect(blocked.error.status).toBe(429);
+  });
+
   it("parsea las cookies de sesión que devuelve Better Auth", () => {
     const cookie = parseSetCookie(
       "better-auth.session_token=abc%2Bdef%3D; Max-Age=2592000; Path=/; HttpOnly; SameSite=Lax",

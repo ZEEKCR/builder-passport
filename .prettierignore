@@ -8,6 +8,7 @@ pnpm-lock.yaml
 drizzle/meta
 next-env.d.ts
 .vercel
+tests/e2e/resultados
 
 # Documentos del equipo: no se reformatean para no ensuciar el diff.
 AGENTS.md
