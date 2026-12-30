@@ -3,14 +3,25 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
   exportDate,
+  exportDateTime,
   exportFileName,
   isExportKind,
   participantsCsv,
+  projectsCsv,
+  scoresCsv,
   teamsCsv,
   toCsv,
 } from "@/lib/admin/export";
 import { db } from "@/lib/db";
-import { consents, profiles, teamMembers, teams } from "@/lib/db/schema";
+import {
+  consents,
+  criteria,
+  profiles,
+  projects,
+  scores,
+  teamMembers,
+  teams,
+} from "@/lib/db/schema";
 import {
   createEvent,
   createTestDb,
@@ -30,16 +41,52 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await test.reset();
-  await db.execute(sql`drop table if exists projects`);
 });
 
-/** Filas del CSV sin BOM, separadas en celdas (sin comillas en estos datos). */
+/** Filas del CSV sin BOM, respetando comillas, comas y saltos escapados. */
 function parse(csv: string): string[][] {
   expect(csv.startsWith("﻿")).toBe(true);
-  return csv
-    .slice(1)
-    .split("\r\n")
-    .map((line) => line.split(","));
+  const text = csv.slice(1);
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text[i];
+    if (quoted) {
+      if (char === '"') {
+        if (text[i + 1] === '"') {
+          cell += '"';
+          i += 1;
+        } else {
+          quoted = false;
+        }
+      } else {
+        cell += char;
+      }
+      continue;
+    }
+    if (char === '"') {
+      quoted = true;
+    } else if (char === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (char === "\r" && text[i + 1] === "\n") {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+      i += 1;
+    } else {
+      cell += char;
+    }
+  }
+  if (cell !== "" || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows;
 }
 
 let counter = 0;
@@ -114,12 +161,29 @@ describe("formato CSV", () => {
     expect(exportFileName("equipos", true, now)).toBe(
       "equipos-con-consentimiento-2026-12-15.csv",
     );
+    expect(exportFileName("proyectos", true, now)).toBe(
+      "proyectos-con-consentimiento-2026-12-15.csv",
+    );
+    expect(exportFileName("notas", false, now)).toBe("notas-2026-12-15.csv");
+    expect(exportFileName("notas", true, now)).toBe("notas-2026-12-15.csv");
+  });
+
+  it("formatea fecha y hora de envío en Costa Rica, no en UTC", () => {
+    expect(exportDateTime(new Date("2026-12-10T12:00:00Z"))).toBe(
+      "2026-12-10 06:00",
+    );
+    // 02:30 UTC del 11 todavía es 10 de diciembre a las 20:30 en Costa Rica.
+    expect(exportDateTime(new Date("2026-12-11T02:30:00Z"))).toBe(
+      "2026-12-10 20:30",
+    );
   });
 
   it("solo acepta los archivos que existen", () => {
     expect(isExportKind("participantes")).toBe(true);
     expect(isExportKind("equipos")).toBe(true);
-    expect(isExportKind("proyectos")).toBe(false);
+    expect(isExportKind("proyectos")).toBe(true);
+    expect(isExportKind("notas")).toBe(true);
+    expect(isExportKind("otro")).toBe(false);
   });
 });
 
@@ -235,11 +299,12 @@ describe("equipos", () => {
     ]);
     const conProyecto = await team(event.id, "Alfa", [ana.id, beto.id]);
     await team(event.id, "Beta", [caro.id]);
-    await db.execute(sql`create table projects (
-      id uuid primary key default gen_random_uuid(),
-      team_id uuid, event_id uuid, status text, updated_at timestamptz)`);
-    await db.execute(sql`insert into projects (team_id, event_id, status)
-      values (${conProyecto.id}, ${event.id}, 'submitted')`);
+    await db.insert(projects).values({
+      teamId: conProyecto.id,
+      eventId: event.id,
+      name: "Proyecto enviado",
+      status: "submitted",
+    });
 
     const rows = parse(await teamsCsv(event.id));
 
@@ -268,5 +333,164 @@ describe("equipos", () => {
 
   it("sin evento solo trae el encabezado", async () => {
     expect(parse(await teamsCsv(null))).toHaveLength(1);
+  });
+});
+
+describe("proyectos y notas de jueces", () => {
+  async function projectWithJudge() {
+    const event = await createEvent();
+    const ana = await person("Ana", { consent: true });
+    const beto = await person("Beto", { consent: false });
+    const equipo = await team(event.id, "Alfa", [ana.id, beto.id]);
+    const [project] = await db
+      .insert(projects)
+      .values({
+        teamId: equipo.id,
+        eventId: event.id,
+        name: "Recicla CR",
+        problem: "Sobra comida",
+        solution: "App de rescate",
+        repoUrl: "https://github.com/equipo/recicla",
+        status: "submitted",
+        submittedAt: new Date("2026-12-10T12:00:00Z"),
+      })
+      .returning();
+    const [problem] = await db
+      .insert(criteria)
+      .values({ eventId: event.id, name: "Problema", order: 1 })
+      .returning();
+    const [solution] = await db
+      .insert(criteria)
+      .values({ eventId: event.id, name: "Solución", order: 2 })
+      .returning();
+    const judge = await createUser({ name: "Jueza", role: "judge" });
+    await db.insert(scores).values({
+      projectId: project.id,
+      judgeId: judge.id,
+      criterionId: problem.id,
+      value: 4,
+      comment: "Buen pitch",
+    });
+    return { event, project, judge, ana, beto, problem, solution };
+  }
+
+  it("proyectos trae integrantes, links, estado, hora de Costa Rica y una columna por criterio", async () => {
+    const { event, ana, beto } = await projectWithJudge();
+
+    const rows = parse(await projectsCsv(event.id));
+
+    expect(rows[0]).toEqual([
+      "Proyecto",
+      "Equipo",
+      "Integrantes con correo",
+      "Problema",
+      "Solución",
+      "Repositorio",
+      "Demo",
+      "Video",
+      "Diapositivas",
+      "Estado",
+      "Fecha de envío",
+      "Promedio",
+      "Problema",
+      "Solución",
+    ]);
+    expect(rows[1]).toEqual([
+      "Recicla CR",
+      "Alfa",
+      `Ana <${ana.email}>; Beto <${beto.email}>`,
+      "Sobra comida",
+      "App de rescate",
+      "https://github.com/equipo/recicla",
+      "",
+      "",
+      "",
+      "Enviado",
+      "2026-12-10 06:00",
+      "4",
+      "4",
+      "",
+    ]);
+  });
+
+  it("deja vacías las columnas de criterio si el proyecto no tiene notas", async () => {
+    const event = await createEvent();
+    const ana = await person("Ana", { consent: true });
+    const equipo = await team(event.id, "Alfa", [ana.id]);
+    await db.insert(projects).values({
+      teamId: equipo.id,
+      eventId: event.id,
+      name: "Sin notas",
+      status: "submitted",
+      submittedAt: new Date("2026-12-11T02:30:00Z"),
+    });
+    await db.insert(criteria).values([
+      { eventId: event.id, name: "Problema", order: 1 },
+      { eventId: event.id, name: 'Impacto, "social"', order: 2 },
+    ]);
+
+    const rows = parse(await projectsCsv(event.id));
+
+    expect(rows[0].slice(-2)).toEqual(["Problema", 'Impacto, "social"']);
+    expect(rows[1][10]).toBe("2026-12-10 20:30");
+    expect(rows[1].slice(-2)).toEqual(["", ""]);
+  });
+
+  it("sin criterios cargados deja la columna Notas vacía", async () => {
+    const event = await createEvent();
+    const ana = await person("Ana");
+    const equipo = await team(event.id, "Alfa", [ana.id]);
+    await db.insert(projects).values({
+      teamId: equipo.id,
+      eventId: event.id,
+      name: "Borrador",
+      status: "draft",
+    });
+
+    const rows = parse(await projectsCsv(event.id));
+
+    expect(rows[0].at(-1)).toBe("Notas");
+    expect(rows[1].at(-1)).toBe("");
+    expect(rows[1][10]).toBe("");
+  });
+
+  it("con el filtro deja solo integrantes que aceptaron", async () => {
+    const { event, ana } = await projectWithJudge();
+
+    const rows = parse(await projectsCsv(event.id, { onlyConsent: true }));
+
+    expect(rows[1][2]).toBe(`Ana <${ana.email}>`);
+  });
+
+  it("notas trae juez, criterio, nota, comentario y promedio", async () => {
+    const { event, project, judge, ana } = await projectWithJudge();
+
+    const rows = parse(await scoresCsv(event.id));
+
+    expect(rows[0]).toEqual([
+      "Proyecto",
+      "Juez",
+      "Correo del juez",
+      "Criterio",
+      "Nota",
+      "Comentario",
+      "Promedio del proyecto",
+    ]);
+    expect(rows[1]).toEqual([
+      "Recicla CR",
+      "Jueza",
+      judge.email,
+      "Problema",
+      "4",
+      "Buen pitch",
+      "4",
+    ]);
+    expect(project.id).toBeTruthy();
+    expect(ana.id).toBeTruthy();
+  });
+
+  it("sin evento solo trae el encabezado", async () => {
+    expect(parse(await projectsCsv(null))).toHaveLength(1);
+    expect(parse(await scoresCsv(null))).toHaveLength(1);
   });
 });

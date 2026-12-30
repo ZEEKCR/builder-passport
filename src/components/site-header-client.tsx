@@ -57,12 +57,15 @@ export function SiteHeaderClient({ links }: { links: NavItem[] }) {
             type="button"
             aria-expanded={open}
             aria-controls="nav-main"
+            aria-label={open ? "Cerrar menú" : "Abrir menú"}
             onClick={() => setOpen((value) => !value)}
           >
             {open ? "Cerrar" : "Menú"}
           </button>
           <nav id="nav-main" className="nav" aria-label="Principal">
             {links.map((item) => {
+              // El cierre de sesión se dibuja como formulario más abajo.
+              if (item.cta === "ghost" && item.href === "/login") return null;
               const className =
                 item.cta === "primary" ? "btn btn-primary btn-sm" : undefined;
               const link = (

@@ -5,6 +5,7 @@ import {
   isValidUrl,
   normalizeUsername,
   parseSkills,
+  optionalPhotoError,
   photoError,
   suggestUsername,
   urlError,
@@ -75,10 +76,35 @@ describe("límites de perfil", () => {
 
   it("valida tamaño y tipo de la foto", () => {
     expect(photoError({ size: 1024, type: "image/png" })).toBeNull();
+    expect(
+      photoError({ size: 2 * 1024 * 1024, type: "image/jpeg" }),
+    ).toBeNull();
+    expect(
+      photoError({ size: 2 * 1024 * 1024 + 1, type: "image/png" }),
+    ).toContain("2 MB");
     expect(photoError({ size: 3 * 1024 * 1024, type: "image/png" })).toContain(
       "2 MB",
     );
     expect(photoError({ size: 1024, type: "image/gif" })).toContain("JPG");
     expect(photoError({ size: 0, type: "image/png" })).not.toBeNull();
+  });
+
+  it("en el registro la foto es opcional y se valida si viene", () => {
+    expect(optionalPhotoError(null)).toBeNull();
+    expect(
+      optionalPhotoError(new File([], "vacia.png", { type: "image/png" })),
+    ).toBeNull();
+    expect(
+      optionalPhotoError(
+        new File([new Uint8Array(2 * 1024 * 1024 + 1)], "grande.png", {
+          type: "image/png",
+        }),
+      ),
+    ).toContain("2 MB");
+    expect(
+      optionalPhotoError(
+        new File([new Uint8Array(16)], "foto.gif", { type: "image/gif" }),
+      ),
+    ).toContain("JPG");
   });
 });

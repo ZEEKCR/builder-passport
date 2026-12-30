@@ -1,0 +1,12 @@
+{
+  "name": "builder-passport-e2e",
+  "private": true,
+  "description": "Pruebas E2E (Playwright) del Builder Passport. Paquete aparte para no tocar el package.json del repo.",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report ./resultados/playwright-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0"
+  }
+}

@@ -3,6 +3,7 @@ import { and, asc, count, eq, isNull, sql, type SQL } from "drizzle-orm";
 import type { Auth } from "@/lib/auth/config";
 import { db } from "@/lib/db";
 import { isUniqueViolation } from "@/lib/db/errors";
+import { findUserByEmail } from "@/lib/db/queries/users";
 import { consents, profiles, teamMembers, teams, users } from "@/lib/db/schema";
 import { env } from "@/lib/env";
 import { normalizeUsername } from "@/lib/profiles/validation";
@@ -230,11 +231,7 @@ export async function updateParticipantBasics(
   const email = input.email.trim().toLowerCase();
   const username = normalizeUsername(input.username);
 
-  const [emailOwner] = await db
-    .select({ id: users.id })
-    .from(users)
-    .where(sql`lower(${users.email}) = ${email}`)
-    .limit(1);
+  const emailOwner = await findUserByEmail(email);
   if (emailOwner && emailOwner.id !== userId) {
     throw new AdminError(
       "email_taken",

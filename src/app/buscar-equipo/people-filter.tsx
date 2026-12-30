@@ -41,7 +41,9 @@ export function PeopleFilter({ people }: { people: Person[] }) {
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
-        <p className="kicker">{countLabel}</p>
+        <p className="kicker" aria-live="polite">
+          {countLabel}
+        </p>
       </div>
       <div className="list">
         {visible.length === 0 ? (
