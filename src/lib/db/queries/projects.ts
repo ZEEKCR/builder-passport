@@ -1,7 +1,7 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { projects, teams, type Project } from "@/lib/db/schema";
+import { projects, teamMembers, teams, type Project } from "@/lib/db/schema";
 import type { DbExecutor } from "./types";
 
 export type ProjectValues = typeof projects.$inferInsert;
@@ -91,4 +91,34 @@ export async function revertSubmittedProject(
     .where(and(eq(projects.teamId, teamId), eq(projects.status, "submitted")))
     .returning({ id: projects.id });
   return rows.length > 0;
+}
+
+export type AdminProjectRow = {
+  project: Project;
+  teamName: string;
+  memberCount: number;
+};
+
+/** Proyectos de administración con el nombre del equipo y cuántos integrantes tiene. */
+export async function listAdminProjectsQuery(
+  eventId: string,
+  executor: DbExecutor = db,
+): Promise<AdminProjectRow[]> {
+  const rows = await executor
+    .select({
+      project: projects,
+      teamName: teams.name,
+      memberCount: count(teamMembers.userId),
+    })
+    .from(projects)
+    .innerJoin(teams, eq(teams.id, projects.teamId))
+    .leftJoin(teamMembers, eq(teamMembers.teamId, projects.teamId))
+    .where(eq(projects.eventId, eventId))
+    .groupBy(projects.id, teams.name)
+    .orderBy(desc(projects.submittedAt), desc(projects.updatedAt));
+
+  return rows.map((row) => ({
+    ...row,
+    memberCount: Number(row.memberCount),
+  }));
 }

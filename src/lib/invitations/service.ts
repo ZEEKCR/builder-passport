@@ -1,9 +1,10 @@
 import { hashPassword } from "better-auth/crypto";
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/lib/db";
 import { isUniqueViolation } from "@/lib/db/errors";
+import { findUserByEmail } from "@/lib/db/queries/users";
 import {
   accounts,
   consents,
@@ -123,11 +124,7 @@ export async function getInvitation(token: string): Promise<{
   const invitation = rows[0];
   if (!invitation) return null;
 
-  const [user] = await db
-    .select({ id: users.id })
-    .from(users)
-    .where(sql`lower(${users.email}) = ${invitation.email}`)
-    .limit(1);
+  const user = await findUserByEmail(invitation.email);
 
   return {
     invitation,
@@ -159,11 +156,7 @@ export async function acceptInvitation(
   const invitation = found.invitation;
   const event = await getCurrentEvent();
 
-  const [existing] = await db
-    .select({ id: users.id, role: users.role, name: users.name })
-    .from(users)
-    .where(sql`lower(${users.email}) = ${invitation.email}`)
-    .limit(1);
+  const existing = await findUserByEmail(invitation.email);
 
   if (existing) {
     if (event) {

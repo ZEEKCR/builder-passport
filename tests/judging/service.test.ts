@@ -492,6 +492,21 @@ describe("dos jueces", () => {
     expect(row.value).toBe(3);
   });
 
+  it("cerrar la calificación dos veces no mueve la fecha de cierre", async () => {
+    const event = await createEvent();
+    const admin = await createUser({ role: "admin" });
+    const closedAt = new Date("2026-12-01T00:00:00.000Z");
+    await db
+      .update(events)
+      .set({ scoringClosedAt: closedAt })
+      .where(eq(events.id, event.id));
+
+    await closeScoring(event.id, admin.id);
+
+    const [row] = await db.select().from(events).where(eq(events.id, event.id));
+    expect(row.scoringClosedAt?.getTime()).toBe(closedAt.getTime());
+  });
+
   it("no devuelve nada si el proyecto no existe", async () => {
     const event = await createEvent();
     await withCriteria(event.id);

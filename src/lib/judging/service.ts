@@ -1,4 +1,4 @@
-import { and, asc, avg, count, countDistinct, eq } from "drizzle-orm";
+import { and, asc, avg, count, countDistinct, eq, isNull } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import {
@@ -283,10 +283,11 @@ export async function assignJudge(
 
 export async function closeScoring(eventId: string, adminId: string) {
   await requireAdminUser(adminId);
+  // Solo fija la fecha la primera vez: repetir la acción no reabre ni corre el cierre.
   await db
     .update(events)
     .set({ scoringClosedAt: new Date() })
-    .where(eq(events.id, eventId));
+    .where(and(eq(events.id, eventId), isNull(events.scoringClosedAt)));
 }
 
 export async function listJudgesForEvent(eventId: string) {

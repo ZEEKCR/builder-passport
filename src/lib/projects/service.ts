@@ -1,4 +1,4 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { isJudgeAssignedToEvent } from "@/lib/db/queries/judging";
@@ -12,20 +12,14 @@ import {
   getProjectForTeam,
   getProjectWithTeam,
   insertProject,
+  listAdminProjectsQuery,
   listProjectsWithTeam,
   revertSubmittedProject,
   updateProject,
   type ProjectWithTeamName,
 } from "@/lib/db/queries/projects";
 import type { DbExecutor } from "@/lib/db/queries/types";
-import {
-  projects,
-  teamMembers,
-  teams,
-  users,
-  type Event,
-  type Project,
-} from "@/lib/db/schema";
+import { teamMembers, users, type Event, type Project } from "@/lib/db/schema";
 import {
   eventIsOpen,
   getCurrentEvent,
@@ -351,19 +345,7 @@ export async function getVisibleProjects(
 }
 
 export async function listAdminProjects(eventId: string) {
-  return db
-    .select({
-      project: projects,
-      teamName: teams.name,
-      memberCount: sql<number>`(
-        select count(*)::int from ${teamMembers}
-        where ${teamMembers.teamId} = ${projects.teamId}
-      )`,
-    })
-    .from(projects)
-    .innerJoin(teams, eq(teams.id, projects.teamId))
-    .where(eq(projects.eventId, eventId))
-    .orderBy(desc(projects.submittedAt), desc(projects.updatedAt));
+  return listAdminProjectsQuery(eventId);
 }
 
 export async function listParticipantEmailsForProject(teamId: string) {

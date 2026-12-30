@@ -282,6 +282,11 @@ describe("salir y administrar", () => {
     await expect(
       removeMember(members[0].id, members[1].id),
     ).rejects.toMatchObject({ code: "closed" });
+    await expect(regenerateInviteCode(members[0].id)).rejects.toMatchObject({
+      code: "closed",
+    });
+    const [row] = await db.select().from(teams).where(eq(teams.id, team.id));
+    expect(row.inviteCode).toBe(team.inviteCode);
   });
 });
 

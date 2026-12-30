@@ -62,7 +62,7 @@ export function ConfirmSubmit({
   notice,
   children,
 }: {
-  action: (formData: FormData) => void | Promise<void>;
+  action: (formData: FormData) => unknown;
   confirmText: string;
   notice: keyof typeof NOTICES;
   children: ReactNode;
@@ -76,7 +76,12 @@ export function ConfirmSubmit({
   }
 
   return (
-    <form action={action} onSubmit={onSubmit}>
+    <form
+      action={async (formData) => {
+        await action(formData);
+      }}
+      onSubmit={onSubmit}
+    >
       {children}
     </form>
   );

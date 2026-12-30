@@ -404,6 +404,14 @@ export async function removeMember(
 
 export async function regenerateInviteCode(actorId: string): Promise<string> {
   const membership = await requireLead(actorId);
+  const event = await getEvent(membership.team.eventId);
+  if (!event) throw new TeamError("not_found", "No encontramos el evento.");
+  if (!eventIsOpen(event)) {
+    throw new TeamError(
+      "closed",
+      "Las entregas ya cerraron: nadie puede entrar ni salir de un equipo.",
+    );
+  }
 
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const inviteCode = await generateUniqueInviteCode();
