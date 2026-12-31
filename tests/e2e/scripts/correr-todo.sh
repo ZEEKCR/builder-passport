@@ -25,6 +25,7 @@ parar_pg() { [ -d "$PGDIR" ] && "$PGBIN/pg_ctl" -D "$PGDIR" -m fast stop >/dev/n
 preparar_base() {  # $1 = cierre|abierto
   if [ "$MODO" = "dev" ]; then
     bash tests/e2e/scripts/reset-db.sh
+    pnpm db:seed:criteria
     [ "$1" = "cierre" ] && pnpm event:close-date 2026-12-01
     return
   fi
@@ -33,7 +34,7 @@ preparar_base() {  # $1 = cierre|abierto
   "$PGBIN/pg_ctl" -D "$PGDIR" -o "-p $PGPORT -c listen_addresses=127.0.0.1 -k /tmp" -l "$EVID/postgres.log" -w start >/dev/null
   psql -h 127.0.0.1 -p $PGPORT -U postgres -qc "CREATE DATABASE bp_qa" 
   export DATABASE_URL="postgres://postgres@127.0.0.1:$PGPORT/bp_qa"
-  pnpm db:migrate >/dev/null && pnpm db:seed:remote && pnpm exec tsx tests/e2e/test-data/seed-qa.ts --pg
+  pnpm db:migrate >/dev/null && pnpm db:seed:remote && pnpm db:seed:criteria:remote && pnpm exec tsx tests/e2e/test-data/seed-qa.ts --pg
   [ "$1" = "cierre" ] && pnpm event:close-date:remote 2026-12-01
   return 0
 }

@@ -12,16 +12,16 @@ Son dos cosas distintas:
 
 ## Índice
 
-| Sección                                                              | Qué tiene                                                                                  |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [01 · Glosario](01-glosario/README.md)                               | Términos del proyecto, roles y usuarios, siglas y términos de QA.                          |
-| [02 · Requisitos](02-requisitos/README.md)                           | Requisitos funcionales y no funcionales por área, reglas transversales y propuesta futura. |
-| [03 · Historias de usuario](03-historias-de-usuario/README.md)       | Qué necesita cada rol, con su prioridad y criterios de aceptación.                         |
-| [04 · Casos de prueba](04-casos-de-prueba/README.md)                 | Casos por área, datos de prueba compartidos y tabla en CSV.                                |
-| [05 · Trazabilidad](05-trazabilidad/README.md)                       | Requisito → historia → caso de prueba → resultado; cobertura y riesgo.                     |
-| [06 · Posibles mejoras](06-posibles-mejoras/README.md)               | Propuestas de mejora detectadas durante las pruebas (M1 a M19).                            |
-| [07 · Documentos](07-documentos/README.md)                           | Documentos formales de QA.                                                                 |
-| [08 · Reportes y evaluaciones](08-reportes-y-evaluaciones/README.md) | Reporte de la corrida 2, matriz de resultados y evidencias.                                |
+| Sección                                                              | Qué tiene                                                                                                                                                             |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [01 · Glosario](01-glosario/README.md)                               | 6 archivos, actualizados el 30 dic 2026: términos del proyecto, roles, siglas, QA, stack y términos por confirmar.                                                    |
+| [02 · Requisitos](02-requisitos/README.md)                           | Requisitos funcionales y no funcionales por área, reglas transversales y propuesta futura.                                                                            |
+| [03 · Historias de usuario](03-historias-de-usuario/README.md)       | Qué necesita cada rol, con su prioridad y criterios de aceptación.                                                                                                    |
+| [04 · Casos de prueba](04-casos-de-prueba/README.md)                 | Casos por área, datos de prueba compartidos y tabla en CSV.                                                                                                           |
+| [05 · Trazabilidad](05-trazabilidad/README.md)                       | Requisito → historia → caso de prueba → resultado; cobertura y riesgo.                                                                                                |
+| [06 · Mejoras](06-mejoras/README.md)                                 | 19 mejoras (M1 a M19) en «Por revisar» e «Implementadas»; 1 implementada (M14, PR #86).                                                                               |
+| [07 · Estándares QA](07-estandares-qa/README.md)                     | [Plan de pruebas](07-estandares-qa/PLAN-DE-PRUEBAS-BUILDER-PASSPORT.md) v1.0 · 30 dic 2026.                                                                           |
+| [08 · Reportes y evaluaciones](08-reportes-y-evaluaciones/README.md) | Corrida 2, matriz y evidencias; registro de bugs; ejecución 25–26 dic; [confirmación PR #90](08-reportes-y-evaluaciones/REGISTRO-PRUEBAS-CONFIRMACION-2026-12-30.md). |
 
 ## Áreas
 

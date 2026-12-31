@@ -58,7 +58,7 @@ bash tests/e2e/scripts/correr-todo.sh            # suite completa: build de prod
 MODO=dev bash tests/e2e/scripts/correr-todo.sh   # con pnpm dev y PGlite
 ```
 
-**Suite completa:** `correr-todo.sh` corre la **fase 1** (evento abierto: specs 01 a 06, 08 y 09), cambia la fecha de cierre a una fecha pasada y corre la **fase 2**.
+**Suite completa:** `correr-todo.sh` corre la **fase 1** (evento abierto: specs 01 a 06 y 08 a 11), cambia la fecha de cierre a una fecha pasada y corre la **fase 2**.
 
 **Suite de cierre sola** (con la app ya levantada y el evento cerrado):
 
@@ -72,17 +72,19 @@ Los resultados quedan en `tests/e2e/resultados/` (no se sube al repo; está en `
 
 ## Specs, áreas y entorno
 
-| Spec                                                               | Área                                              | Rol o sesión                           | Fase        |
-| ------------------------------------------------------------------ | ------------------------------------------------- | -------------------------------------- | ----------- |
-| [`01-permisos.spec.ts`](specs/01-permisos.spec.ts)                 | AU, PF, EQ, AD · permisos y rutas                 | Sin sesión, participante, juez y admin | 1 (abierto) |
-| [`02-registro-login.spec.ts`](specs/02-registro-login.spec.ts)     | AU · registro, login, recuperación                | Sin sesión y participante nuevo        | 1           |
-| [`03-perfil.spec.ts`](specs/03-perfil.spec.ts)                     | PF · perfil, consentimiento, «busco equipo»       | Participante                           | 1           |
-| [`04-equipos.spec.ts`](specs/04-equipos.spec.ts)                   | EQ · crear, unirse, salir, lead, código           | Participante y juez                    | 1           |
-| [`05-admin.spec.ts`](specs/05-admin.spec.ts)                       | AD · panel, participantes, equipos, CSV           | Admin                                  | 1           |
-| [`06-exploratorio.spec.ts`](specs/06-exploratorio.spec.ts)         | Exploratorio · consola, 404, modo oscuro, 360 px  | Sin sesión y participante              | 1           |
-| [`07-cierre.spec.ts`](specs/07-cierre.spec.ts)                     | CI · cierre de envíos                             | Participante (equipo lleno y con cupo) | 2 (cerrado) |
-| [`08-seguridad.spec.ts`](specs/08-seguridad.spec.ts)               | AU, PF, EQ, AD · solicitudes directas al servidor | Sin sesión, participante y admin       | 1           |
-| [`09-limites-intentos.spec.ts`](specs/09-limites-intentos.spec.ts) | AU · límite de intentos en formularios (D1)       | Sin sesión                             | 1           |
+| Spec                                                                                 | Área                                              | Rol o sesión                           | Fase             |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------- | -------------------------------------- | ---------------- |
+| [`01-permisos.spec.ts`](specs/01-permisos.spec.ts)                                   | AU, PF, EQ, AD · permisos y rutas                 | Sin sesión, participante, juez y admin | 1 (abierto)      |
+| [`02-registro-login.spec.ts`](specs/02-registro-login.spec.ts)                       | AU · registro, login, recuperación                | Sin sesión y participante nuevo        | 1                |
+| [`03-perfil.spec.ts`](specs/03-perfil.spec.ts)                                       | PF · perfil, consentimiento, «busco equipo»       | Participante                           | 1                |
+| [`04-equipos.spec.ts`](specs/04-equipos.spec.ts)                                     | EQ · crear, unirse, salir, lead, código           | Participante y juez                    | 1                |
+| [`05-admin.spec.ts`](specs/05-admin.spec.ts)                                         | AD · panel, participantes, equipos, CSV           | Admin                                  | 1                |
+| [`06-exploratorio.spec.ts`](specs/06-exploratorio.spec.ts)                           | Exploratorio · consola, 404, modo oscuro, 360 px  | Sin sesión y participante              | 1                |
+| [`07-cierre.spec.ts`](specs/07-cierre.spec.ts)                                       | CI · cierre de envíos                             | Participante (equipo lleno y con cupo) | 2 (cerrado)      |
+| [`08-seguridad.spec.ts`](specs/08-seguridad.spec.ts)                                 | AU, PF, EQ, AD · solicitudes directas al servidor | Sin sesión, participante y admin       | 1                |
+| [`09-limites-intentos.spec.ts`](specs/09-limites-intentos.spec.ts)                   | AU · límite de intentos en formularios (D1)       | Sin sesión                             | 1                |
+| [`10-proyectos-galeria.spec.ts`](specs/10-proyectos-galeria.spec.ts)                 | PR, GA, CI · proyectos y galería                  | Participante, juez                     | 1; cierre aparte |
+| [`11-invitaciones-jueces-admin.spec.ts`](specs/11-invitaciones-jueces-admin.spec.ts) | AU, JZ, AD · invitaciones, jueces y admin         | Admin, juez y participante             | 1; cierre aparte |
 
 ## Estructura
 
@@ -93,6 +95,6 @@ Los resultados quedan en `tests/e2e/resultados/` (no se sube al repo; está en `
 | `fixtures/test.ts`                           | `sesionComo(usuario)` (semilla, solo lectura), `nueva()` (persona nueva), `anonimo()`. |
 | `fixtures/flows.ts` y `fixtures/acciones.ts` | Armar equipos; capturar y repetir solicitudes directas al servidor.                    |
 | `pages/`                                     | Page objects: login, registro, perfil y equipo.                                        |
-| `specs/01` a `specs/09`                      | Las pruebas. El título empieza con el ID del caso.                                     |
+| `specs/01` a `specs/11`                      | Las pruebas. El título empieza con el ID del caso.                                     |
 | `test-data/`                                 | Datos ficticios fijos y el script que los siembra.                                     |
 | `scripts/`                                   | `reset-db.sh` y `correr-todo.sh`.                                                      |
